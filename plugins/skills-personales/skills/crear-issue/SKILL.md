@@ -13,6 +13,10 @@ Esta skill permite redactar y publicar un issue en GitHub de forma estandarizada
 1. **Dry-Run Previo**: Antes de crear el issue en GitHub, presentar el borrador completo (Título, Tipo, Etiquetas y Cuerpo Markdown) al usuario y solicitar confirmación expresa.
 2. **Uso de GitHub MCP o API**: Utilizar las herramientas oficiales de GitHub para la creación.
 3. **No crear issues vacíos o genéricos**: Cada issue debe tener un propósito bien delimitado.
+4. **Hechos vs. Decisiones y Rondas de Preguntas**:
+   - Los hechos del repositorio o entorno los investiga el agente autónomamente.
+   - Si faltan definiciones de producto, alcance o comportamiento, consultar siguiendo la guía de [Rondas de Preguntas y Respuestas Recomendadas](file:///plugins/skills-personales/rules/rondas-de-preguntas.md) (preguntas numeradas, en árbol, con respuesta recomendada y redactadas para aceptar con un "sí").
+   - No redactar el borrador definitivo ni crear el issue hasta que no haya consenso.
 
 ---
 

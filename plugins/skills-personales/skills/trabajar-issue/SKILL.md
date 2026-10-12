@@ -13,7 +13,11 @@ Esta skill guía el ciclo de desarrollo para resolver un issue de GitHub de form
 ### 1. Lectura y Análisis del Issue
 - Consultar el issue vía GitHub MCP (`get_issue`), o fallback vía API REST de GitHub / `gh issue view`.
 - Identificar los criterios de aceptación y los archivos/módulos involucrados.
-- Si faltan definiciones o hay ambigüedad, consultar al usuario antes de codificar.
+- **Investigación de hechos primero**: El agente investiga el repo, branches, tests y código existente. Nunca le pregunta al usuario hechos comprobables de forma autónoma.
+- **Aclaración y Acuerdo del Alcance (Rondas de Preguntas)**:
+  - Si existen decisiones abiertas, requerimientos ambiguos o alternativas de diseño, aplicar la guía de [Rondas de Preguntas y Respuestas Recomendadas](file:///plugins/skills-personales/rules/rondas-de-preguntas.md).
+  - Las preguntas se formulan en **rondas numeradas**, estructuradas como árbol de decisión, cada una con su **respuesta recomendada** y redactadas para que un "sí" las acepte directamente.
+  - **No editar ni codificar** hasta que no queden preguntas abiertas y el usuario confirme el entendimiento.
 
 
 ### 2. Planificación y Creación de Rama desde `dev`

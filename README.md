@@ -18,7 +18,8 @@ AgentToolkit/
         ├── plugin.json        # Manifiesto del plugin
         ├── mcp_config.json    # Configuración de servidores MCP (GitHub, etc.)
         ├── rules/             # Reglas activas del plugin
-        │   └── AGENTS.md      # Pautas de calidad, Git y privacidad
+        │   ├── AGENTS.md      # Pautas de calidad, Git y privacidad
+        │   └── rondas-de-preguntas.md # Guía de alineación en rondas con respuestas recomendadas (grilling)
         └── skills/            # Skills individuales
             ├── crear-issue/
             │   └── SKILL.md
@@ -62,8 +63,9 @@ Cada proyecto administrado con este toolkit sigue una dinámica estricta y prede
   [issue/<n>] ───► Desarrollo local + Tests + Validación ──────────┘
 ```
 
-1. **Creación**: Se genera el issue en GitHub mediante `crear-issue` con validación previa (dry-run). Cada issue recibe un número `<n>`.
+1. **Creación**: Se genera el issue en GitHub mediante `crear-issue` con validación previa (dry-run). Si faltan definiciones, el agente consulta en **rondas con respuestas recomendadas** antes de redactar el borrador. Cada issue recibe un número `<n>`.
 2. **Implementación**: Se activa `trabajar-issue <n>`.
+   - Se analizan los requerimientos; si existen dudas o decisiones abiertas de diseño, se despejan en **rondas de preguntas estructuradas** (el agente averigua los hechos de forma autónoma y no empieza a editar hasta que no hay dudas abiertas).
    - Se crea la rama `issue/<n>` **siempre a partir de `dev`** (`git checkout dev && git pull origin dev && git checkout -b issue/<n>`).
    - Se implementa la solución con validación local obligatoria (tests/build).
    - Se prepara el Pull Request con destino a la rama **`dev`**.
