@@ -22,7 +22,9 @@ AgentToolkit/
             │   └── SKILL.md
             ├── cerrar-issue/
             │   └── SKILL.md
-            └── configurar-repo/
+            ├── configurar-repo/
+            │   └── SKILL.md
+            └── actualizar-skill/
                 └── SKILL.md
 ```
 
@@ -36,6 +38,7 @@ AgentToolkit/
 | **`trabajar-issue`** | Lee el issue, define el alcance/plan, crea la rama de trabajo, valida localmente y asiste en la apertura del Pull Request. |
 | **`cerrar-issue`** | Verifica la integración en la rama principal, actualiza versión/documentación si corresponde y asiste en la limpieza de ramas obsoletas. |
 | **`configurar-repo`** | Audita y prepara un proyecto para trabajar de forma óptima con agentes de IA (generando `AGENTS.md`, pautas y tooling). |
+| **`actualizar-skill`** | Canaliza feedback sobre skills: aplica cambios locales con dry-run si estás en `AgentToolkit` o crea un issue en este repo si estás trabajando en otro proyecto. |
 
 ---
 
