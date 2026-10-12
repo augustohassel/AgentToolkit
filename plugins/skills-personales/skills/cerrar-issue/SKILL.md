@@ -24,11 +24,12 @@ Esta skill acompaña el cierre de un issue una vez que los cambios han sido prob
 ### 3. Cierre del Issue y Limpieza de Rama `issue/<n>`
 - Si el PR utilizó palabras clave (`Closes #X`, `Fixes #X`), GitHub cerrará el issue automáticamente tras el merge en `dev`. Si no, asistir en el cierre manual dejando un comentario de resumen.
 - Tras el merge, retornar a `dev` y proponer la eliminación de la rama de trabajo `issue/<n>` local y remota:
+
   ```bash
   git checkout dev
   git pull origin dev
   git branch -d issue/<n>
   git push origin --delete issue/<n>
   ```
-  *(Siempre con confirmación previa del usuario para el delete remoto).*
 
+  *(Siempre con confirmación previa del usuario para el delete remoto).*

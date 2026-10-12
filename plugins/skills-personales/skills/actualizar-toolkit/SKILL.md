@@ -25,14 +25,15 @@ Activar cuando el usuario pregunte o solicite:
    * Si no existe o no tiene formato JSON, leer `$HOME/.gemini/config/plugins/skills-personales/plugin.json` para obtener el campo `version`.
    * Si no existe ninguna instalación, reportar que el plugin aún no está instalado localmente.
 
-
 ### 2. Consulta de la Última Versión en GitHub
 Consultar la API pública de GitHub para obtener la última versión oficial publicada en `master`:
 * **Endpoint**: `https://api.github.com/repos/augustohassel/AgentToolkit/releases/latest`
 * En Windows PowerShell, se puede consultar con:
+
   ```powershell
   Invoke-RestMethod -Uri "https://api.github.com/repos/augustohassel/AgentToolkit/releases/latest" -Headers @{ "User-Agent" = "Antigravity-AgentToolkit" }
   ```
+
 * Extraer:
   * `tag_name` (ej. `v0.2.0` -> versión `0.2.0`).
   * `body` (notas de la versión / changelog).
@@ -66,10 +67,11 @@ Una vez que el usuario confirme, ejecutar la descarga e instalación:
 2. Extraer el contenido sobreescribiendo en:
    `$HOME/.gemini/config/plugins/skills-personales/`
 3. Actualizar o asegurar que `$HOME/.gemini/config/plugins/skills-personales/installed_version.json` contenga:
+
    ```json
    { "version": "<version_nueva>" }
    ```
+
 4. Eliminar el archivo zip temporal.
 5. Informar al usuario:
    > "✅ El toolkit se actualizó exitosamente a la versión `v<version_nueva>`. Los cambios estarán disponibles para las próximas consultas (o puedes recargar la ventana para forzar la actualización inmediata)."
-
