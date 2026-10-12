@@ -98,3 +98,5 @@ Presentar al usuario el diff propuesto:
 2. Si el alcance o descripción cambió, reflejarlo en `README.md`.
 3. Validar que la sintaxis YAML y Markdown sigan íntegras.
 4. Proponer commit con convención Conventional Commits (ej. `feat(skill): agregar validación previa en trabajar-issue`).
+
+

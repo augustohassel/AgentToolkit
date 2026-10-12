@@ -1,0 +1,42 @@
+name: Release Plugin
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'plugins/skills-personales/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Leer versión del plugin
+        id: get_version
+        run: |
+          VERSION=$(jq -r '.version' plugins/skills-personales/plugin.json)
+          echo "VERSION=$VERSION" >> $GITHUB_ENV
+
+      - name: Empaquetar plugin
+        run: |
+          cd plugins/skills-personales
+          zip -r ../../skills-personales.zip .
+          cd ../..
+
+      - name: Publicar Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: "v${{ env.VERSION }}"
+          name: "Release v${{ env.VERSION }}"
+          draft: false
+          prerelease: false
+          files: skills-personales.zip
+          generate_release_notes: true
+
