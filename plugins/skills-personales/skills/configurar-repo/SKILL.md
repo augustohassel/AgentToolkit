@@ -19,6 +19,7 @@ Esta skill inspecciona la estructura de un proyecto y genera la documentación c
      - Rama base de desarrollo: `dev`.
      - Ramas de tareas: `issue/<n>` originadas siempre a partir de `dev`.
      - Pull Requests orientados hacia `dev`.
+     - Promoción a producción: Pull Request desde `dev` hacia `master` una vez integrado y validado en `dev`.
      - Prohibición estricta de `git push` sin confirmación explícita del usuario.
 
 2. **Convenciones de Código y Calidad**:

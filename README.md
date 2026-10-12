@@ -60,8 +60,8 @@ AgentToolkit/
 Cada proyecto administrado con este toolkit sigue una dinámica estricta y predecible:
 
 ```text
-  [dev] ────────────────────────────────────────────────────────► [dev]
-    │                                                              ▲
+  [dev] ────────────────────────────────────────────────────────► [dev] ────────► [master]
+    │                                                              ▲                 (PR de release)
     │ (git checkout dev && git pull && git checkout -b issue/<n>)   │ (PR merge)
     ▼                                                              │
   [issue/<n>] ───► Desarrollo local + Tests + Validación ──────────┘
@@ -76,6 +76,7 @@ Cada proyecto administrado con este toolkit sigue una dinámica estricta y prede
 3. **Cierre**: Se ejecuta `cerrar-issue <n>`.
    - Verifica el merge del PR en `dev`.
    - Asiste en la eliminación local y remota de la rama `issue/<n>`.
+   - Si la entrega va directo a producción o completa el ciclo, **propone la apertura del Pull Request desde `dev` hacia `master`**.
 
 ---
 
