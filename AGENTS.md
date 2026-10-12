@@ -12,8 +12,9 @@ Este repositorio alberga plugins, skills y configuraciones para agentes de IA de
    - Cada tarea o funcionalidad se gestiona mediante un issue en GitHub con identificador `<n>`.
    - La rama de trabajo se denomina obligatoriamente `issue/<n>` (ejemplo: `issue/12`).
    - La rama `issue/<n>` se crea **siempre a partir de `dev`** (previa sincronización con `git pull origin dev`), nunca desde `master` ni de otras ramas.
-   - Los Pull Requests se dirigen siempre hacia `dev`.
+   - Los Pull Requests de tareas se dirigen siempre hacia `dev`.
    - Una vez mergeado el PR en `dev`, se elimina la rama `issue/<n>`.
+   - La promoción a producción se realiza mediante Pull Request desde `dev` hacia `master`.
 4. **Calidad y Simplicidad**:
    - Mantener las skills bien documentadas, con ejemplos claros y metadatos YAML consistentes.
    - Todo cambio de código debe compilarse y validarse localmente mediante tests o build antes de considerarse completo.
