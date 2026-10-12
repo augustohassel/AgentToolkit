@@ -19,8 +19,8 @@ Esta skill inspecciona la estructura de un proyecto y genera la documentación c
      - Rama base de desarrollo: `dev`.
      - Ramas de tareas: `issue/<n>` originadas siempre a partir de `dev`.
      - Pull Requests orientados hacia `dev`.
+     - Promoción a producción: Pull Request desde `dev` hacia `master` una vez integrado y validado en `dev`.
      - Prohibición estricta de `git push` sin confirmación explícita del usuario.
-
 
 2. **Convenciones de Código y Calidad**:
    - Linters, formatters (Prettier, ESLint, Ruff, etc.).
@@ -37,6 +37,11 @@ Esta skill inspecciona la estructura de un proyecto y genera la documentación c
    - **Limpieza de `.gitignore`**:
      - Inspeccionar el `.gitignore` del proyecto. Si contiene reglas ignorando `mcp_config.json` (agregadas previamente para no versionar tokens o configuraciones locales de MCP), remover esas líneas para mantener el `.gitignore` limpio.
 
+5. **Documentación de Dominio y Decisiones (`docs/` y `docs/glosario.md`)**:
+   - Inspeccionar si existen el directorio `docs/` y el archivo `docs/glosario.md`.
+   - Si no existen, proponer su inicialización con el formato estándar de glosario funcional (ver [glosario-y-decisiones.md](file:///plugins/skills-personales/rules/glosario-y-decisiones.md)).
+   - Proponer la carpeta `docs/decisiones/` para el registro sistemático de decisiones de diseño difíciles de revertir.
+
 ---
 
 ## Flujo de Ejecución
@@ -44,12 +49,14 @@ Esta skill inspecciona la estructura de un proyecto y genera la documentación c
 1. **Auditoría del Workspace**:
    - Analizar stack tecnológico, scripts de test/build y linter/formateador.
    - Detectar configuraciones de MCP locales redundantes y revisar `.gitignore`.
+   - Verificar la presencia de `docs/` y `docs/glosario.md`.
 2. **Dry-Run Previo**:
    - Presentar al usuario el borrador propuesto de `AGENTS.md`.
    - Especificar qué archivos MCP locales se limpiarán o removerán.
    - Mostrar el diff de `.gitignore` si se van a remover exclusiones de MCP.
+   - Indicar si se creará o actualizará `docs/glosario.md` y `docs/decisiones/`.
 3. **Aplicación tras Confirmación**:
    - Generar o actualizar `AGENTS.md`.
    - Ejecutar la limpieza de MCP local y de `.gitignore`.
+   - Crear `docs/glosario.md` con la plantilla base si no existía.
    - Informar al usuario que el repositorio quedó listo para operar con el ciclo `crear-issue` -> `trabajar-issue` -> `cerrar-issue`.
-

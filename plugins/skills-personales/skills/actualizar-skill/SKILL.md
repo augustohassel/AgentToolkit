@@ -35,6 +35,7 @@ Estructurar el reporte con los siguientes elementos:
 * **Etiquetas**: `enhancement`, `skill`
 
 ### 2. Estructura del Cuerpo Markdown
+
 ```markdown
 ## Skill Afectada
 `<nombre-de-la-skill>` (ej: `crear-issue`, `trabajar-issue`, etc.)
@@ -52,14 +53,15 @@ Qué regla, paso o ejemplo debería agregarse en `SKILL.md` para evitar esta sit
 ### 3. Dry-Run y Confirmación
 Presentar el borrador al usuario:
 > "He preparado el siguiente reporte de feedback para registrar en `augustohassel/AgentToolkit`:
-> 
+>
 > **Título**: ...  
 > **Cuerpo**: ...  
-> 
+>
 > ¿Confirmás la creación del issue en GitHub?"
 
 ### 4. Creación del Issue
 Una vez confirmado, crear el issue en `augustohassel/AgentToolkit` utilizando las herramientas de GitHub MCP o el CLI de GitHub:
+
 ```bash
 gh issue create --repo augustohassel/AgentToolkit --title "..." --body "..." --label "enhancement,skill"
 ```
@@ -81,6 +83,7 @@ Cuando el agente se encuentra en el repositorio `AgentToolkit`:
 
 ### 2. Dry-Run con Diff
 Presentar al usuario el diff propuesto:
+
 ````markdown
 ### Diagnóstico:
 [Breve explicación del problema y la solución]
@@ -98,5 +101,3 @@ Presentar al usuario el diff propuesto:
 2. Si el alcance o descripción cambió, reflejarlo en `README.md`.
 3. Validar que la sintaxis YAML y Markdown sigan íntegras.
 4. Proponer commit con convención Conventional Commits (ej. `feat(skill): agregar validación previa en trabajar-issue`).
-
-
