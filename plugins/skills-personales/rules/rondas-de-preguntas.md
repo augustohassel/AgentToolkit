@@ -57,3 +57,4 @@ Antes de avanzar con la planificación/código, necesitamos acordar las siguient
 Una vez que el usuario responde:
 - Si surgen nuevas preguntas condicionadas por sus elecciones, se lanza la **Ronda siguiente**.
 - Si ya no restan dudas, el agente presenta la **confirmación de entendimiento y el plan final** (o el dry-run en caso de creación de issue) antes de ejecutar cualquier acción.
+
