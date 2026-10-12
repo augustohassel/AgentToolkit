@@ -74,5 +74,16 @@ Detalle de la implementación sugerida.
    - **Repositorio:** `<owner>/<repo>`
    - **Título:** `[Tipo]: Título descriptivo`
    - **Etiquetas:** `etiqueta-1, etiqueta-2`
+   - **Rama asociada planeada:** `issue/<n>` (a crearse desde `dev`)
    - **Cuerpo:** (texto completo)
-4. Solicitar confirmación. Al recibir el visto bueno, invocar la herramienta de GitHub y devolver el enlace al issue recién creado.
+4. Solicitar confirmación. Al recibir el visto bueno, publicar el issue mediante:
+   - **Herramienta MCP de GitHub**: `create_issue` (proporcionada por el plugin).
+   - **Fallback API/CLI**: Si el MCP no estuviera disponible, utilizar la API REST de GitHub vía token (`$env:GITHUB_PERSONAL_ACCESS_TOKEN`) o `gh issue create`.
+   - **Enlace directo Web**: Si no hay conectividad de API, proporcionar el enlace web directo pre-cargado: `https://github.com/<owner>/<repo>/issues/new?title=<titulo_url_encoded>&body=<cuerpo_url_encoded>`.
+   - Devolver el enlace al issue recién creado (ej. `#14`).
+5. Indicar al usuario los siguientes pasos:
+   - Rama a utilizar: `issue/<n>`
+   - Comando sugerido: `git checkout dev && git pull origin dev && git checkout -b issue/<n>`
+   - Para iniciar el desarrollo, sugerir ejecutar la skill `trabajar-issue <n>`.
+
+

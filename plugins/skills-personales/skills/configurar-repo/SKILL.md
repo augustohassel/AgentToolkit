@@ -15,7 +15,12 @@ Esta skill inspecciona la estructura de un proyecto y genera la documentación c
    - Principios no negociables (ej: privacidad, zero-backend, restricciones arquitectónicas).
    - Stack tecnológico detallado.
    - Comandos habituales de desarrollo, test y build.
-   - Reglas de control de versiones y flujo de trabajo.
+   - Reglas de control de versiones y flujo de trabajo:
+     - Rama base de desarrollo: `dev`.
+     - Ramas de tareas: `issue/<n>` originadas siempre a partir de `dev`.
+     - Pull Requests orientados hacia `dev`.
+     - Prohibición estricta de `git push` sin confirmación explícita del usuario.
+
 
 2. **Convenciones de Código y Calidad**:
    - Linters, formatters (Prettier, ESLint, Ruff, etc.).

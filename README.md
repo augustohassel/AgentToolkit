@@ -28,7 +28,9 @@ AgentToolkit/
             │   └── SKILL.md
             ├── configurar-repo/
             │   └── SKILL.md
-            └── actualizar-skill/
+            ├── actualizar-skill/
+            │   └── SKILL.md
+            └── actualizar-toolkit/
                 └── SKILL.md
 ```
 
@@ -40,29 +42,59 @@ AgentToolkit/
 | :--- | :--- |
 | **[`crear-issue`](file:///plugins/skills-personales/skills/crear-issue/SKILL.md)** | Crea un issue estructurado (Bug, Feature, Tarea, Deuda técnica) con criterios de aceptación y etiquetas estándar, validando siempre con un dry-run previo. |
 | **[`trabajar-issue`](file:///plugins/skills-personales/skills/trabajar-issue/SKILL.md)** | Lee el issue, define el alcance/plan, crea la rama de trabajo, valida localmente y asiste en la apertura del Pull Request. |
-| **[`cerrar-issue`](file:///plugins/skills-personales/skills/cerrar-issue/SKILL.md)** | Verifica la integración en la rama principal, actualiza versión/documentación si corresponde y asiste en la limpieza de ramas obsoletas. |
+| **[`cerrar-issue`](file:///plugins/skills-personales/skills/cerrar-issue/SKILL.md)** | Verifica la integración en la rama `dev`, actualiza versión/documentación si corresponde y asiste en la limpieza de la rama `issue/<n>`. |
 | **[`configurar-repo`](file:///plugins/skills-personales/skills/configurar-repo/SKILL.md)** | Audita y prepara un proyecto para trabajar de forma óptima con agentes de IA (generando `AGENTS.md`, pautas y tooling). |
 | **[`actualizar-skill`](file:///plugins/skills-personales/skills/actualizar-skill/SKILL.md)** | Canaliza feedback sobre skills: aplica cambios locales con dry-run si estás en `AgentToolkit` o crea un issue en este repo si estás trabajando en otro proyecto. |
+| **[`actualizar-toolkit`](file:///plugins/skills-personales/skills/actualizar-toolkit/SKILL.md)** | Consulta GitHub Releases desde cualquier proyecto, te muestra la versión actual vs nueva y actualiza el plugin con tu confirmación. |
 
 ---
 
-## 🚀 Instalación en Antigravity
+## 🔄 Flujo de Trabajo Estándar (Git Flow con Agentes)
+
+Cada proyecto administrado con este toolkit sigue una dinámica estricta y predecible:
+
+```text
+  [dev] ────────────────────────────────────────────────────────► [dev]
+    │                                                              ▲
+    │ (git checkout dev && git pull && git checkout -b issue/<n>)   │ (PR merge)
+    ▼                                                              │
+  [issue/<n>] ───► Desarrollo local + Tests + Validación ──────────┘
+```
+
+1. **Creación**: Se genera el issue en GitHub mediante `crear-issue` con validación previa (dry-run). Cada issue recibe un número `<n>`.
+2. **Implementación**: Se activa `trabajar-issue <n>`.
+   - Se crea la rama `issue/<n>` **siempre a partir de `dev`** (`git checkout dev && git pull origin dev && git checkout -b issue/<n>`).
+   - Se implementa la solución con validación local obligatoria (tests/build).
+   - Se prepara el Pull Request con destino a la rama **`dev`**.
+3. **Cierre**: Se ejecuta `cerrar-issue <n>`.
+   - Verifica el merge del PR en `dev`.
+   - Asiste en la eliminación local y remota de la rama `issue/<n>`.
+
+---
+
+## 💻 Disponibilidad en Otros Proyectos (Instalación Global)
 
 Antigravity descubre plugins instalados dentro del directorio de configuración del usuario:  
 `~/.gemini/config/plugins/` (en Windows: `C:\Users\<Usuario>\.gemini\config\plugins\`).
 
-### Distribución y Actualización desde GitHub
+### Opción A: Enlace Local Directo (Recomendado para desarrollo continuo)
+Para que cualquier mejora o ajuste que hagas en este repositorio se refleje de inmediato en **todos** los proyectos que abras con Antigravity en esta máquina, puedes crear un Junction en PowerShell:
 
-El plugin sigue un ciclo de vida desacoplado:
-1. **Desarrollo en ramas**: Los cambios se trabajan en ramas y se revisan mediante Pull Requests.
-2. **Releases en GitHub**: Al mergear en `master`, el workflow `.github/workflows/release-plugin.yml` empaqueta automáticamente el plugin y publica un nuevo release oficial con `skills-personales.zip`.
-3. **Actualización Automática Local**:
-   - **Al abrir el proyecto**: Al abrir `AgentToolkit` en VS Code o Antigravity, una tarea en segundo plano (`runOn: folderOpen`) consulta si hay una nueva versión en GitHub y la actualiza sola.
-   - **Bajo demanda**: Puedes forzar la verificación y actualización en cualquier momento presionando **`Ctrl + Shift + B`** o ejecutando:
-     ```powershell
-     .\scripts\update-plugin.ps1
-     ```
+```powershell
+# Si ya existe una copia estática, elimínala primero:
+Remove-Item -Recurse -Force "$HOME\.gemini\config\plugins\skills-personales"
 
+# Crear Junction apuntando a tu repositorio local:
+New-Item -ItemType Junction -Path "$HOME\.gemini\config\plugins\skills-personales" -Target "C:\Users\augus\Documents\Personal\AgentToolkit\plugins\skills-personales"
+```
+
+### Opción B: Distribución y Actualización desde GitHub
+En máquinas secundarias o entornos donde no tengas el repositorio clonado:
+1. **Releases en GitHub**: Al mergear en `master`, el workflow `.github/workflows/release-plugin.yml` empaqueta automáticamente el plugin y publica un nuevo release oficial con `skills-personales.zip`.
+2. **Actualización bajo demanda**: Desde cualquier proyecto, pídele al agente:
+   > *"actualizá el toolkit"* o *"hay actualizaciones de skills?"*
+   
+   La skill `actualizar-toolkit` consultará los releases, comparará versiones y actualizará la instalación tras tu confirmación.
 
 ---
 
@@ -70,7 +102,7 @@ El plugin sigue un ciclo de vida desacoplado:
 
 1. **Detección automática**: Al abrir una nueva conversación o proyecto, Antigravity detecta el plugin. Cuando hagas una petición que coincida con la descripción de un skill (ej. *"necesito crear un issue para este bug"*), el agente activará automáticamente el skill correspondiente.
 2. **Slash Command**: Puedes ejecutar `/plugin` en el chat de Antigravity para inspeccionar los plugins cargados y administrarlos.
-3. **Reglas activas**: Mientras el plugin esté habilitado, las reglas definidas en `rules/AGENTS.md` (no realizar `git push` sin confirmación, validación local obligatoria) se aplican de forma continua.
+3. **Reglas activas**: Mientras el plugin esté habilitado, las reglas definidas en `rules/AGENTS.md` (ramas `issue/<n>` desde `dev`, sin `git push` no autorizado, validación local obligatoria) se aplican de forma continua en todos tus proyectos.
 
 ---
 
@@ -79,3 +111,4 @@ El plugin sigue un ciclo de vida desacoplado:
 - **Agnóstico y Reutilizable**: Las skills deben funcionar en cualquier repositorio estándar de GitHub sin depender de infraestructura propietaria.
 - **Seguridad y Dry-Run**: Toda modificación remota debe presentar un plan previo con confirmación antes de ejecutarse.
 - **Calidad**: Código validado localmente y commits atómicos con formato Conventional Commits.
+

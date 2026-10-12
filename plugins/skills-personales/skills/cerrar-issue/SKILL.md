@@ -10,8 +10,8 @@ Esta skill acompaña el cierre de un issue una vez que los cambios han sido prob
 
 ## Pasos de Verificación
 
-### 1. Estado del Pull Request / Código
-- Verificar si el PR correspondiente ya fue mergeado a la rama principal (`master` o `main`).
+### 1. Estado del Pull Request / Integración en `dev`
+- Verificar si el PR correspondiente ya fue mergeado a la rama de integración (`dev`).
 - Comprobar que los checks o workflows de CI/CD hayan finalizado exitosamente.
 
 ### 2. Documentación y Versión
@@ -21,11 +21,14 @@ Esta skill acompaña el cierre de un issue una vez que los cambios han sido prob
   - `major`: Cambios incompatibles.
 - Verificar si existe `CHANGELOG.md` o documentación técnica que deba actualizarse.
 
-### 3. Cierre del Issue y Limpieza
-- Si el PR utilizó palabras clave (`Closes #X`, `Fixes #X`), GitHub cerrará el issue automáticamente tras el merge. Si no, asistir en el cierre manual dejando un comentario de resumen.
-- Proponer la eliminación de ramas locales y remotas ya fusionadas para mantener el repositorio limpio:
+### 3. Cierre del Issue y Limpieza de Rama `issue/<n>`
+- Si el PR utilizó palabras clave (`Closes #X`, `Fixes #X`), GitHub cerrará el issue automáticamente tras el merge en `dev`. Si no, asistir en el cierre manual dejando un comentario de resumen.
+- Tras el merge, retornar a `dev` y proponer la eliminación de la rama de trabajo `issue/<n>` local y remota:
   ```bash
-  git branch -d <nombre-rama>
-  git push origin --delete <nombre-rama>
+  git checkout dev
+  git pull origin dev
+  git branch -d issue/<n>
+  git push origin --delete issue/<n>
   ```
-  *(Siempre con confirmación previa del usuario).*
+  *(Siempre con confirmación previa del usuario para el delete remoto).*
+

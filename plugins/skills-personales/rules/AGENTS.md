@@ -8,4 +8,9 @@
    - Utilizar mensajes de commit bajo la convención de Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`).
 4. **Respeto a la Privacidad**:
    - Nunca incluir credenciales, secretos, API keys o información confidencial en archivos de código, issues o mensajes de commit.
+5. **Estrategia de Ramas e Issues**:
+   - Todo desarrollo o corrección se realiza en una rama nombrada `issue/<n>`, donde `<n>` es el número del issue.
+   - La rama `issue/<n>` se crea **siempre a partir de `dev`** (`git checkout dev && git pull origin dev && git checkout -b issue/<n>`), nunca desde `master` ni de otras ramas.
+   - Los Pull Requests se integran hacia `dev`. Al completarse el merge, la rama `issue/<n>` se elimina.
+
 

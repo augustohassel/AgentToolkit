@@ -8,5 +8,13 @@ Este repositorio alberga plugins, skills y configuraciones para agentes de IA de
 2. **Seguridad y Control de Cambios**:
    - NUNCA ejecutar escrituras remotas destructivas o `git push` sin confirmación previa del usuario.
    - En skills de creación o modificación (como `crear-issue`), presentar siempre un **dry-run** con el plan exacto antes de aplicar la acción.
-3. **Calidad y Simplicidad**:
+3. **Flujo de Trabajo y Ramas Git**:
+   - Cada tarea o funcionalidad se gestiona mediante un issue en GitHub con identificador `<n>`.
+   - La rama de trabajo se denomina obligatoriamente `issue/<n>` (ejemplo: `issue/12`).
+   - La rama `issue/<n>` se crea **siempre a partir de `dev`** (previa sincronización con `git pull origin dev`), nunca desde `master` ni de otras ramas.
+   - Los Pull Requests se dirigen siempre hacia `dev`.
+   - Una vez mergeado el PR en `dev`, se elimina la rama `issue/<n>`.
+4. **Calidad y Simplicidad**:
    - Mantener las skills bien documentadas, con ejemplos claros y metadatos YAML consistentes.
+   - Todo cambio de código debe compilarse y validarse localmente mediante tests o build antes de considerarse completo.
+
