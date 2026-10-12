@@ -30,7 +30,7 @@ Cada pregunta de la ronda debe cumplir 3 condiciones:
 2. **Incluir la respuesta recomendada clara y justificada**: El agente analiza la mejor alternativa técnica/práctica y la propone como recomendación por defecto.
 3. **Estar redactada para que un simple "sí" la acepte**: El usuario debe poder responder *"Sí a todo"* o *"Acepto las recomendaciones"* para destrabar el trabajo con mínimo esfuerzo cognitivo, o bien especificar una alternativa si difiere.
 
-### Formato de Ejemplo:
+### Formato de Ejemplo
 
 ```markdown
 ### Ronda de Preguntas (Ronda 1)
@@ -57,4 +57,3 @@ Antes de avanzar con la planificación/código, necesitamos acordar las siguient
 Una vez que el usuario responde:
 - Si surgen nuevas preguntas condicionadas por sus elecciones, se lanza la **Ronda siguiente**.
 - Si ya no restan dudas, el agente presenta la **confirmación de entendimiento y el plan final** (o el dry-run en caso de creación de issue) antes de ejecutar cualquier acción.
-

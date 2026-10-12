@@ -11,6 +11,9 @@ El repositorio organiza las herramientas en plugins modulares listos para ser co
 ```text
 AgentToolkit/
 ├── .vscode/                   # Configuración del entorno de desarrollo
+├── docs/                      # Documentación del proyecto y dominio
+│   ├── glosario.md            # Glosario funcional de entidades y jerga
+│   └── decisiones/            # Registro de decisiones arquitectónicas (ADRs)
 ├── AGENTS.md                  # Reglas globales de repositorio para agentes
 ├── README.md                  # Documentación principal
 └── plugins/
@@ -19,7 +22,8 @@ AgentToolkit/
         ├── mcp_config.json    # Configuración de servidores MCP (GitHub, etc.)
         ├── rules/             # Reglas activas del plugin
         │   ├── AGENTS.md      # Pautas de calidad, Git y privacidad
-        │   └── rondas-de-preguntas.md # Guía de alineación en rondas con respuestas recomendadas (grilling)
+        │   ├── glosario-y-decisiones.md # Guía de glosario continuo y registro de decisiones
+        │   └── rondas-de-preguntas.md   # Guía de alineación en rondas con respuestas recomendadas
         └── skills/            # Skills individuales
             ├── crear-issue/
             │   └── SKILL.md
@@ -96,7 +100,7 @@ En máquinas secundarias o entornos donde no tengas el repositorio clonado:
 1. **Releases en GitHub**: Al mergear en `master`, el workflow `.github/workflows/release-plugin.yml` empaqueta automáticamente el plugin y publica un nuevo release oficial con `skills-personales.zip`.
 2. **Actualización bajo demanda**: Desde cualquier proyecto, pídele al agente:
    > *"actualizá el toolkit"* o *"hay actualizaciones de skills?"*
-   
+
    La skill `actualizar-toolkit` consultará los releases, comparará versiones y actualizará la instalación tras tu confirmación.
 
 ---
@@ -114,4 +118,3 @@ En máquinas secundarias o entornos donde no tengas el repositorio clonado:
 - **Agnóstico y Reutilizable**: Las skills deben funcionar en cualquier repositorio estándar de GitHub sin depender de infraestructura propietaria.
 - **Seguridad y Dry-Run**: Toda modificación remota debe presentar un plan previo con confirmación antes de ejecutarse.
 - **Calidad**: Código validado localmente y commits atómicos con formato Conventional Commits.
-

@@ -12,4 +12,6 @@
    - Todo desarrollo o corrección se realiza en una rama nombrada `issue/<n>`, donde `<n>` es el número del issue.
    - La rama `issue/<n>` se crea **siempre a partir de `dev`** (`git checkout dev && git pull origin dev && git checkout -b issue/<n>`), nunca desde `master` ni de otras ramas.
    - Los Pull Requests se integran hacia `dev`. Al completarse el merge, la rama `issue/<n>` se elimina.
-
+6. **Glosario de Dominio y Decisiones de Arquitectura**:
+   - Registrar la jerga y entidades en `docs/glosario.md` en el momento en que se aclaran o definen (ver [glosario-y-decisiones.md](file:///plugins/skills-personales/rules/glosario-y-decisiones.md)).
+   - Documentar en `docs/decisiones/` (o `docs/`) toda elección arquitectónica difícil de revertir y surgida de evaluar alternativas reales.

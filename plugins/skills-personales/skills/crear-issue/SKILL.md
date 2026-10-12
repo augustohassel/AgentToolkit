@@ -26,16 +26,17 @@ Identificar el tipo según la necesidad:
 
 | Tipo | Prefijo de Título | Etiquetas sugeridas |
 | :--- | :--- | :--- |
-| **Bug** | `[Bug]: ` | `bug` |
-| **Feature** | `[Feature]: ` | `enhancement` |
-| **Tarea** | `[Tarea]: ` | `task` |
-| **Deuda Técnica / Refactor** | `[Deuda]: ` | `refactor`, `maintenance` |
+| **Bug** | `[Bug]:` | `bug` |
+| **Feature** | `[Feature]:` | `enhancement` |
+| **Tarea** | `[Tarea]:` | `task` |
+| **Deuda Técnica / Refactor** | `[Deuda]:` | `refactor`, `maintenance` |
 
 ---
 
 ## 2. Estructura del Cuerpo del Issue
 
-### Para un Bug:
+### Para un Bug
+
 ```markdown
 ## Descripción del Problema
 Explicación clara y concisa de la falla observada.
@@ -54,7 +55,8 @@ Explicación clara y concisa de la falla observada.
 - [ ] Se añaden tests unitarios o validación manual si aplica.
 ```
 
-### Para una Feature o Tarea:
+### Para una Feature o Tarea
+
 ```markdown
 ## Objetivo y Motivación
 ¿Qué problema resuelve o qué valor aporta esta funcionalidad?
@@ -89,5 +91,3 @@ Detalle de la implementación sugerida.
    - Rama a utilizar: `issue/<n>`
    - Comando sugerido: `git checkout dev && git pull origin dev && git checkout -b issue/<n>`
    - Para iniciar el desarrollo, sugerir ejecutar la skill `trabajar-issue <n>`.
-
-

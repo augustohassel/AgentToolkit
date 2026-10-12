@@ -17,4 +17,6 @@ Este repositorio alberga plugins, skills y configuraciones para agentes de IA de
 4. **Calidad y Simplicidad**:
    - Mantener las skills bien documentadas, con ejemplos claros y metadatos YAML consistentes.
    - Todo cambio de código debe compilarse y validarse localmente mediante tests o build antes de considerarse completo.
-
+5. **Glosario de Dominio y Decisiones de Arquitectura**:
+   - Mantener actualizado `docs/glosario.md` con las definiciones conceptuales del proyecto en el momento en que se aclaran o definen.
+   - Documentar en `docs/decisiones/` (o `docs/`) toda elección arquitectónica difícil de revertir y surgida tras evaluar alternativas reales.
