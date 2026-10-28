@@ -15,12 +15,14 @@ Esta skill inspecciona la estructura de un proyecto y genera la documentación c
    - Principios no negociables (ej: privacidad, zero-backend, restricciones arquitectónicas).
    - Stack tecnológico detallado.
    - Comandos habituales de desarrollo, test y build.
-   - Reglas de control de versiones y flujo de trabajo:
+   - Reglas de control de versiones, orquestación y flujo de trabajo:
      - Rama base de desarrollo: `dev`.
-     - Ramas de tareas: `issue/<n>` originadas siempre a partir de `dev`.
+     - Ramas de tareas: `issue/<n>` originadas siempre a partir de `dev` (o trabajo directo en `dev` solo bajo pedido explícito del usuario según [trabajo-sin-issue.md](file:///plugins/skills-personales/rules/trabajo-sin-issue.md)).
      - Pull Requests orientados hacia `dev`.
      - Promoción a producción: Pull Request desde `dev` hacia `master` una vez integrado y validado en `dev`.
      - Prohibición estricta de `git push` sin confirmación explícita del usuario.
+     - Orquestación escalonada (`Liviano`, `Estándar`, `Profundo`) con subagentes de solo lectura `analista` y `supervisor` ([orquestacion.md](file:///plugins/skills-personales/rules/orquestacion.md)).
+     - Reglas transversales: diagramas de flujo ([diagramas-de-flujo.md](file:///plugins/skills-personales/rules/diagramas-de-flujo.md)), lectura completa de skills ([leer-skills-completas.md](file:///plugins/skills-personales/rules/leer-skills-completas.md)) e instrucciones de prueba paso a paso ([instrucciones-de-prueba.md](file:///plugins/skills-personales/rules/instrucciones-de-prueba.md)).
 
 2. **Convenciones de Código y Calidad**:
    - Linters, formatters (Prettier, ESLint, Ruff, etc.).
@@ -59,4 +61,4 @@ Esta skill inspecciona la estructura de un proyecto y genera la documentación c
    - Generar o actualizar `AGENTS.md`.
    - Ejecutar la limpieza de MCP local y de `.gitignore`.
    - Crear `docs/glosario.md` con la plantilla base si no existía.
-   - Informar al usuario que el repositorio quedó listo para operar con el ciclo `crear-issue` -> `trabajar-issue` -> `cerrar-issue`.
+   - Informar al usuario que el repositorio quedó listo para operar con el ciclo `crear-issue` -> `actualizar-issue` -> `trabajar-issue` -> `cerrar-issue`.

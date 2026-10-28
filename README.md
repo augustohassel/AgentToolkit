@@ -14,6 +14,8 @@ AgentToolkit/
 ├── docs/                      # Documentación del proyecto y dominio
 │   ├── glosario.md            # Glosario funcional de entidades y jerga
 │   └── decisiones/            # Registro de decisiones arquitectónicas (ADRs)
+│       ├── README.md
+│       └── 0001-orquestacion-escalonada-subagentes.md
 ├── AGENTS.md                  # Reglas globales de repositorio para agentes
 ├── README.md                  # Documentación principal
 └── plugins/
@@ -21,9 +23,14 @@ AgentToolkit/
         ├── plugin.json        # Manifiesto del plugin
         ├── mcp_config.json    # Configuración de servidores MCP (GitHub, etc.)
         ├── rules/             # Reglas activas del plugin
-        │   ├── AGENTS.md      # Pautas de calidad, Git y privacidad
-        │   ├── glosario-y-decisiones.md # Guía de glosario continuo y registro de decisiones
-        │   └── rondas-de-preguntas.md   # Guía de alineación en rondas con respuestas recomendadas
+        │   ├── AGENTS.md      # Pautas de calidad, Git, privacidad y reglas transversales
+        │   ├── diagramas-de-flujo.md     # Regla de diagramas mermaid (flowchart) al bajar requerimientos
+        │   ├── glosario-y-decisiones.md  # Guía de glosario continuo y registro de decisiones
+        │   ├── instrucciones-de-prueba.md # Estándar de pasos de prueba reproducibles para el usuario
+        │   ├── leer-skills-completas.md  # Obligación de leer cada SKILL.md y referencias de principio a fin
+        │   ├── orquestacion.md           # Orquestación escalonada (Liviano, Estándar, Profundo) con subagentes
+        │   ├── rondas-de-preguntas.md    # Guía de alineación en rondas con respuestas recomendadas
+        │   └── trabajo-sin-issue.md      # Flujo seguro cuando se solicita trabajar directo en dev sin issue
         └── skills/            # Skills individuales
             ├── crear-issue/
             │   └── SKILL.md
@@ -50,42 +57,43 @@ AgentToolkit/
 
 | Skill | Descripción |
 | :--- | :--- |
-| **[`crear-issue`](file:///plugins/skills-personales/skills/crear-issue/SKILL.md)** | Crea un issue estructurado (`Bug`, `Feature`, `Tarea`, `Deuda`, `Docs`) con criterios de aceptación, caso de falla obligatorio, supuestos con nivel de confianza, relaciones y verificación de duplicados con dry-run previo. |
-| **[`actualizar-issue`](file:///plugins/skills-personales/skills/actualizar-issue/SKILL.md)** | Refina un issue existente (alcance, cambio de `[Feature]:` a `[Tarea]:`, levantamiento de supuestos o partición en hijos) conservando intactos los checkboxes ya cumplidos (`- [x]`) y el historial, siempre con dry-run previo. |
-| **[`trabajar-issue`](file:///plugins/skills-personales/skills/trabajar-issue/SKILL.md)** | Verifica el workspace, lee el issue y sus comentarios, persiste el plan de trabajo (`<!-- plan-trabajo issue=<n> -->`), crea la rama desde `dev`, audita la higiene del árbol y prepara el PR distinguiendo `Closes #<n>` vs `Parte de #<n>`. |
-| **[`cerrar-issue`](file:///plugins/skills-personales/skills/cerrar-issue/SKILL.md)** | Verifica la integración real en `dev`, limpia de forma segura las ramas `issue/<n>` ya integradas, actualiza checkboxes cumplidos (`- [x]`) en el issue y verifica que `dev` no contenga commits ajenos antes de proponer el PR hacia `master`. |
-| **[`configurar-repo`](file:///plugins/skills-personales/skills/configurar-repo/SKILL.md)** | Audita y prepara un proyecto para trabajar de forma óptima con agentes de IA (genera `AGENTS.md`, pautas y limpia configuraciones locales redundantes de MCP / `.gitignore`). |
+| **[`crear-issue`](file:///plugins/skills-personales/skills/crear-issue/SKILL.md)** | Crea un issue estructurado (`Bug`, `Feature`, `Tarea`, `Deuda`, `Docs`) con relevamiento escalonado (`analista`), diagrama de flujo, criterios de aceptación, caso de falla obligatorio, supuestos con nivel de confianza y verificación de duplicados con dry-run previo. |
+| **[`actualizar-issue`](file:///plugins/skills-personales/skills/actualizar-issue/SKILL.md)** | Refina un issue existente (alcance, cambio de `[Feature]:` a `[Tarea]:`, levantamiento de supuestos o partición en hijos) integrando relevamiento con `analista` y diagramas de flujo, conservando intactos los checkboxes ya cumplidos (`- [x]`) con dry-run previo. |
+| **[`trabajar-issue`](file:///plugins/skills-personales/skills/trabajar-issue/SKILL.md)** | Verifica el workspace, aplica orquestación escalonada (`Liviano`, `Estándar`, `Profundo`) con `analista` y `supervisor`, acuerda alcance con diagrama de flujo, persiste el plan (`<!-- plan-trabajo issue=<n> -->`), crea la rama desde `dev` y prepara el PR con instrucciones de prueba distinguiendo `Closes #<n>` vs `Parte de #<n>`. |
+| **[`cerrar-issue`](file:///plugins/skills-personales/skills/cerrar-issue/SKILL.md)** | Verifica la integración real en `dev`, limpia de forma segura las ramas `issue/<n>` ya integradas, actualiza checkboxes cumplidos (`- [x]`) en el issue, ofrece crear issues `[Deuda]:` pendientes y verifica que `dev` venga limpio antes de proponer el PR hacia `master`. |
+| **[`configurar-repo`](file:///plugins/skills-personales/skills/configurar-repo/SKILL.md)** | Audita y prepara un proyecto para trabajar de forma óptima con agentes de IA (genera `AGENTS.md`, pautas de orquestación y reglas transversales, y limpia configuraciones locales redundantes de MCP / `.gitignore`). |
 | **[`actualizar-skill`](file:///plugins/skills-personales/skills/actualizar-skill/SKILL.md)** | Canaliza feedback sobre skills: aplica cambios locales con dry-run si estás en `AgentToolkit` o crea un issue en este repo si estás trabajando en otro proyecto. |
 | **[`actualizar-toolkit`](file:///plugins/skills-personales/skills/actualizar-toolkit/SKILL.md)** | Consulta GitHub Releases desde cualquier proyecto, te muestra la versión actual vs nueva y actualiza el plugin con tu confirmación. |
 
 ---
 
-## 🔄 Flujo de Trabajo Estándar (Git Flow con Agentes)
+## 🔄 Flujo de Trabajo Estándar y Orquestación Escalonada
 
-Cada proyecto administrado con este toolkit sigue una dinámica estricta y predecible:
+Cada proyecto administrado con este toolkit sigue una dinámica estricta, predecible y escalonada según la complejidad del cambio (`Liviano`, `Estándar`, `Profundo`):
 
 ```text
    [dev] ────────────────────────────────────────────────────────► [dev] ────────► [master]
      │                                                              ▲                 (PR de release)
      │ (git checkout dev && git pull && git checkout -b issue/<n>)   │ (PR merge)
      ▼                                                              │
-   [issue/<n>] ───► Desarrollo local + Tests + Validación ──────────┘
+   [issue/<n>] ───► Desarrollo local + Auditoría supervisor ────────┘
 ```
 
 1. **Creación y Refinamiento**:
-   - Se genera el issue en GitHub mediante `crear-issue` verificando duplicados y validando con un dry-run previo. Incluye al menos un caso de falla y documenta explícitamente cualquier supuesto con su nivel de confianza (`alta`, `media`, `baja`).
+   - Se genera el issue en GitHub mediante `crear-issue` verificando duplicados y validando con un dry-run previo. En cambios de nivel `Estándar` o `Profundo`, el subagente `analista` (solo lectura) cruza código, glosario y decisiones e identifica casos borde. Incluye diagrama `mermaid` (`flowchart`) cuando hay secuencia o decisiones, al menos un caso de falla y cualquier supuesto con su nivel de confianza (`alta`, `media`, `baja`).
    - Si el alcance evoluciona, se confirman supuestos o un `[Feature]:` pasa a `[Tarea]:` (o se parte en hijos), se utiliza `actualizar-issue <n>` conservando los checkboxes `- [x]` ya cumplidos.
-2. **Implementación**: Se activa `trabajar-issue <n>`.
+2. **Implementación (`trabajar-issue <n>`)**:
    - Verifica que el repositorio del issue coincida con el workspace abierto antes de tocar ramas o archivos.
-   - Despeja dudas abiertas en **rondas de preguntas estructuradas** con respuestas recomendadas.
-   - Se crea la rama `issue/<n>` **siempre a partir de `dev`** (`git checkout dev && git pull origin dev && git checkout -b issue/<n>`).
+   - Clasifica la tarea en **`Liviano`** (1-2 archivos, sin subagentes), **`Estándar`** (complejidad media: `analista` + `supervisor` modo estándar) o **`Profundo`** (>3 archivos: suma `supervisor` modo profundo), con escalamiento automático si el cambio crece.
+   - Despeja dudas abiertas en **rondas de preguntas estructuradas** con respuestas recomendadas y diagrama de flujo (`[Por confirmar]` en nodos abiertos).
+   - Crea la rama `issue/<n>` **siempre a partir de `dev`** (`git checkout dev && git pull origin dev && git checkout -b issue/<n>`).
    - En tareas medianas o grandes, publica y actualiza in-place el **plan de trabajo persistido** (`<!-- plan-trabajo issue=<n> -->`) en los comentarios del issue.
-   - Implementa la solución con validación local e higiene de árbol limpio (`git status` / `git diff` sin archivos temporales).
-   - Prepara el Pull Request hacia **`dev`** usando `Closes #<n>` solo si el 100% de los criterios están cumplidos, o `Parte de #<n>` si queda alguno pendiente.
-3. **Cierre**: Se ejecuta `cerrar-issue <n>`.
+   - Antes del PR, el subagente `supervisor` (solo lectura) audita el `git diff` contra los criterios de aceptación, reglas duras y secretos; en modo `profundo`, revisa simplificaciones del código tocado y reporta mejoras fuera de alcance para evaluar un issue `[Deuda]:` (con prohibición estricta de tocar archivos ajenos en la rama actual).
+   - Entrega **instrucciones de prueba paso a paso** y prepara el Pull Request hacia **`dev`** usando `Closes #<n>` solo si el 100% de los criterios están cumplidos, o `Parte de #<n>` si queda alguno pendiente.
+3. **Cierre (`cerrar-issue <n>`)**:
    - Verifica que el PR hacia `dev` esté efectivamente mergeado.
    - Ejecuta el script seguro de limpieza (`limpiar-ramas.ps1` / `limpiar-ramas.sh`) para eliminar las ramas `issue/<n>` ya integradas en `origin/dev`, conservando ramas con trabajo pendiente, commits sin pushear o árbol sucio.
-   - Actualiza los checkboxes cumplidos (`- [x]`) en el cuerpo del issue, deja un comentario de resumen y ofrece crear un issue de seguimiento si quedó algo pendiente.
+   - Actualiza los checkboxes cumplidos (`- [x]`) en el cuerpo del issue, deja un comentario de resumen y ofrece crear un issue de seguimiento o `[Deuda]:` si quedó algo pendiente.
    - Verifica con `git log origin/master..origin/dev` que `dev` no contenga commits de otros issues antes de proponer el Pull Request desde `dev` hacia `master`.
 
 ---
@@ -120,7 +128,7 @@ En máquinas secundarias o entornos donde no tengas el repositorio clonado:
 
 1. **Detección automática**: Al abrir una nueva conversación o proyecto, Antigravity detecta el plugin. Cuando hagas una petición que coincida con la descripción de un skill (ej. *"necesito crear un issue para este bug"*), el agente activará automáticamente el skill correspondiente.
 2. **Slash Command**: Puedes ejecutar `/plugin` en el chat de Antigravity para inspeccionar los plugins cargados y administrarlos.
-3. **Reglas activas**: Mientras el plugin esté habilitado, las reglas definidas en `rules/AGENTS.md` (ramas `issue/<n>` desde `dev`, sin `git push` no autorizado, validación local obligatoria) se aplican de forma continua en todos tus proyectos.
+3. **Reglas activas**: Mientras el plugin esté habilitado, las reglas definidas en `rules/` (ramas `issue/<n>` desde `dev`, orquestación escalonada, lectura completa de skills, diagramas de flujo, instrucciones de prueba, sin `git push` no autorizado y validación local obligatoria) se aplican de forma continua en todos tus proyectos.
 
 ---
 

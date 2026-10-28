@@ -1,6 +1,6 @@
 ---
 name: trabajar-issue
-description: 'Inicia y acompaña el trabajo sobre un issue de GitHub: verifica el workspace, lee requisitos y comentarios, acuerda el alcance y persiste el plan de trabajo (<!-- plan-trabajo issue=<n> -->), crea la rama desde dev, valida la higiene del árbol y prepara el PR distinguiendo Closes #<n> vs Parte de #<n>.'
+description: 'Inicia y acompaña el trabajo sobre un issue de GitHub: verifica el workspace, aplica orquestación escalonada (analista/supervisor), acuerda el alcance con diagrama de flujo, persiste el plan (<!-- plan-trabajo issue=<n> -->), crea la rama desde dev y prepara el PR distinguiendo Closes #<n> vs Parte de #<n>.'
 argument-hint: 'Número de issue o enlace'
 ---
 
@@ -12,7 +12,7 @@ Esta skill guía el ciclo de desarrollo para resolver un issue de GitHub de form
 
 ## Flujo de Trabajo
 
-### 1. Verificación del Workspace y Lectura del Issue
+### 1. Verificación del Workspace, Orquestación y Lectura del Issue
 
 1. **Verificar correspondencia con el Workspace**:
    - Determinar el repositorio del issue (el indicado por el usuario o el del workspace actual).
@@ -22,13 +22,17 @@ Esta skill guía el ciclo de desarrollo para resolver un issue de GitHub de form
    - Consultar el issue vía GitHub MCP (`get_issue`) o fallback vía API REST de GitHub (`/repos/<owner>/<repo>/issues/<n>`) / `gh issue view <n> --json number,title,state,body,labels,comments`.
    - Leer todos los comentarios del issue: verificar si existen definiciones cerradas en comentarios previos o si ya existe un **plan de trabajo persistido** (`<!-- plan-trabajo issue=<n> -->`) de una sesión anterior para retomarlo desde las tareas pendientes (`- [ ]`).
    - Revisar si el issue tiene relaciones (`Padre: #...`, `Bloqueado por: #...`) en `## Contexto y supuestos` y comprobar si algún bloqueante sigue abierto.
-3. **Investigación de hechos primero**:
-   - El agente investiga el repositorio, ramas, tests y código existente de forma autónoma. Nunca le pregunta al usuario hechos comprobables leyendo el workspace o la API.
+3. **Clasificación de Complejidad y Relevamiento con Subagente `analista` ([orquestacion.md](../../rules/orquestacion.md))**:
+   - Clasificar el issue en nivel **`Liviano`** (1-2 archivos, cambio directo), **`Estándar`** (complejidad media o reglas de negocio abiertas) o **`Profundo`** (>3 archivos o alta complejidad).
+   - En nivel **`Liviano`**, el agente principal investiga el repositorio, ramas, tests y código existente directamente.
+   - En nivel **`Estándar`** (cuando hay reglas de negocio abiertas o impacto cruzado) y en nivel **`Profundo`**, invocar al subagente **`analista`** en modo **solo lectura** (`invoke_subagent` con `TypeName: "research"`) para cruzar `docs/glosario.md`, `docs/decisiones/` y el código, e identificar casos borde e incógnitas reales.
+   - Nunca preguntarle al usuario hechos comprobables leyendo el workspace o la API.
 4. **Consulta de Glosario y Documentación de Dominio**:
    - Consultar `docs/glosario.md` y la documentación existente en `docs/` para incorporar el contexto del proyecto.
    - Si el issue o el usuario utiliza un término que contradice el glosario, señalar la discrepancia amablemente para alinear entendimiento.
    - Si en el análisis o en las rondas de preguntas se introduce o redefine un concepto del dominio, **actualizar `docs/glosario.md` en el momento**, sin postergarlo para el cierre.
-5. **Aclaración y Acuerdo del Alcance (Rondas de Preguntas)**:
+5. **Diagrama de Flujo y Acuerdo del Alcance (Rondas de Preguntas)**:
+   - **Diagrama de flujo ([diagramas-de-flujo.md](../../rules/diagramas-de-flujo.md))**: Si el requerimiento involucra pasos, decisiones, cambios de estado o interacción entre componentes, presentar un diagrama `mermaid` (`flowchart`) marcando los nodos aún abiertos como `[Por confirmar]` (omitiéndolo en cambios triviales sin flujo).
    - Si existen decisiones abiertas, supuestos sin confirmar en el issue o alternativas de diseño, aplicar la guía de [Rondas de Preguntas y Respuestas Recomendadas](../../rules/rondas-de-preguntas.md).
    - Las preguntas se formulan en **rondas numeradas**, estructuradas como árbol de decisión, cada una con su **respuesta recomendada** y redactadas para que un "sí" las acepte directamente.
    - **No editar ni codificar** hasta que no queden preguntas abiertas y el usuario confirme el entendimiento.
@@ -38,8 +42,8 @@ Esta skill guía el ciclo de desarrollo para resolver un issue de GitHub de form
 ### 2. Planificación, Plan Persistido y Creación de Rama desde `dev`
 
 1. **Presentar Alcance y Plan de Trabajo**:
-   - Resumir qué se va a hacer, qué queda fuera de alcance y qué archivos se van a intervenir.
-   - **Plan de trabajo persistido (tareas medianas o grandes)**: Cuando el issue involucre múltiples pasos o más de 2 archivos, estructurar un plan con tareas tildables (`- [ ] ...`) indicando los archivos asociados a cada paso.
+   - Resumir qué se va a hacer, el nivel de orquestación (`Liviano`, `Estándar`, `Profundo`), qué queda fuera de alcance y qué archivos se van a intervenir.
+   - **Plan de trabajo persistido (tareas medianas o grandes)**: Cuando el issue sea de nivel `Estándar` o `Profundo` (múltiples pasos o más de 2 archivos), estructurar un plan con tareas tildables (`- [ ] ...`) indicando los archivos asociados a cada paso.
    - Mostrar el borrador del comentario del plan con la marca oculta `<!-- plan-trabajo issue=<n> -->`:
 
      ```markdown
@@ -67,11 +71,12 @@ Esta skill guía el ciclo de desarrollo para resolver un issue de GitHub de form
 
 ---
 
-### 3. Desarrollo, Seguimiento del Plan y Validación Local
+### 3. Desarrollo, Escalamiento Automático y Validación Local
 
 1. **Edición Limpia y Guardas de Higiene**:
-   - Realizar las modificaciones utilizando las herramientas de edición del agente.
+   - Realizar las modificaciones utilizando las herramientas de edición del agente principal (único escritor).
    - **Prohibido crear archivos temporales desde la terminal** (`.tmp`, `.new`, `.bak`, copias sueltas) para luego renombrarlos, ya que ensucian el árbol de trabajo o entran en conflicto con archivos abiertos en el editor.
+   - **Escalamiento automático ([orquestacion.md](../../rules/orquestacion.md))**: Si la tarea inició como `Liviano` pero durante el desarrollo supera los 2 archivos o incorpora lógica compleja, escalar automáticamente a `Estándar` (o `Profundo` si supera los 3 archivos) y activar la auditoría del `supervisor` en el Paso 4.
 2. **Actualización en Vivo del Plan Persistido**:
    - Si el issue tiene un comentario con `<!-- plan-trabajo issue=<n> -->`, a medida que se completa cada paso se actualiza **ese mismo comentario** pasando `- [ ]` a `- [x]` (mediante MCP `update_issue_comment` si está disponible, o vía API REST `PATCH /repos/<owner>/<repo>/issues/comments/<comment_id>` / `gh api`), **sin crear comentarios nuevos duplicados**.
    - Si una sesión se interrumpe y se retoma más tarde con `trabajar-issue <n>`, leer dicho comentario para continuar exactamente desde el primer `- [ ]` pendiente.
@@ -85,23 +90,29 @@ Esta skill guía el ciclo de desarrollo para resolver un issue de GitHub de form
 
 ---
 
-### 4. Auditoría Pre-PR y Preparación del Pull Request hacia `dev`
+### 4. Auditoría Pre-PR con `supervisor` y Preparación del Pull Request hacia `dev`
 
 1. **Higiene de Árbol Limpio (`git status` y `git diff`)**:
    - Verificar `git status`: no deben quedar cambios sin commitear, ni archivos `*.tmp`, `*.new` o copias sueltas sin seguimiento.
    - Auditar `git diff` completo respecto de `dev` para confirmar que ningún formateador automático o edición accidental introdujo cambios ajenos al issue. Si aparece un cambio ajeno al alcance, advertirlo al usuario antes de commitear.
-2. **Contraste de Criterios de Aceptación y Regla de Cierre Seguro (`Closes #<n>` vs. `Parte de #<n>`)**:
+2. **Auditoría con Subagente `supervisor` ([orquestacion.md](../../rules/orquestacion.md))**:
+   - **Nivel `Estándar` (modo `estándar`)**: Invocar al subagente `supervisor` en modo **solo lectura** (`invoke_subagent` con `TypeName: "research"`) para revisar el `git diff` contra los Criterios de Aceptación del issue, las reglas duras y la ausencia de secretos.
+   - **Nivel `Profundo` (modo `profundo`)**: Invocar al subagente `supervisor` en modo **solo lectura** incluyendo la revisión de simplificación del código tocado en el `git diff`, clasificando hallazgos en:
+     - **Mejoras "En alcance"**: Pueden aplicarse en los archivos ya intervenidos antes del commit y re-validarse localmente.
+     - **Mejoras "Fuera de alcance" (Guarda de seguridad obligatoria)**: Si el `supervisor` detecta una simplificación que obligaría a modificar archivos ajenos al alcance acordado del issue, **tiene estrictamente prohibido aplicarla en la rama actual (`issue/<n>`)** y debe informarla en el resumen previo al PR para que el usuario evalúe abrir un issue `[Deuda]:`.
+3. **Contraste de Criterios de Aceptación y Regla de Cierre Seguro (`Closes #<n>` vs. `Parte de #<n>`)**:
    - Contrastar uno por uno los Criterios de Aceptación del issue (y las tareas del plan `<!-- plan-trabajo issue=<n> -->`) contra lo implementado en la rama:
      - **100% de criterios cumplidos (`Closes #<n>`)**: Solo cuando **todos** los criterios de aceptación del issue están cumplidos y validados, incluir `Closes #<n>` en el mensaje del último commit y en la descripción del PR.
      - **Entrega parcial o criterios pendientes (`Parte de #<n>`)**: Si queda **al menos un criterio de aceptación o tarea pendiente**, **NO usar `Closes #<n>`** (ni `Fixes` / `Resolves`), ya que cerraría el issue prematuramente al llegar a `master`. En su lugar, referenciar `Parte de #<n>` e indicar explícitamente en el PR qué criterios se cubren y cuáles quedan pendientes.
-3. **Dry-Run de Push y Pull Request hacia `dev`**:
+4. **Instrucciones de Prueba y Dry-Run de Push y Pull Request hacia `dev`**:
    - Recordar la regla de oro: **nunca ejecutar `git push` ni abrir el PR sin autorización explícita del usuario**.
+   - Entregar las **Instrucciones de Prueba Paso a Paso** según [instrucciones-de-prueba.md](../../rules/instrucciones-de-prueba.md) (dónde ejecutarlo, comando o acción exacta, qué se ve si sale bien y dónde mirar si falla).
    - Presentar el dry-run previo al usuario con:
      - **Rama origen**: `issue/<n>` $\rightarrow$ **Rama destino (base)**: **`dev`**
-     - **Commits a pushear**: lista de commits con formato Conventional Commits (ej. `feat: incorporar skill actualizar-issue (#6)`).
-     - **Estado de criterios de aceptación**: listado indicando cuáles están cumplidos (`[x]`) y si alguno quedó pendiente (`[ ]`).
-     - **Título del PR**: ej. `feat: incorporar actualizar-issue y robustecer ciclo de issues (#6)`
+     - **Commits a pushear**: lista de commits con formato Conventional Commits (ej. `feat: incorporar orquestación escalonada (#7)`).
+     - **Estado de criterios de aceptación y dictamen del `supervisor`**: listado indicando cuáles están cumplidos (`[x]`), si alguno quedó pendiente (`[ ]`) y, en modo `profundo`, las mejoras fuera de alcance detectadas para evaluar un issue `[Deuda]:`.
+     - **Título del PR**: ej. `feat: sumar orquestación escalonada y nuevas reglas transversales (#7)`
      - **Descripción completa del PR**: detallando el resumen de cambios, validación ejecutada y la referencia `Closes #<n>` (si está 100% completo) o `Parte de #<n>` (si es parcial).
-4. **Ejecución tras Confirmación**:
+5. **Ejecución tras Confirmación**:
    - Con la aprobación explícita del usuario, ejecutar `git push -u origin issue/<n>` y abrir el Pull Request hacia `dev` (vía MCP `create_pull_request` o API REST `/repos/<owner>/<repo>/pulls`).
    - Informar la URL del PR creado y recordar que, una vez mergeado en `dev`, el flujo continúa con la skill `cerrar-issue <n>`.
