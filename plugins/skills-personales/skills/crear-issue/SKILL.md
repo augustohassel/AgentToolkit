@@ -1,93 +1,145 @@
 ---
 name: crear-issue
-description: 'Crea un issue estructurado en GitHub (Bug, Feature, Tarea o Deuda Técnica) con criterios de aceptación y etiquetas estándar. Siempre presenta un dry-run antes de escribir.'
-argument-hint: 'Descripción de la tarea, bug o funcionalidad a registrar'
+description: 'Crea un issue estructurado en GitHub (Bug, Feature, Tarea, Deuda Técnica o Docs) con criterios de aceptación, caso de falla, supuestos con nivel de confianza y etiquetas estándar. Siempre verifica duplicados y presenta un dry-run antes de escribir.'
+argument-hint: 'Descripción de la tarea, bug o funcionalidad a registrar (y repositorio si no es el del workspace)'
 ---
 
 # Crear un Issue en GitHub
 
-Esta skill permite redactar y publicar un issue en GitHub de forma estandarizada y profesional, asegurando que cuente con contexto suficiente, pasos de reproducción o criterios de aceptación claros.
+Esta skill permite redactar y publicar un issue en GitHub de forma estandarizada y profesional, asegurando que cuente con contexto suficiente, pasos de reproducción o criterios de aceptación accionables (incluyendo al menos un caso borde o de falla), y sin suposiciones silenciosas.
 
 ## Reglas Obligatorias
 
-1. **Dry-Run Previo**: Antes de crear el issue en GitHub, presentar el borrador completo (Título, Tipo, Etiquetas y Cuerpo Markdown) al usuario y solicitar confirmación expresa.
-2. **Uso de GitHub MCP o API**: Utilizar las herramientas oficiales de GitHub para la creación.
-3. **No crear issues vacíos o genéricos**: Cada issue debe tener un propósito bien delimitado.
+1. **Dry-Run Previo**: Antes de crear el issue en GitHub, presentar el borrador completo (Repositorio, Título, Tipo, Etiquetas, Relaciones y Cuerpo Markdown íntegro) al usuario y solicitar confirmación expresa.
+2. **Uso de GitHub MCP o API**: Utilizar las herramientas oficiales de GitHub (`create_issue`, `search_issues`) o fallback vía API REST de GitHub / CLI `gh`.
+3. **No crear issues vacíos o genéricos**: Cada issue debe tener un propósito bien delimitado y nombrar los archivos o componentes involucrados cuando se conocen.
 4. **Hechos vs. Decisiones y Rondas de Preguntas**:
-   - Los hechos del repositorio o entorno los investiga el agente autónomamente.
-   - Si faltan definiciones de producto, alcance o comportamiento, consultar siguiendo la guía de [Rondas de Preguntas y Respuestas Recomendadas](file:///plugins/skills-personales/rules/rondas-de-preguntas.md) (preguntas numeradas, en árbol, con respuesta recomendada y redactadas para aceptar con un "sí").
-   - No redactar el borrador definitivo ni crear el issue hasta que no haya consenso.
+   - Los hechos del repositorio, código o entorno los investiga el agente autónomamente.
+   - Si faltan definiciones de producto, alcance, relaciones o partición, consultar siguiendo la guía de [Rondas de Preguntas y Respuestas Recomendadas](../../rules/rondas-de-preguntas.md) (preguntas numeradas, en árbol, con respuesta recomendada y redactadas para aceptar con un "sí").
+   - No redactar el borrador definitivo ni crear el issue hasta que no haya consenso. Si el usuario decide avanzar dejando un punto abierto, documentarlo explícitamente bajo `## Contexto y supuestos` con su nivel de confianza (`alta`, `media` o `baja`).
+5. **Privacidad y Sanitización**: Verificar que el cuerpo no contenga tokens, credenciales, claves privadas ni datos confidenciales.
 
 ---
 
 ## 1. Clasificación del Issue
 
-Identificar el tipo según la necesidad:
+Identificar el tipo según la necesidad y el grado de refinamiento:
 
-| Tipo | Prefijo de Título | Etiquetas sugeridas |
-| :--- | :--- | :--- |
-| **Bug** | `[Bug]:` | `bug` |
-| **Feature** | `[Feature]:` | `enhancement` |
-| **Tarea** | `[Tarea]:` | `task` |
-| **Deuda Técnica / Refactor** | `[Deuda]:` | `refactor`, `maintenance` |
+| Tipo | Prefijo de Título | Etiquetas sugeridas | Cuándo usarlo |
+| :--- | :--- | :--- | :--- |
+| **Bug** | `[Bug]:` | `bug` | Algo no funciona según lo esperado o produce un error. |
+| **Feature** | `[Feature]:` | `enhancement` | Funcionalidad nueva o mejora **a evaluar o diseñar** (aún hay que definir *qué* o *cómo* se hará). |
+| **Tarea** | `[Tarea]:` | `task` | Trabajo **ya priorizado y refinado**, listo para implementar directamente. |
+| **Deuda Técnica / Refactor** | `[Deuda]:` | `refactor`, `maintenance` | Refactorización, limpieza, actualización de dependencias o mejora interna sin cambio funcional externo. |
+| **Documentación** | `[Docs]:` | `documentation` | Documentación faltante, desactualizada o incorrecta que explica el proyecto hacia afuera (ej. `README.md`, guías en `docs/`). |
+
+> **Criterio de corte `[Feature]:` vs. `[Tarea]:`**: El límite es el refinamiento. Si todavía hay que evaluar alternativas o decidir **qué** hacer, es `[Feature]:`; si el alcance ya está definido y solo resta **ejecutarlo**, es `[Tarea]:`.
+>
+> **Nota sobre `[Docs]:`**: Que un archivo sea `.md` no lo convierte automáticamente en `[Docs]:`. Modificar un `AGENTS.md`, una regla o un `SKILL.md` altera el **comportamiento del agente**, por lo que corresponde a `[Feature]:`, `[Tarea]:` o `[Bug]:`.
 
 ---
 
-## 2. Estructura del Cuerpo del Issue
+## 2. Estructura del Cuerpo del Issue y Prácticas de Redacción
 
-### Para un Bug
+### Para un Bug (`[Bug]:`)
 
 ```markdown
 ## Descripción del Problema
-Explicación clara y concisa de la falla observada.
+Explicación clara y concisa de la falla observada y el módulo o archivo afectado.
 
 ## Pasos para Reproducir
 1. Ir a '...'
-2. Hacer clic en '....'
-3. Ver el error
+2. Ejecutar '...'
+3. Observar el error '...'
 
 ## Comportamiento Esperado vs. Actual
 - **Esperado:** ...
 - **Actual:** ...
 
 ## Criterios de Aceptación
-- [ ] El bug queda corregido sin regresiones.
-- [ ] Se añaden tests unitarios o validación manual si aplica.
+- [ ] El bug queda corregido sin regresiones en el camino principal.
+- [ ] **Caso de falla / borde**: Ante [entrada inválida / condición que disparó el bug], el sistema maneja la situación de forma controlada sin fallar.
+- [ ] Se añaden tests unitarios o validación local comprobable.
+
+## Contexto y supuestos
+(Opcional: antecedentes, supuestos con confianza y relaciones con otros issues).
 ```
 
-### Para una Feature o Tarea
+### Para una Feature, Tarea, Deuda o Docs (`[Feature]:`, `[Tarea]:`, `[Deuda]:`, `[Docs]:`)
 
 ```markdown
 ## Objetivo y Motivación
-¿Qué problema resuelve o qué valor aporta esta funcionalidad?
+¿Qué problema resuelve o qué valor aporta este cambio?
 
 ## Alcance / Propuesta de Solución
-Detalle de la implementación sugerida.
+Detalle de la implementación propuesta, archivos/componentes a intervenir y qué queda fuera de alcance.
+(Incluir diagrama `mermaid` de tipo `flowchart` si involucra secuencia de pasos, decisiones o cambios de estado).
 
 ## Criterios de Aceptación
-- [ ] Criterio 1
-- [ ] Criterio 2
-- [ ] Documentación / Tests actualizados
+- [ ] Criterio funcional 1 (nombrando archivo o componente concreto cuando se conoce).
+- [ ] Criterio funcional 2.
+- [ ] **Caso de falla / borde**: Ante [condición de error, datos vacíos, permiso denegado o estado inválido], el flujo responde de manera segura e informa el motivo exacto.
+- [ ] Documentación y validación local actualizadas.
+
+## Contexto y supuestos
+(Opcional: antecedentes, supuestos con nivel de confianza y relaciones).
 ```
+
+### Prácticas Obligatorias en el Cuerpo
+
+1. **Caso borde o de falla obligatorio**:
+   - Todo conjunto de Criterios de Aceptación debe incluir **al menos un caso borde o de falla** (permisos faltantes, entradas vacías/inválidas, servicio externo caído, rama sucia, etc.), además del camino feliz.
+2. **Diagrama de flujo (`mermaid`)**:
+   - Si el requerimiento involucra una secuencia de pasos, bifurcaciones, cambios de estado o interacción entre componentes, incluir un bloque `mermaid` (`flowchart`) dentro de la descripción o propuesta de solución y mostrarlo completo en el dry-run. No forzar diagramas artificiales para cambios puntuales de texto o valores fijos.
+3. **Sección opcional `## Contexto y supuestos` (Cero suposiciones silenciosas)**:
+   - Se ubica al final del cuerpo únicamente cuando existen antecedentes, supuestos abiertos o relaciones con otros issues (si no hay ninguno, se omite la sección entera).
+   - Si el usuario decide crear el issue dejando algún punto sin confirmar, registrarlo bajo `Supuestos:` indicando su nivel de confianza (`alta`, `media` o `baja`):
+
+     ```markdown
+     ## Contexto y supuestos
+     Antecedentes o enlaces de referencia relevantes.
+
+     Supuestos:
+     - Se asume que el endpoint devuelve paginación estándar de 50 ítems (confianza: media).
+
+     Padre: #10
+     Bloqueado por: #12
+     Bloquea a: #15
+     ```
+
+4. **Relaciones entre Issues (`Padre`, `Bloqueado por`, `Bloquea a`)**:
+   - Si el usuario menciona otros issues, verificar que existan en el repositorio antes del dry-run.
+   - Documentar las relaciones al final de `## Contexto y supuestos` usando una línea por tipo: `Padre: #<n>`, `Bloqueado por: #<n>` y/o `Bloquea a: #<m>` (o `<owner>/<repo>#<n>` si pertenece a otro repositorio).
+5. **Partición de Issues Grandes**:
+   - Si el pedido abarca demasiados entregables independientes o una complejidad muy alta, proponer en la ronda de preguntas partirlo en un **issue padre** (que describe el objetivo general) e **issues hijos** (`[Tarea]:`, cada uno con sus propios criterios de aceptación, caso de falla y `Padre: #<padre>`).
+   - Mostrar el padre y todos los hijos propuestos en el dry-run antes de crearlos.
 
 ---
 
 ## 3. Flujo de Ejecución
 
-1. Analizar el pedido del usuario y determinar el repositorio de destino (del workspace actual si no se especifica otro).
-2. Generar el borrador con la plantilla correspondiente.
-3. Mostrar el **Dry-Run** al usuario:
+1. **Analizar el pedido y el repositorio destino**:
+   - Determinar `<owner>/<repo>` a partir del workspace actual (`git remote get-url origin`) salvo que el usuario indique otro repositorio explícitamente.
+   - Investigar el código, estructura y glosario (`docs/glosario.md`) para que el borrador sea concreto y accionable.
+2. **Resolver dudas en Rondas de Preguntas**:
+   - Si hay ambigüedades sobre el alcance, el tipo (`[Feature]:` vs `[Tarea]:`), las relaciones o si conviene partir un issue grande, formular la ronda de preguntas con respuesta recomendada antes de armar el dry-run.
+3. **Búsqueda previa de duplicados**:
+   - Antes de presentar el dry-run, buscar issues abiertos similares en `<owner>/<repo>` mediante GitHub MCP (`search_issues` / `list_issues`) o API REST (`/repos/<owner>/<repo>/issues?state=open`).
+   - Si existe un issue abierto que se superpone con el pedido, mostrarlo al usuario y consultar si prefiere actualizar ese issue existente con `actualizar-issue` en lugar de abrir uno nuevo.
+4. **Presentar el Dry-Run al usuario**:
    - **Repositorio:** `<owner>/<repo>`
    - **Título:** `[Tipo]: Título descriptivo`
    - **Etiquetas:** `etiqueta-1, etiqueta-2`
+   - **Relaciones:** `Padre: #...` / `Bloqueado por: #...` / Hijos a crear (si aplica partición)
    - **Rama asociada planeada:** `issue/<n>` (a crearse desde `dev`)
-   - **Cuerpo:** (texto completo)
-4. Solicitar confirmación. Al recibir el visto bueno, publicar el issue mediante:
-   - **Herramienta MCP de GitHub**: `create_issue` (proporcionada por el plugin).
-   - **Fallback API/CLI**: Si el MCP no estuviera disponible, utilizar la API REST de GitHub vía token (`$env:GITHUB_PERSONAL_ACCESS_TOKEN`) o `gh issue create`.
-   - **Enlace directo Web**: Si no hay conectividad de API, proporcionar el enlace web directo pre-cargado: `https://github.com/<owner>/<repo>/issues/new?title=<titulo_url_encoded>&body=<cuerpo_url_encoded>`.
-   - Devolver el enlace al issue recién creado (ej. `#14`).
-5. Indicar al usuario los siguientes pasos:
-   - Rama a utilizar: `issue/<n>`
-   - Comando sugerido: `git checkout dev && git pull origin dev && git checkout -b issue/<n>`
-   - Para iniciar el desarrollo, sugerir ejecutar la skill `trabajar-issue <n>`.
+   - **Cuerpo completo:** (texto Markdown íntegro; si se parte en hijos, incluir el cuerpo completo del padre y de cada hijo)
+5. **Publicación tras Confirmación**:
+   - Al recibir la aprobación explícita del usuario, publicar el issue mediante:
+     - **Herramienta MCP de GitHub**: `create_issue`.
+     - **Fallback API/CLI**: Si el MCP no estuviera disponible, utilizar la API REST de GitHub (`POST /repos/<owner>/<repo>/issues`) o `gh issue create`.
+     - **Enlace directo Web**: Si no hay conectividad de API, proporcionar el enlace web pre-cargado: `https://github.com/<owner>/<repo>/issues/new?title=<titulo_url_encoded>&body=<cuerpo_url_encoded>`.
+   - Si se aprobó una partición, crear primero el issue padre y luego cada issue hijo referenciando `Padre: #<n_padre>`.
+   - Devolver el número y enlace de cada issue creado (ej. `#14`).
+6. **Siguientes pasos**:
+   - Si el repositorio destino coincide con el workspace abierto, indicar la rama a utilizar (`issue/<n>` desde `dev`) y sugerir ejecutar `trabajar-issue <n>`.
+   - Si el issue se creó para otro repositorio que no está abierto en el workspace, recordar que debe trabajarse abriendo dicho repositorio y ejecutando allí `trabajar-issue <n>`.
