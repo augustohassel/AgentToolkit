@@ -13,8 +13,9 @@ Esta skill permite redactar y publicar un issue en GitHub de forma estandarizada
 1. **Dry-Run Previo**: Antes de crear el issue en GitHub, presentar el borrador completo (Repositorio, Título, Tipo, Etiquetas, Relaciones y Cuerpo Markdown íntegro) al usuario y solicitar confirmación expresa.
 2. **Uso de GitHub MCP o API**: Utilizar las herramientas oficiales de GitHub (`create_issue`, `search_issues`) o fallback vía API REST de GitHub / CLI `gh`.
 3. **No crear issues vacíos o genéricos**: Cada issue debe tener un propósito bien delimitado y nombrar los archivos o componentes involucrados cuando se conocen.
-4. **Hechos vs. Decisiones y Rondas de Preguntas**:
+4. **Hechos vs. Decisiones, Subagente `analista` y Rondas de Preguntas**:
    - Los hechos del repositorio, código o entorno los investiga el agente autónomamente.
+   - **Orquestación escalonada ([orquestacion.md](../../rules/orquestacion.md))**: Si el pedido es de nivel **Estándar** (con reglas de negocio abiertas o impacto en varios módulos) o **Profundo** (>3 archivos o alta complejidad), invocar al subagente `analista` en modo **solo lectura** (`invoke_subagent` con `TypeName: "research"`) para cruzar el código, `docs/glosario.md` y `docs/decisiones/`, e identificar casos borde antes de preguntar o armar el borrador.
    - Si faltan definiciones de producto, alcance, relaciones o partición, consultar siguiendo la guía de [Rondas de Preguntas y Respuestas Recomendadas](../../rules/rondas-de-preguntas.md) (preguntas numeradas, en árbol, con respuesta recomendada y redactadas para aceptar con un "sí").
    - No redactar el borrador definitivo ni crear el issue hasta que no haya consenso. Si el usuario decide avanzar dejando un punto abierto, documentarlo explícitamente bajo `## Contexto y supuestos` con su nivel de confianza (`alta`, `media` o `baja`).
 5. **Privacidad y Sanitización**: Verificar que el cuerpo no contenga tokens, credenciales, claves privadas ni datos confidenciales.
@@ -30,7 +31,7 @@ Identificar el tipo según la necesidad y el grado de refinamiento:
 | **Bug** | `[Bug]:` | `bug` | Algo no funciona según lo esperado o produce un error. |
 | **Feature** | `[Feature]:` | `enhancement` | Funcionalidad nueva o mejora **a evaluar o diseñar** (aún hay que definir *qué* o *cómo* se hará). |
 | **Tarea** | `[Tarea]:` | `task` | Trabajo **ya priorizado y refinado**, listo para implementar directamente. |
-| **Deuda Técnica / Refactor** | `[Deuda]:` | `refactor`, `maintenance` | Refactorización, limpieza, actualización de dependencias o mejora interna sin cambio funcional externo. |
+| **Deuda Técnica / Refactor** | `[Deuda]:` | `refactor`, `maintenance` | Refactorización, limpieza, actualización de dependencias o mejora interna sin cambio funcional externo (incluyendo oportunidades fuera de alcance detectadas por el `supervisor` en modo profundo). |
 | **Documentación** | `[Docs]:` | `documentation` | Documentación faltante, desactualizada o incorrecta que explica el proyecto hacia afuera (ej. `README.md`, guías en `docs/`). |
 
 > **Criterio de corte `[Feature]:` vs. `[Tarea]:`**: El límite es el refinamiento. Si todavía hay que evaluar alternativas o decidir **qué** hacer, es `[Feature]:`; si el alcance ya está definido y solo resta **ejecutarlo**, es `[Tarea]:`.
@@ -89,8 +90,9 @@ Detalle de la implementación propuesta, archivos/componentes a intervenir y qu�
 
 1. **Caso borde o de falla obligatorio**:
    - Todo conjunto de Criterios de Aceptación debe incluir **al menos un caso borde o de falla** (permisos faltantes, entradas vacías/inválidas, servicio externo caído, rama sucia, etc.), además del camino feliz.
-2. **Diagrama de flujo (`mermaid`)**:
-   - Si el requerimiento involucra una secuencia de pasos, bifurcaciones, cambios de estado o interacción entre componentes, incluir un bloque `mermaid` (`flowchart`) dentro de la descripción o propuesta de solución y mostrarlo completo en el dry-run. No forzar diagramas artificiales para cambios puntuales de texto o valores fijos.
+2. **Diagrama de flujo (`mermaid` — ver [diagramas-de-flujo.md](../../rules/diagramas-de-flujo.md))**:
+   - Si el requerimiento involucra una secuencia de pasos, bifurcaciones, cambios de estado o interacción entre componentes, incluir un bloque `mermaid` (`flowchart`) al bajar el requerimiento y dentro de la propuesta de solución, mostrándolo completo en el dry-run.
+   - Si durante las rondas de preguntas existen nodos o decisiones aún abiertas, marcarlos como `[Por confirmar]` y actualizarlos antes del dry-run final. Omitir el diagrama en cambios triviales sin flujo.
 3. **Sección opcional `## Contexto y supuestos` (Cero suposiciones silenciosas)**:
    - Se ubica al final del cuerpo únicamente cuando existen antecedentes, supuestos abiertos o relaciones con otros issues (si no hay ninguno, se omite la sección entera).
    - Si el usuario decide crear el issue dejando algún punto sin confirmar, registrarlo bajo `Supuestos:` indicando su nivel de confianza (`alta`, `media` o `baja`):
@@ -118,11 +120,11 @@ Detalle de la implementación propuesta, archivos/componentes a intervenir y qu�
 
 ## 3. Flujo de Ejecución
 
-1. **Analizar el pedido y el repositorio destino**:
+1. **Analizar el pedido, el nivel de orquestación y el repositorio destino**:
    - Determinar `<owner>/<repo>` a partir del workspace actual (`git remote get-url origin`) salvo que el usuario indique otro repositorio explícitamente.
-   - Investigar el código, estructura y glosario (`docs/glosario.md`) para que el borrador sea concreto y accionable.
-2. **Resolver dudas en Rondas de Preguntas**:
-   - Si hay ambigüedades sobre el alcance, el tipo (`[Feature]:` vs `[Tarea]:`), las relaciones o si conviene partir un issue grande, formular la ronda de preguntas con respuesta recomendada antes de armar el dry-run.
+   - Evaluar el nivel (`Liviano`, `Estándar`, `Profundo`) según [orquestacion.md](../../rules/orquestacion.md). En nivel `Estándar` (con reglas abiertas) o `Profundo`, delegar el relevamiento inicial en el subagente `analista` (solo lectura) para cruzar código, `docs/glosario.md`, `docs/decisiones/` y casos borde.
+2. **Resolver dudas en Rondas de Preguntas (con diagrama de flujo si aplica)**:
+   - Si hay ambigüedades sobre el alcance, el tipo (`[Feature]:` vs `[Tarea]:`), las relaciones o si conviene partir un issue grande, formular la ronda de preguntas con respuesta recomendada (y diagrama `flowchart` marcando `[Por confirmar]` donde corresponda) antes de armar el dry-run.
 3. **Búsqueda previa de duplicados**:
    - Antes de presentar el dry-run, buscar issues abiertos similares en `<owner>/<repo>` mediante GitHub MCP (`search_issues` / `list_issues`) o API REST (`/repos/<owner>/<repo>/issues?state=open`).
    - Si existe un issue abierto que se superpone con el pedido, mostrarlo al usuario y consultar si prefiere actualizar ese issue existente con `actualizar-issue` en lugar de abrir uno nuevo.

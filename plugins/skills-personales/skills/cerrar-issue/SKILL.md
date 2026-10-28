@@ -106,12 +106,12 @@ Antes de proponer o abrir el Pull Request de promoción desde `dev` hacia `maste
 
 ---
 
-### 5. Informe Final e Issues de Seguimiento
+### 5. Informe Final e Issues de Seguimiento (`[Deuda]:` o Pendientes)
 
 1. Presentar un resumen consolidado (`antes -> después`) con:
    - Estado del PR en `dev`.
    - Resultado de la limpieza de ramas (ramas borradas o motivo por el cual se conservaron).
    - Checkboxes `- [x]` actualizados y enlace al comentario de resumen en `#<n>`.
    - Enlace al PR de `dev` $\rightarrow$ `master` (o motivo por el que no se abrió).
-2. **Ofrecer Issue de Seguimiento**:
-   - Si al cerrar el issue quedó algún criterio de aceptación pendiente o surgió deuda técnica fuera de alcance, **preguntar al usuario al final si desea crear un issue de seguimiento** utilizando la skill `crear-issue`.
+2. **Ofrecer Issue de Seguimiento o `[Deuda]:`**:
+   - Si al cerrar el issue quedó algún criterio de aceptación pendiente, o si durante la auditoría del `supervisor` en modo `profundo` ([orquestacion.md](../../rules/orquestacion.md)) se detectaron simplificaciones o mejoras **fuera de alcance**, **preguntar al usuario al final si desea crear un issue de seguimiento o `[Deuda]:`** utilizando la skill `crear-issue`.

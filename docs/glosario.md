@@ -44,3 +44,13 @@ Este documento define la jerga, entidades y conceptos fundamentales utilizados e
 - **Definición**: Documento breve y estructurado almacenado en `docs/decisiones/` que registra elecciones de diseño o arquitectura difíciles de revertir.
 - **Alcance / Propósito**: Preservar el contexto histórico, alternativas evaluadas y justificaciones técnicas para futuros colaboradores y agentes.
 - **Lo que NO es**: No es un registro de tareas menores ni de refactors triviales; solo aplica a decisiones con alto impacto y alternativas reales.
+
+### Orquestación Escalonada (`Liviano`, `Estándar`, `Profundo`)
+- **Definición**: Modelo de ejecución adaptativo que clasifica las tareas según su complejidad y volumen de archivos afectados en tres niveles (`Liviano`: 1-2 archivos acotados; `Estándar`: complejidad media o reglas abiertas; `Profundo`: >3 archivos o alta complejidad), determinando cuándo interviene únicamente el agente principal y cuándo se delegan relevamientos o auditorías a subagentes especializados.
+- **Alcance / Propósito**: Optimizar el costo cognitivo y de contexto en cambios simples sin resignar profundidad de análisis ni rigor de auditoría en cambios medianos o grandes, incluyendo escalamiento automático si un cambio `Liviano` crece durante la implementación.
+- **Lo que NO es**: No es una burocracia fija para tareas triviales ni reemplaza la responsabilidad final del agente principal sobre el código y la interacción con el usuario.
+
+### Subagentes de Rol (`analista` y `supervisor`)
+- **Definición**: Perfiles de subagentes invocados mediante `invoke_subagent` en modo estrictamente de **solo lectura** (`research` o `EnableWriteTools: false`) que asisten al agente principal en dos momentos clave: el `analista` releva código, glosario y decisiones para identificar casos borde e incógnitas antes de diseñar o implementar; el `supervisor` audita el `git diff` antes del Pull Request en modo `estándar` (criterios de aceptación, reglas duras y secretos) o `profundo` (sumando oportunidades de simplificación y separación entre mejoras en alcance vs. deuda técnica).
+- **Alcance / Propósito**: Aislar el consumo de contexto de exploraciones extensas y proporcionar una revisión independiente del `git diff` antes de abrir un Pull Request hacia `dev`.
+- **Lo que NO es**: No son agentes con permisos de escritura ni ejecutan commits, cambios en ramas ni escrituras remotas en GitHub.
