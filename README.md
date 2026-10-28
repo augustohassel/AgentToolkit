@@ -22,6 +22,9 @@ AgentToolkit/
     └── skills-personales/     # Plugin empaquetado para Antigravity
         ├── plugin.json        # Manifiesto del plugin
         ├── mcp_config.json    # Configuración de servidores MCP (GitHub, etc.)
+        ├── agents/            # Subagentes de solo lectura del plugin
+        │   ├── analista.md    # Subagente de análisis funcional, dominio y casos borde
+        │   └── supervisor.md  # Subagente de auditoría pre-PR (modos estándar y profundo)
         ├── rules/             # Reglas activas del plugin
         │   ├── AGENTS.md      # Pautas de calidad, Git, privacidad y reglas transversales
         │   ├── diagramas-de-flujo.md     # Regla de diagramas mermaid (flowchart) al bajar requerimientos
