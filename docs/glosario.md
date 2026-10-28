@@ -26,9 +26,19 @@ Este documento define la jerga, entidades y conceptos fundamentales utilizados e
 - **Alcance / Propósito**: Otorgar control absoluto y visibilidad al usuario antes de modificar código sensible, crear issues o alterar configuraciones.
 - **Lo que NO es**: No es una simulación ficticia; debe reflejar el payload o diff real que se ejecutará tras la confirmación.
 
-### Ciclo de Tareas (`crear-issue` -> `trabajar-issue` -> `cerrar-issue`)
-- **Definición**: Metodología formal de trabajo donde cada requerimiento se origina en un issue de GitHub (`#<n>`), se desarrolla en una rama aislada `issue/<n>` creada desde `dev`, y concluye con Pull Request hacia `dev` y eliminación posterior de la rama.
+### Ciclo de Tareas (`crear-issue` -> `actualizar-issue` -> `trabajar-issue` -> `cerrar-issue`)
+- **Definición**: Metodología formal de trabajo donde cada requerimiento se origina en un issue de GitHub (`#<n>`), puede refinarse o partirse sin perder estado mediante `actualizar-issue`, se desarrolla en una rama aislada `issue/<n>` creada desde `dev` con su plan persistido, y concluye con Pull Request hacia `dev` y eliminación segura de la rama.
 - **Alcance / Propósito**: Asegurar trazabilidad completa, orden en el historial de Git y validación previa antes de fusionar código a las ramas principales.
+
+### Plan de Trabajo Persistido (`<!-- plan-trabajo issue=<n> -->`)
+- **Definición**: Comentario estructurado publicado en el issue de GitHub que contiene la lista de pasos tildables (`- [ ]` / `- [x]`) asociados a los archivos a intervenir e incluye la marca HTML oculta `<!-- plan-trabajo issue=<n> -->`.
+- **Alcance / Propósito**: Permitir el seguimiento en vivo del progreso en tareas medianas o grandes y habilitar la reanudación exacta del trabajo si una sesión se interrumpe, editando el mismo comentario in-place sin duplicar mensajes.
+- **Lo que NO es**: No reemplaza los Criterios de Aceptación del cuerpo del issue; detalla los pasos técnicos de implementación para cumplirlos.
+
+### Supuesto con Nivel de Confianza
+- **Definición**: Definición funcional o técnica aún no confirmada por el usuario que se documenta explícitamente bajo la sección `Contexto y supuestos` del issue junto con su grado de certeza (`alta`, `media` o `baja`).
+- **Alcance / Propósito**: Prohibir suposiciones silenciosas al redactar o refinar un issue, dejando trazabilidad visible de qué puntos deben validarse antes o durante la implementación.
+- **Lo que NO es**: No es una excusa para omitir la investigación de hechos verificables en el repositorio.
 
 ### Registro de Decisión de Arquitectura (ADR)
 - **Definición**: Documento breve y estructurado almacenado en `docs/decisiones/` que registra elecciones de diseño o arquitectura difíciles de revertir.

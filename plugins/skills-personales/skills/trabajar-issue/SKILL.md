@@ -1,55 +1,107 @@
 ---
 name: trabajar-issue
-description: 'Inicia el trabajo sobre un issue de GitHub: lee requisitos, define plan de acción, asiste en la creación de la rama y guía la implementación.'
+description: 'Inicia y acompaña el trabajo sobre un issue de GitHub: verifica el workspace, lee requisitos y comentarios, acuerda el alcance y persiste el plan de trabajo (<!-- plan-trabajo issue=<n> -->), crea la rama desde dev, valida la higiene del árbol y prepara el PR distinguiendo Closes #<n> vs Parte de #<n>.'
 argument-hint: 'Número de issue o enlace'
 ---
 
 # Trabajar en un Issue
 
-Esta skill guía el ciclo de desarrollo para resolver un issue de GitHub de forma ordenada.
+Esta skill guía el ciclo de desarrollo para resolver un issue de GitHub de forma ordenada, trazable y segura hasta la apertura del Pull Request hacia `dev`. **No se edita ningún archivo del proyecto hasta haber verificado el workspace y acordado el alcance con el usuario.**
+
+---
 
 ## Flujo de Trabajo
 
-### 1. Lectura y Análisis del Issue
-- Consultar el issue vía GitHub MCP (`get_issue`), o fallback vía API REST de GitHub / `gh issue view`.
-- Identificar los criterios de aceptación y los archivos/módulos involucrados.
-- **Investigación de hechos primero**: El agente investiga el repo, branches, tests y código existente. Nunca le pregunta al usuario hechos comprobables de forma autónoma.
-- **Aclaración y Acuerdo del Alcance (Rondas de Preguntas)**:
-  - Si existen decisiones abiertas, requerimientos ambiguos o alternativas de diseño, aplicar la guía de [Rondas de Preguntas y Respuestas Recomendadas](file:///plugins/skills-personales/rules/rondas-de-preguntas.md).
-  - Las preguntas se formulan en **rondas numeradas**, estructuradas como árbol de decisión, cada una con su **respuesta recomendada** y redactadas para que un "sí" las acepte directamente.
-  - **No editar ni codificar** hasta que no queden preguntas abiertas y el usuario confirme el entendimiento.
-- **Consulta de Glosario y Documentación de Dominio**:
-  - Consultar `docs/glosario.md` y la documentación existente en `docs/` para incorporar el contexto del proyecto.
-  - Si el issue o el usuario utiliza un término que contradice el glosario, señalar la discrepancia amablemente para alinear entendimiento.
-  - Si en el análisis o en las rondas de preguntas se introduce o redefine un concepto del dominio, **actualizar `docs/glosario.md` en el momento**, sin postergarlo para el cierre.
+### 1. Verificación del Workspace y Lectura del Issue
 
-### 2. Planificación y Creación de Rama desde `dev`
-- Acordar el plan de implementación en pasos breves y testeables.
-- **Regla Obligatoria de Rama**:
-  - El nombre de la rama es exactamente `issue/<n>` (donde `<n>` es el número del issue, ej: `issue/14`).
-  - La rama **debe crearse siempre a partir de `dev`** (nunca desde `master`, `main` ni ramas intermedias).
-  - Comandos para preparar la rama local:
+1. **Verificar correspondencia con el Workspace**:
+   - Determinar el repositorio del issue (el indicado por el usuario o el del workspace actual).
+   - Ejecutar `git remote get-url origin` en el workspace actual y extraer `<owner>/<repo>`.
+   - **Guarda de seguridad**: Si el repositorio del issue no coincide con ninguna carpeta del workspace abierto, **detenerse inmediatamente antes de crear ramas o editar archivos**. Informar al usuario que un issue de otro repositorio no se trabaja desde este workspace y sugerir abrir el repositorio correspondiente.
+2. **Lectura completa del Issue y sus Comentarios**:
+   - Consultar el issue vía GitHub MCP (`get_issue`) o fallback vía API REST de GitHub (`/repos/<owner>/<repo>/issues/<n>`) / `gh issue view <n> --json number,title,state,body,labels,comments`.
+   - Leer todos los comentarios del issue: verificar si existen definiciones cerradas en comentarios previos o si ya existe un **plan de trabajo persistido** (`<!-- plan-trabajo issue=<n> -->`) de una sesión anterior para retomarlo desde las tareas pendientes (`- [ ]`).
+   - Revisar si el issue tiene relaciones (`Padre: #...`, `Bloqueado por: #...`) en `## Contexto y supuestos` y comprobar si algún bloqueante sigue abierto.
+3. **Investigación de hechos primero**:
+   - El agente investiga el repositorio, ramas, tests y código existente de forma autónoma. Nunca le pregunta al usuario hechos comprobables leyendo el workspace o la API.
+4. **Consulta de Glosario y Documentación de Dominio**:
+   - Consultar `docs/glosario.md` y la documentación existente en `docs/` para incorporar el contexto del proyecto.
+   - Si el issue o el usuario utiliza un término que contradice el glosario, señalar la discrepancia amablemente para alinear entendimiento.
+   - Si en el análisis o en las rondas de preguntas se introduce o redefine un concepto del dominio, **actualizar `docs/glosario.md` en el momento**, sin postergarlo para el cierre.
+5. **Aclaración y Acuerdo del Alcance (Rondas de Preguntas)**:
+   - Si existen decisiones abiertas, supuestos sin confirmar en el issue o alternativas de diseño, aplicar la guía de [Rondas de Preguntas y Respuestas Recomendadas](../../rules/rondas-de-preguntas.md).
+   - Las preguntas se formulan en **rondas numeradas**, estructuradas como árbol de decisión, cada una con su **respuesta recomendada** y redactadas para que un "sí" las acepte directamente.
+   - **No editar ni codificar** hasta que no queden preguntas abiertas y el usuario confirme el entendimiento.
 
-    ```bash
-    git checkout dev
-    git pull origin dev
-    git checkout -b issue/<n>
-    ```
+---
 
-- Confirmar con el usuario antes de cambiar o crear ramas en el entorno local.
+### 2. Planificación, Plan Persistido y Creación de Rama desde `dev`
 
-### 3. Desarrollo y Validación Local
-- Realizar las modificaciones necesarias en el código.
-- Ejecutar tests unitarios, lint y build local:
-  - En TypeScript / React: `npm test`, `npm run build` o `npm run lint`.
-  - En Python: `pytest`, `ruff check`.
-- Validar que se cumplan todos los criterios de aceptación especificados en el issue.
-- **Registro de Decisiones Arquitectónicas**:
-  - Si durante el desarrollo surge una decisión técnica o de diseño difícil de revertir y derivada de evaluar alternativas reales (ver [glosario-y-decisiones.md](file:///plugins/skills-personales/rules/glosario-y-decisiones.md)), documentarla en `docs/decisiones/` (o `docs/`) en ese mismo momento.
+1. **Presentar Alcance y Plan de Trabajo**:
+   - Resumir qué se va a hacer, qué queda fuera de alcance y qué archivos se van a intervenir.
+   - **Plan de trabajo persistido (tareas medianas o grandes)**: Cuando el issue involucre múltiples pasos o más de 2 archivos, estructurar un plan con tareas tildables (`- [ ] ...`) indicando los archivos asociados a cada paso.
+   - Mostrar el borrador del comentario del plan con la marca oculta `<!-- plan-trabajo issue=<n> -->`:
 
-### 4. Preparación del Pull Request hacia `dev`
-- Proponer un título y descripción para el PR:
-  - Rama origen: `issue/<n>`
-  - Rama destino (base): **`dev`**
-  - Ejemplo: `fix: corregir cálculo de ponderación (Closes #12)`
-- Recordar al usuario la regla de oro: **no hacer push automático a repositorios remotos sin autorización explícita**.
+     ```markdown
+     <!-- plan-trabajo issue=<n> -->
+     ### 📋 Plan de Trabajo - Issue #<n>
+     - [ ] Paso 1: Descripción del cambio (`ruta/al/archivo1`)
+     - [ ] Paso 2: Descripción del cambio (`ruta/al/archivo2`)
+     - [ ] Paso 3: Validación local y actualización de documentación
+     ```
+
+2. **Regla Obligatoria de Rama**:
+   - El nombre de la rama es exactamente `issue/<n>` (donde `<n>` es el número del issue, ej: `issue/14`).
+   - La rama **debe crearse siempre a partir de `dev` actualizado** (nunca desde `master`, `main` ni ramas intermedias):
+
+     ```bash
+     git checkout dev
+     git pull origin dev
+     git checkout -b issue/<n>
+     ```
+
+   - Si la rama `issue/<n>` ya existe localmente, cambiar a ella (`git checkout issue/<n>`) en lugar de crear una nueva.
+   - Confirmar con el usuario antes de cambiar o crear ramas en el entorno local.
+3. **Publicación del Plan Persistido**:
+   - Una vez aprobado el alcance por el usuario (en tareas medianas/grandes), publicar el comentario con la marca `<!-- plan-trabajo issue=<n> -->` en el issue mediante GitHub MCP (`add_issue_comment`) o API REST (`POST /repos/<owner>/<repo>/issues/<n>/comments`).
+
+---
+
+### 3. Desarrollo, Seguimiento del Plan y Validación Local
+
+1. **Edición Limpia y Guardas de Higiene**:
+   - Realizar las modificaciones utilizando las herramientas de edición del agente.
+   - **Prohibido crear archivos temporales desde la terminal** (`.tmp`, `.new`, `.bak`, copias sueltas) para luego renombrarlos, ya que ensucian el árbol de trabajo o entran en conflicto con archivos abiertos en el editor.
+2. **Actualización en Vivo del Plan Persistido**:
+   - Si el issue tiene un comentario con `<!-- plan-trabajo issue=<n> -->`, a medida que se completa cada paso se actualiza **ese mismo comentario** pasando `- [ ]` a `- [x]` (mediante MCP `update_issue_comment` si está disponible, o vía API REST `PATCH /repos/<owner>/<repo>/issues/comments/<comment_id>` / `gh api`), **sin crear comentarios nuevos duplicados**.
+   - Si una sesión se interrumpe y se retoma más tarde con `trabajar-issue <n>`, leer dicho comentario para continuar exactamente desde el primer `- [ ]` pendiente.
+3. **Validación Local Obligatoria**:
+   - Ejecutar tests unitarios, lint y build local según el stack del proyecto:
+     - En TypeScript / React / Node: `npm test`, `npm run build` o `npm run lint`.
+     - En Python: `pytest`, `ruff check`.
+     - En scripts / configuraciones / Markdown: verificar sintaxis, enlaces y ejecución de prueba.
+4. **Registro de Decisiones Arquitectónicas**:
+   - Si durante el desarrollo surge una decisión técnica o de diseño difícil de revertir y derivada de evaluar alternativas reales (ver [glosario-y-decisiones.md](../../rules/glosario-y-decisiones.md)), documentarla en `docs/decisiones/` (o `docs/`) en ese mismo momento.
+
+---
+
+### 4. Auditoría Pre-PR y Preparación del Pull Request hacia `dev`
+
+1. **Higiene de Árbol Limpio (`git status` y `git diff`)**:
+   - Verificar `git status`: no deben quedar cambios sin commitear, ni archivos `*.tmp`, `*.new` o copias sueltas sin seguimiento.
+   - Auditar `git diff` completo respecto de `dev` para confirmar que ningún formateador automático o edición accidental introdujo cambios ajenos al issue. Si aparece un cambio ajeno al alcance, advertirlo al usuario antes de commitear.
+2. **Contraste de Criterios de Aceptación y Regla de Cierre Seguro (`Closes #<n>` vs. `Parte de #<n>`)**:
+   - Contrastar uno por uno los Criterios de Aceptación del issue (y las tareas del plan `<!-- plan-trabajo issue=<n> -->`) contra lo implementado en la rama:
+     - **100% de criterios cumplidos (`Closes #<n>`)**: Solo cuando **todos** los criterios de aceptación del issue están cumplidos y validados, incluir `Closes #<n>` en el mensaje del último commit y en la descripción del PR.
+     - **Entrega parcial o criterios pendientes (`Parte de #<n>`)**: Si queda **al menos un criterio de aceptación o tarea pendiente**, **NO usar `Closes #<n>`** (ni `Fixes` / `Resolves`), ya que cerraría el issue prematuramente al llegar a `master`. En su lugar, referenciar `Parte de #<n>` e indicar explícitamente en el PR qué criterios se cubren y cuáles quedan pendientes.
+3. **Dry-Run de Push y Pull Request hacia `dev`**:
+   - Recordar la regla de oro: **nunca ejecutar `git push` ni abrir el PR sin autorización explícita del usuario**.
+   - Presentar el dry-run previo al usuario con:
+     - **Rama origen**: `issue/<n>` $\rightarrow$ **Rama destino (base)**: **`dev`**
+     - **Commits a pushear**: lista de commits con formato Conventional Commits (ej. `feat: incorporar skill actualizar-issue (#6)`).
+     - **Estado de criterios de aceptación**: listado indicando cuáles están cumplidos (`[x]`) y si alguno quedó pendiente (`[ ]`).
+     - **Título del PR**: ej. `feat: incorporar actualizar-issue y robustecer ciclo de issues (#6)`
+     - **Descripción completa del PR**: detallando el resumen de cambios, validación ejecutada y la referencia `Closes #<n>` (si está 100% completo) o `Parte de #<n>` (si es parcial).
+4. **Ejecución tras Confirmación**:
+   - Con la aprobación explícita del usuario, ejecutar `git push -u origin issue/<n>` y abrir el Pull Request hacia `dev` (vía MCP `create_pull_request` o API REST `/repos/<owner>/<repo>/pulls`).
+   - Informar la URL del PR creado y recordar que, una vez mergeado en `dev`, el flujo continúa con la skill `cerrar-issue <n>`.
