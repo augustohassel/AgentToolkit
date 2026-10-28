@@ -1,6 +1,6 @@
 # AgentToolkit (Personal)
 
- Repositorio de plugins, skills y buenas prácticas para agentes de IA (Antigravity, Gemini, Copilot, Cursor, Claude) en proyectos personales y desarrollo de software de Augusto Hassel.
+Repositorio de plugins, skills y buenas prácticas para agentes de IA (Antigravity, Gemini, Copilot, Cursor, Claude) en proyectos personales y desarrollo de software de Augusto Hassel.
 
 ---
 
@@ -27,10 +27,15 @@ AgentToolkit/
         └── skills/            # Skills individuales
             ├── crear-issue/
             │   └── SKILL.md
+            ├── actualizar-issue/
+            │   └── SKILL.md
             ├── trabajar-issue/
             │   └── SKILL.md
             ├── cerrar-issue/
-            │   └── SKILL.md
+            │   ├── SKILL.md
+            │   └── scripts/
+            │       ├── limpiar-ramas.ps1
+            │       └── limpiar-ramas.sh
             ├── configurar-repo/
             │   └── SKILL.md
             ├── actualizar-skill/
@@ -45,11 +50,11 @@ AgentToolkit/
 
 | Skill | Descripción |
 | :--- | :--- |
-| **[`crear-issue`](file:///plugins/skills-personales/skills/crear-issue/SKILL.md)** | Crea un issue estructurado (Bug, Feature, Tarea, Deuda técnica) con criterios de aceptación y etiquetas estándar, validando siempre con un dry-run previo. |
-| **[`trabajar-issue`](file:///plugins/skills-personales/skills/trabajar-issue/SKILL.md)** | Lee el issue, define el alcance/plan, crea la rama de trabajo, valida localmente y asiste en la apertura del Pull Request. |
-| **[`cerrar-issue`](file:///plugins/skills-personales/skills/cerrar-issue/SKILL.md)** | Verifica la integración en la rama `dev`, actualiza versión/documentación si corresponde y asiste en la limpieza de la rama `issue/<n>`. |
+| **[`crear-issue`](file:///plugins/skills-personales/skills/crear-issue/SKILL.md)** | Crea un issue estructurado (`Bug`, `Feature`, `Tarea`, `Deuda`, `Docs`) con criterios de aceptación, caso de falla obligatorio, supuestos con nivel de confianza, relaciones y verificación de duplicados con dry-run previo. |
+| **[`actualizar-issue`](file:///plugins/skills-personales/skills/actualizar-issue/SKILL.md)** | Refina un issue existente (alcance, cambio de `[Feature]:` a `[Tarea]:`, levantamiento de supuestos o partición en hijos) conservando intactos los checkboxes ya cumplidos (`- [x]`) y el historial, siempre con dry-run previo. |
+| **[`trabajar-issue`](file:///plugins/skills-personales/skills/trabajar-issue/SKILL.md)** | Verifica el workspace, lee el issue y sus comentarios, persiste el plan de trabajo (`<!-- plan-trabajo issue=<n> -->`), crea la rama desde `dev`, audita la higiene del árbol y prepara el PR distinguiendo `Closes #<n>` vs `Parte de #<n>`. |
+| **[`cerrar-issue`](file:///plugins/skills-personales/skills/cerrar-issue/SKILL.md)** | Verifica la integración real en `dev`, limpia de forma segura las ramas `issue/<n>` ya integradas, actualiza checkboxes cumplidos (`- [x]`) en el issue y verifica que `dev` no contenga commits ajenos antes de proponer el PR hacia `master`. |
 | **[`configurar-repo`](file:///plugins/skills-personales/skills/configurar-repo/SKILL.md)** | Audita y prepara un proyecto para trabajar de forma óptima con agentes de IA (genera `AGENTS.md`, pautas y limpia configuraciones locales redundantes de MCP / `.gitignore`). |
-
 | **[`actualizar-skill`](file:///plugins/skills-personales/skills/actualizar-skill/SKILL.md)** | Canaliza feedback sobre skills: aplica cambios locales con dry-run si estás en `AgentToolkit` o crea un issue en este repo si estás trabajando en otro proyecto. |
 | **[`actualizar-toolkit`](file:///plugins/skills-personales/skills/actualizar-toolkit/SKILL.md)** | Consulta GitHub Releases desde cualquier proyecto, te muestra la versión actual vs nueva y actualiza el plugin con tu confirmación. |
 
@@ -60,23 +65,28 @@ AgentToolkit/
 Cada proyecto administrado con este toolkit sigue una dinámica estricta y predecible:
 
 ```text
-  [dev] ────────────────────────────────────────────────────────► [dev] ────────► [master]
-    │                                                              ▲                 (PR de release)
-    │ (git checkout dev && git pull && git checkout -b issue/<n>)   │ (PR merge)
-    ▼                                                              │
-  [issue/<n>] ───► Desarrollo local + Tests + Validación ──────────┘
+   [dev] ────────────────────────────────────────────────────────► [dev] ────────► [master]
+     │                                                              ▲                 (PR de release)
+     │ (git checkout dev && git pull && git checkout -b issue/<n>)   │ (PR merge)
+     ▼                                                              │
+   [issue/<n>] ───► Desarrollo local + Tests + Validación ──────────┘
 ```
 
-1. **Creación**: Se genera el issue en GitHub mediante `crear-issue` con validación previa (dry-run). Si faltan definiciones, el agente consulta en **rondas con respuestas recomendadas** antes de redactar el borrador. Cada issue recibe un número `<n>`.
+1. **Creación y Refinamiento**:
+   - Se genera el issue en GitHub mediante `crear-issue` verificando duplicados y validando con un dry-run previo. Incluye al menos un caso de falla y documenta explícitamente cualquier supuesto con su nivel de confianza (`alta`, `media`, `baja`).
+   - Si el alcance evoluciona, se confirman supuestos o un `[Feature]:` pasa a `[Tarea]:` (o se parte en hijos), se utiliza `actualizar-issue <n>` conservando los checkboxes `- [x]` ya cumplidos.
 2. **Implementación**: Se activa `trabajar-issue <n>`.
-   - Se analizan los requerimientos; si existen dudas o decisiones abiertas de diseño, se despejan en **rondas de preguntas estructuradas** (el agente averigua los hechos de forma autónoma y no empieza a editar hasta que no hay dudas abiertas).
+   - Verifica que el repositorio del issue coincida con el workspace abierto antes de tocar ramas o archivos.
+   - Despeja dudas abiertas en **rondas de preguntas estructuradas** con respuestas recomendadas.
    - Se crea la rama `issue/<n>` **siempre a partir de `dev`** (`git checkout dev && git pull origin dev && git checkout -b issue/<n>`).
-   - Se implementa la solución con validación local obligatoria (tests/build).
-   - Se prepara el Pull Request con destino a la rama **`dev`**.
+   - En tareas medianas o grandes, publica y actualiza in-place el **plan de trabajo persistido** (`<!-- plan-trabajo issue=<n> -->`) en los comentarios del issue.
+   - Implementa la solución con validación local e higiene de árbol limpio (`git status` / `git diff` sin archivos temporales).
+   - Prepara el Pull Request hacia **`dev`** usando `Closes #<n>` solo si el 100% de los criterios están cumplidos, o `Parte de #<n>` si queda alguno pendiente.
 3. **Cierre**: Se ejecuta `cerrar-issue <n>`.
-   - Verifica el merge del PR en `dev`.
-   - Asiste en la eliminación local y remota de la rama `issue/<n>`.
-   - Si la entrega va directo a producción o completa el ciclo, **propone la apertura del Pull Request desde `dev` hacia `master`**.
+   - Verifica que el PR hacia `dev` esté efectivamente mergeado.
+   - Ejecuta el script seguro de limpieza (`limpiar-ramas.ps1` / `limpiar-ramas.sh`) para eliminar las ramas `issue/<n>` ya integradas en `origin/dev`, conservando ramas con trabajo pendiente, commits sin pushear o árbol sucio.
+   - Actualiza los checkboxes cumplidos (`- [x]`) en el cuerpo del issue, deja un comentario de resumen y ofrece crear un issue de seguimiento si quedó algo pendiente.
+   - Verifica con `git log origin/master..origin/dev` que `dev` no contenga commits de otros issues antes de proponer el Pull Request desde `dev` hacia `master`.
 
 ---
 
