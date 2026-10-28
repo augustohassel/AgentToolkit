@@ -1,0 +1,46 @@
+{
+  "name": "AgentToolkit Dev Container",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    },
+    "ghcr.io/devcontainers/features/powershell:1": {
+      "version": "latest"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {
+      "version": "2"
+    }
+  },
+  "containerEnv": {
+    "GITHUB_PERSONAL_ACCESS_TOKEN": "${localEnv:GITHUB_PERSONAL_ACCESS_TOKEN}"
+  },
+  "runArgs": [
+    "--security-opt",
+    "seccomp=unconfined"
+  ],
+  "mounts": [
+    "source=${localWorkspaceFolder}/plugins,target=/home/vscode/.gemini/config/plugins,type=bind,consistency=cached"
+  ],
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "files.eol": "\n",
+        "files.insertFinalNewline": true,
+        "files.trimTrailingWhitespace": true,
+        "terminal.integrated.defaultProfile.linux": "bash"
+      },
+      "extensions": [
+        "ms-vscode.powershell",
+        "timonwong.shellcheck",
+        "DavidAnson.vscode-markdownlint",
+        "redhat.vscode-yaml",
+        "bierner.markdown-mermaid",
+        "GitHub.vscode-pull-request-github",
+        "google.google-antigravity"
+      ]
+    }
+  },
+  "remoteUser": "vscode"
+}

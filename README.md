@@ -10,12 +10,17 @@ El repositorio organiza las herramientas en plugins modulares listos para ser co
 
 ```text
 AgentToolkit/
+├── .devcontainer/             # Configuración estándar de Dev Container
+│   ├── devcontainer.json      # Definición de contenedor, features, extensiones y MCP
+│   └── post-create.sh         # Script de aprovisionamiento secundario e idempotente
 ├── .vscode/                   # Configuración del entorno de desarrollo
 ├── docs/                      # Documentación del proyecto y dominio
 │   ├── glosario.md            # Glosario funcional de entidades y jerga
 │   └── decisiones/            # Registro de decisiones arquitectónicas (ADRs)
 │       ├── README.md
-│       └── 0001-orquestacion-escalonada-subagentes.md
+│       ├── 0001-orquestacion-escalonada-subagentes.md
+│       └── 0002-adopcion-devcontainer.md
+├── .gitattributes             # Normalización de saltos de línea (eol=lf para scripts)
 ├── AGENTS.md                  # Reglas globales de repositorio para agentes
 ├── README.md                  # Documentación principal
 └── plugins/
@@ -98,6 +103,24 @@ Cada proyecto administrado con este toolkit sigue una dinámica estricta, predec
    - Ejecuta el script seguro de limpieza (`limpiar-ramas.ps1` / `limpiar-ramas.sh`) para eliminar las ramas `issue/<n>` ya integradas en `origin/dev`, conservando ramas con trabajo pendiente, commits sin pushear o árbol sucio.
    - Actualiza los checkboxes cumplidos (`- [x]`) en el cuerpo del issue, deja un comentario de resumen y ofrece crear un issue de seguimiento o `[Deuda]:` si quedó algo pendiente.
    - Verifica con `git log origin/master..origin/dev` que `dev` no contenga commits de otros issues antes de proponer el Pull Request desde `dev` hacia `master`.
+
+---
+
+## 🐳 Entorno de Desarrollo con Dev Container
+
+AgentToolkit provee una configuración estandarizada de **Dev Container** (`.devcontainer/devcontainer.json`) compatible con Visual Studio Code (extensión *Dev Containers*) y **GitHub Codespaces**.
+
+### Capacidades del Entorno
+- **Sistema base**: Ubuntu 24.04 LTS con Node.js (LTS), PowerShell Core 7 y GitHub CLI preinstalados mediante Dev Container Features oficiales.
+- **Herramientas de Validación**: Linter de Markdown (`markdownlint-cli`) y analizador estático de shell scripts (`shellcheck`) aprovisionados automáticamente vía `.devcontainer/post-create.sh`.
+- **Soporte MCP**: Propagación segura de la variable de entorno `GITHUB_PERSONAL_ACCESS_TOKEN` desde la máquina host mediante `containerEnv`, permitiendo ejecutar y depurar servidores MCP como `@modelcontextprotocol/server-github` sin exponer credenciales en el código fuente.
+- **Normalización de Formato**: Finales de línea forzados en `LF` (`files.eol: "\n"` y `.gitattributes`) para prevenir errores de interpretación (`bad interpreter`) en scripts Bash ejecutados desde Windows.
+
+### Cómo Utilizarlo
+1. Abrir el repositorio en **VS Code**.
+2. Presionar `F1` (o `Ctrl+Shift+P` / `Cmd+Shift+P`) y seleccionar **Dev Containers: Reopen in Container** (o crear un Codespace en GitHub).
+3. VS Code construirá la imagen e iniciará el script de inicialización `post-create.sh`.
+4. Una vez completado, el terminal integrado contará con todas las herramientas de validación y runtime listas.
 
 ---
 

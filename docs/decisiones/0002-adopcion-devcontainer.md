@@ -1,0 +1,32 @@
+# 0002: Adopción de Dev Container para Estandarización de Entorno, Validación Local y Servidores MCP
+
+- **Fecha**: 2026-10-28
+- **Estado**: Aceptada
+
+## Contexto y Problema
+El desarrollo y mantenimiento de AgentToolkit involucra scripts en Bash y PowerShell Core, especificaciones de plugins y skills en Markdown/JSON/YAML, y servidores MCP basados en Node.js (como `@modelcontextprotocol/server-github`). Los colaboradores y agentes pueden operar en sistemas operativos heterogéneos (Windows, macOS, Linux o entornos basados en navegador como GitHub Codespaces), lo que introduce fricciones conocidas:
+1. Variaciones de intérpretes y finales de línea (CRLF vs LF) que provocan errores de ejecución en scripts Bash (`bad interpreter`).
+2. Dependencias locales dispersas para validación de código y documentación (ausencia de linters como `shellcheck` y `markdownlint-cli`).
+3. Dificultad para reproducir y depurar servidores MCP sin alterar la configuración del host.
+
+## Alternativas Evaluadas
+1. **Desarrollo local sin contenedorización (status quo)**:
+   - *Ventajas*: Cero sobrecarga de virtualización o Docker en la máquina local.
+   - *Desventajas*: Fricción constante de dependencias y caminos de instalación dispares entre plataformas; riesgo de incompatibilidad de scripts ejecutados por agentes en distintos hosts.
+2. **Dockerfile custom y scripts ad-hoc de Docker Compose**:
+   - *Ventajas*: Control total sobre la imagen construida.
+   - *Desventajas*: Alto costo de mantenimiento de imágenes base, carece de integración nativa con el estándar de Dev Containers de VS Code y GitHub Codespaces.
+3. **Adopción de la especificación oficial de Dev Container (`.devcontainer/devcontainer.json`) con Features oficiales y script de aprovisionamiento secundario**:
+   - *Ventajas*: Compatible de forma nativa con VS Code (Remote - Containers) y GitHub Codespaces; modular mediante Features comunitarias mantenidas (`node:1`, `powershell:1`, `github-cli:1`); aprovisionamiento secundario idempotente (`post-create.sh`); y propagación segura de credenciales (`GITHUB_PERSONAL_ACCESS_TOKEN`) sin versionarlas en el repositorio.
+   - *Desventajas*: Requiere que el entorno host cuente con soporte Docker/WSL2 para su ejecución en local.
+
+## Decisión Adoptada
+Se adopta la **Alternativa 3**:
+- Se define `.devcontainer/devcontainer.json` basado en la imagen `mcr.microsoft.com/devcontainers/base:ubuntu-24.04`, configurando Features para Node.js, PowerShell 7 y GitHub CLI.
+- Se propaga `GITHUB_PERSONAL_ACCESS_TOKEN` a través de `containerEnv` mapeando `${localEnv:GITHUB_PERSONAL_ACCESS_TOKEN}` para habilitar el servidor MCP `@modelcontextprotocol/server-github` de forma segura.
+- Se implementa `.devcontainer/post-create.sh` como script de arranque idempotente y no bloqueante que instala `shellcheck`, `markdownlint-cli` y garantiza permisos de ejecución (`chmod +x`) en scripts del repositorio.
+- Se refuerza la normalización de finales de línea mediante `.gitattributes` (`*.sh text eol=lf`) y settings de workspace en VS Code (`files.eol: "\n"`).
+
+## Consecuencias y Trade-offs
+- **Positivas**: Entorno de desarrollo idéntico y reproducible en cualquier plataforma; validación local inmediata de linters y scripts; soporte nativo para ejecución de servidores MCP y GitHub Codespaces.
+- **Compromisos aceptados**: Los desarrolladores locales que deseen utilizar el contenedor requieren Docker Desktop / Engine instalado. Quienes sigan desarrollando directamente en el host mantienen compatibilidad sin verse forzados a usar el contenedor.
