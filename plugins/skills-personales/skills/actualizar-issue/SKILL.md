@@ -22,8 +22,9 @@ Sirve para:
 1. **Lectura Previa Completa**: Nunca proponer ni armar un cambio sin haber leído antes el estado actual del issue (título, cuerpo, etiquetas, estado abierto/cerrado y comentarios).
 2. **Preservación de Estado y Checkboxes (`- [x]`)**: Conservar intacto todo lo que no se pidió modificar: asignados, etiquetas existentes no afectadas, enlaces y especialmente el estado de los checkboxes ya cumplidos (`- [x]` vs `- [ ]`), salvo pedido explícito del usuario.
 3. **Dry-Run Previo Obligatorio**: Editar un issue, modificar sus relaciones o crear issues hijos son escrituras remotas. Siempre presentar el dry-run completo antes de aplicar cambios y esperar confirmación explícita.
-4. **Hechos vs. Decisiones y Rondas de Preguntas**:
+4. **Hechos vs. Decisiones, Subagente `analista` y Rondas de Preguntas**:
    - Lo que pueda verificarse leyendo el repositorio, el código o los comentarios del issue lo investiga el agente sin preguntar.
+   - **Orquestación escalonada ([orquestacion.md](../../rules/orquestacion.md))**: Si la actualización implica refinar un `[Feature]:` a `[Tarea]:`, resolver reglas de negocio abiertas o partir un issue de complejidad **Estándar** o **Profundo**, invocar al subagente `analista` en modo **solo lectura** (`invoke_subagent` con `TypeName: "research"`) para cruzar glosario (`docs/glosario.md`), decisiones (`docs/decisiones/`), código e identificar casos borde.
    - Si faltan definiciones para completar el cambio (criterio de partición, campos obligatorios de la nueva plantilla o alcance funcional), consultar en rondas numeradas con respuesta recomendada según [rondas-de-preguntas.md](../../rules/rondas-de-preguntas.md) **antes** del dry-run.
 
 ---
@@ -34,7 +35,9 @@ Sirve para:
 2. **Leer el issue actual y sus comentarios**:
    - Consultar vía GitHub MCP (`get_issue`) o fallback vía API REST de GitHub (`/repos/<owner>/<repo>/issues/<n>`) / `gh issue view <n> --json number,title,state,body,labels,assignees,comments`.
    - Revisar los comentarios del issue para identificar decisiones ya tomadas o un plan de trabajo publicado (`<!-- plan-trabajo issue=<n> -->`).
-3. **Verificar estado**: Si el issue está cerrado (`state: closed`), advertirlo al usuario y consultar si desea editarlo igualmente o reabrirlo antes de continuar.
+3. **Verificar estado y nivel de complejidad**:
+   - Si el issue está cerrado (`state: closed`), advertirlo al usuario y consultar si desea editarlo igualmente o reabrirlo antes de continuar.
+   - Evaluar el nivel de orquestación (`Liviano`, `Estándar`, `Profundo`) según [orquestacion.md](../../rules/orquestacion.md) y ejecutar el relevamiento con el subagente `analista` si aplica.
 
 ---
 
@@ -47,7 +50,7 @@ Sirve para:
    - Mantener intactas las secciones, referencias y checkboxes `- [x]` que ya estaban tildados.
    - **Levantamiento de supuestos**: Si se confirman supuestos que estaban registrados bajo `## Contexto y supuestos`, incorporar la definición confirmada en la sección correspondiente del alcance/criterios y eliminar el ítem de la lista `Supuestos:`. Si ya no quedan supuestos, contexto adicional ni relaciones en `## Contexto y supuestos`, omitir la sección completa.
    - **Nuevos supuestos**: Si quedan definiciones abiertas que el usuario decide postergar, registrarlas explícitamente bajo `## Contexto y supuestos` indicando su nivel de confianza (`alta`, `media` o `baja`).
-   - **Diagrama de flujo (`mermaid`)**: Si se refina un flujo con pasos, decisiones o cambios de estado, incluir o actualizar el bloque `mermaid` (`flowchart`) dentro del alcance o propuesta de solución sin pisar contenido válido existente.
+   - **Diagrama de flujo (`mermaid` — ver [diagramas-de-flujo.md](../../rules/diagramas-de-flujo.md))**: Si se refina un flujo con pasos, decisiones, cambios de estado o interacción entre componentes, incluir o actualizar el bloque `mermaid` (`flowchart`) dentro del alcance o propuesta de solución sin pisar contenido válido existente (marcando nodos abiertos como `[Por confirmar]` durante las rondas previas al dry-run).
 3. **Relaciones y Partición en Hijos**:
    - Verificar la existencia de cualquier otro issue referenciado (`#<m>`) antes de incluirlo en `Padre: #<m>`, `Bloqueado por: #<m>` o `Bloquea a: #<m>` al final de `## Contexto y supuestos`.
    - **Partición de issues grandes**: Si se acuerda dividir el issue actual en entregables más pequeños e independientes:

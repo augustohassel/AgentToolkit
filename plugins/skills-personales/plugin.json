@@ -1,8 +1,8 @@
 {
   "name": "skills-personales",
   "displayName": "Skills Personales",
-  "version": "0.4.0",
-  "description": "Skills y reglas personales de Augusto Hassel para gestión ágil de issues (crear, actualizar, trabajar y cerrar), desarrollo guiado por tareas y configuración de repositorios.",
+  "version": "0.5.0",
+  "description": "Skills y reglas personales de Augusto Hassel para gestión ágil de issues (crear, actualizar, trabajar y cerrar), orquestación escalonada con subagentes (analista/supervisor) y configuración de repositorios.",
   "suggestedPrompts": [
     "Crear un nuevo issue con validación dry-run",
     "Actualizar o refinar un issue existente",
