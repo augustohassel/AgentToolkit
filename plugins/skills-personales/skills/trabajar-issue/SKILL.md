@@ -19,7 +19,7 @@ Esta skill guía el ciclo de desarrollo para resolver un issue de GitHub de form
    - Ejecutar `git remote get-url origin` en el workspace actual y extraer `<owner>/<repo>`.
    - **Guarda de seguridad**: Si el repositorio del issue no coincide con ninguna carpeta del workspace abierto, **detenerse inmediatamente antes de crear ramas o editar archivos**. Informar al usuario que un issue de otro repositorio no se trabaja desde este workspace y sugerir abrir el repositorio correspondiente.
 2. **Lectura completa del Issue y sus Comentarios**:
-   - Consultar el issue vía GitHub MCP (`get_issue`) o fallback vía API REST de GitHub (`/repos/<owner>/<repo>/issues/<n>`) / `gh issue view <n> --json number,title,state,body,labels,comments`.
+   - Consultar el issue vía GitHub MCP (`issue_read` / `get_issue`) o fallback vía API REST de GitHub (`/repos/<owner>/<repo>/issues/<n>`) / `gh issue view <n> --json number,title,state,body,labels,comments`.
    - Leer todos los comentarios del issue: verificar si existen definiciones cerradas en comentarios previos o si ya existe un **plan de trabajo persistido** (`<!-- plan-trabajo issue=<n> -->`) de una sesión anterior para retomarlo desde las tareas pendientes (`- [ ]`).
    - Revisar si el issue tiene relaciones (`Padre: #...`, `Bloqueado por: #...`) en `## Contexto y supuestos` y comprobar si algún bloqueante sigue abierto.
 3. **Clasificación de Complejidad y Relevamiento con Subagente `analista` ([orquestacion.md](../../rules/orquestacion.md))**:

@@ -33,7 +33,7 @@ Sirve para:
 
 1. **Determinar el repositorio**: Si el usuario indicó `<owner>/<repo>#<n>`, usar ese repositorio; si no, extraer `<owner>/<repo>` del workspace actual (`git remote get-url origin`). Si no se especificó el número de issue, preguntarlo antes de avanzar.
 2. **Leer el issue actual y sus comentarios**:
-   - Consultar vía GitHub MCP (`get_issue`) o fallback vía API REST de GitHub (`/repos/<owner>/<repo>/issues/<n>`) / `gh issue view <n> --json number,title,state,body,labels,assignees,comments`.
+   - Consultar vía GitHub MCP (`issue_read` / `get_issue`) o fallback vía API REST de GitHub (`/repos/<owner>/<repo>/issues/<n>`) / `gh issue view <n> --json number,title,state,body,labels,assignees,comments`.
    - Revisar los comentarios del issue para identificar decisiones ya tomadas o un plan de trabajo publicado (`<!-- plan-trabajo issue=<n> -->`).
 3. **Verificar estado y nivel de complejidad**:
    - Si el issue está cerrado (`state: closed`), advertirlo al usuario y consultar si desea editarlo igualmente o reabrirlo antes de continuar.
