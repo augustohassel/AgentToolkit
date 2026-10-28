@@ -95,11 +95,13 @@ Esta skill guía el ciclo de desarrollo para resolver un issue de GitHub de form
 1. **Higiene de Árbol Limpio (`git status` y `git diff`)**:
    - Verificar `git status`: no deben quedar cambios sin commitear, ni archivos `*.tmp`, `*.new` o copias sueltas sin seguimiento.
    - Auditar `git diff` completo respecto de `dev` para confirmar que ningún formateador automático o edición accidental introdujo cambios ajenos al issue. Si aparece un cambio ajeno al alcance, advertirlo al usuario antes de commitear.
-2. **Auditoría con Subagente `supervisor` ([orquestacion.md](../../rules/orquestacion.md))**:
-   - **Nivel `Estándar` (modo `estándar`)**: Invocar al subagente `supervisor` en modo **solo lectura** (`invoke_subagent` con `TypeName: "research"`) para revisar el `git diff` contra los Criterios de Aceptación del issue, las reglas duras y la ausencia de secretos.
-   - **Nivel `Profundo` (modo `profundo`)**: Invocar al subagente `supervisor` en modo **solo lectura** incluyendo la revisión de simplificación del código tocado en el `git diff`, clasificando hallazgos en:
-     - **Mejoras "En alcance"**: Pueden aplicarse en los archivos ya intervenidos antes del commit y re-validarse localmente.
-     - **Mejoras "Fuera de alcance" (Guarda de seguridad obligatoria)**: Si el `supervisor` detecta una simplificación que obligaría a modificar archivos ajenos al alcance acordado del issue, **tiene estrictamente prohibido aplicarla en la rama actual (`issue/<n>`)** y debe informarla en el resumen previo al PR para que el usuario evalúe abrir un issue `[Deuda]:`.
+2. **Auditoría con Subagente `supervisor` y Acción del Orquestador ([orquestacion.md](../../rules/orquestacion.md))**:
+   - **Nivel `Estándar` (modo `estándar`)**: Invocar al subagente `supervisor` ([`agents/supervisor.md`](../../agents/supervisor.md)) en modo **solo lectura** para revisar el `git diff` contra los Criterios de Aceptación del issue, las reglas duras y la ausencia de secretos.
+   - **Nivel `Profundo` (modo `profundo`)**: Invocar al subagente `supervisor` en modo **solo lectura** incluyendo la revisión de simplificación del código tocado en el `git diff`.
+   - **Resolución obligatoria del dictamen del `supervisor`**:
+     - **Si el hallazgo o mejora en alcance es claro y válido**: El orquestador **debe aplicarlo directamente** en los archivos del alcance y re-ejecutar la validación local antes de mostrar el dry-run del PR, informando en una línea qué se corrigió o simplificó a partir de la revisión del `supervisor`.
+     - **Si hay dudas o decisiones de diseño/negocio**: El orquestador **no ignora la observación en silencio**; debe consultarle al usuario con su respuesta recomendada antes de proceder.
+     - **Mejoras "Fuera de alcance" (Guarda de seguridad obligatoria)**: Si el `supervisor` detecta una simplificación que obligaría a modificar archivos ajenos al alcance acordado del issue, **tiene estrictamente prohibido aplicarla por su cuenta en la rama actual (`issue/<n>`)** y debe informarla en el resumen previo al PR para que el usuario evalúe abrir un issue `[Deuda]:` (o indique explícitamente si desea incluirla).
 3. **Contraste de Criterios de Aceptación y Regla de Cierre Seguro (`Closes #<n>` vs. `Parte de #<n>`)**:
    - Contrastar uno por uno los Criterios de Aceptación del issue (y las tareas del plan `<!-- plan-trabajo issue=<n> -->`) contra lo implementado en la rama:
      - **100% de criterios cumplidos (`Closes #<n>`)**: Solo cuando **todos** los criterios de aceptación del issue están cumplidos y validados, incluir `Closes #<n>` en el mensaje del último commit y en la descripción del PR.

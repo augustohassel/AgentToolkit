@@ -65,8 +65,16 @@ Ejecuta los puntos 1 a 5 de [`agents/supervisor.md`](file:///plugins/skills-pers
 
 #### B. Modo `profundo` (Nivel Profundo)
 Incluye todas las verificaciones del **modo `estándar`** (puntos 1 a 5) y añade el punto 6 de [`agents/supervisor.md`](file:///plugins/skills-personales/agents/supervisor.md) (**Revisión de simplificación sobre el código tocado en el `git diff`**), clasificando toda oportunidad detectada en:
-- **Mejoras "En alcance"**: Simplificaciones dentro de los mismos bloques y archivos ya intervenidos por el issue. El agente principal las aplica en la rama actual y vuelve a validar antes del PR.
+- **Mejoras "En alcance"**: Simplificaciones dentro de los mismos bloques y archivos ya intervenidos por el issue.
 - **Mejoras "Fuera de alcance"**: Simplificaciones o refactors que requerirían modificar archivos ajenos al alcance acordado del issue.
 
-> **Guarda de Seguridad Obligatoria (Caso de Falla / Borde en Modo Profundo)**:
-> Si el `supervisor` en modo `profundo` detecta una oportunidad de simplificación o deuda técnica que obligaría a modificar **archivos ajenos al alcance acordado del issue**, **queda estrictamente prohibido aplicarla en la rama actual (`issue/<n>`)**. El agente principal debe mantener intactos esos archivos ajenos e informar el hallazgo en el resumen previo al PR bajo el apartado **"Mejoras fuera de alcance detectadas"**, para que el usuario evalúe abrir un issue `[Deuda]:` independiente.
+### Cómo debe actuar el Agente Principal ante el Dictamen del `supervisor`
+
+El dictamen del `supervisor` **nunca se ignora en silencio**. Antes de armar el commit final o presentar el dry-run del Pull Request, el agente orquestador evalúa cada punto reportado (`Hallazgos` y `Simplificaciones`) bajo estas 3 reglas:
+
+1. **Aplicar directamente cuando corresponde y está claro**:
+   - Si el `supervisor` reporta hallazgos válidos (`Bloqueante`, `Advertencia` o `Sugerencia`) o simplificaciones **en alcance** que el orquestador considera pertinentes y no alteran definiciones acordadas con el usuario, **el orquestador los aplica de inmediato**, vuelve a ejecutar las validaciones locales y deja constancia en una línea en el resumen previo al PR de qué se ajustó gracias a la auditoría del `supervisor`.
+2. **Consultar al usuario si existen dudas o decisiones abiertas**:
+   - Si una observación del `supervisor` genera dudas, implica un compromiso (*trade-off*) de diseño/negocio o el orquestador considera discutible su aplicación, **debe exponer el punto al usuario con una recomendación clara y preguntarle cómo proceder** antes de hacer el push o abrir el PR.
+3. **Guarda de Seguridad Obligatoria para Mejoras "Fuera de alcance" (Caso de Falla / Borde en Modo Profundo)**:
+   - Si el `supervisor` en modo `profundo` detecta una oportunidad de simplificación o deuda técnica que obligaría a modificar **archivos ajenos al alcance acordado del issue**, **el orquestador tiene prohibido aplicarla por su cuenta en la rama actual (`issue/<n>`)**. Debe mantener intactos esos archivos ajenos, informar el hallazgo en el resumen previo al PR bajo **"Mejoras fuera de alcance detectadas"** y consultarle al usuario si desea abrir un issue `[Deuda]:` independiente (o solo tocarlo en la rama si el usuario lo pide explícitamente).
