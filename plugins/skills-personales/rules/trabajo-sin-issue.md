@@ -18,10 +18,12 @@ Esta regla define cómo proceder de forma segura sin romper las guardas de calid
 1. **Sincronización previa de `dev`**:
    - Verificar que el árbol de trabajo esté limpio (`git status`).
    - Posicionarse en `dev` y actualizar desde el remoto antes de editar:
+
      ```bash
      git checkout dev
      git pull origin dev
      ```
+
 2. **Mismas guardas de calidad e higiene**:
    - Trabajar sin issue **no exime** de las reglas de calidad:
      - Actualizar `docs/glosario.md` o `docs/decisiones/` si se introducen conceptos o decisiones arquitectónicas.
@@ -40,13 +42,14 @@ Esta regla define cómo proceder de forma segura sin romper las guardas de calid
 Una vez confirmado y ejecutado el `git push origin dev`:
 
 1. **Inspeccionar el historial pendiente entre `master` y `dev`**:
+
    ```bash
    git log origin/master..origin/dev --first-parent --format='%H %s'
    ```
+
 2. **Evaluar si `dev` viene limpio**:
    - **Caso A — `dev` contiene únicamente los commits de este cambio directo (viene limpio)**:
      - Ofrecer al usuario abrir el Pull Request de promoción desde `dev` hacia `master` mostrando el dry-run del PR (`head: dev` $\rightarrow$ `base: master`, título y resumen de commits).
    - **Caso B — `dev` contiene además commits previos de otros issues o trabajos en curso**:
      - **No abrir el PR hacia `master` automáticamente**.
      - Informar detalladamente al usuario qué otros commits están acumulados en `origin/dev` y consultarle si desea promover todo junto hacia `master` o dejar el cambio en `dev` hasta cerrar el resto de las tareas.
-
