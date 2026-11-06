@@ -51,9 +51,19 @@ Este documento define la jerga, entidades y conceptos fundamentales utilizados e
 - **Lo que NO es**: No es una burocracia fija para tareas triviales ni reemplaza la responsabilidad final del agente principal sobre el código y la interacción con el usuario.
 
 ### Subagentes de Rol (`analista` y `supervisor`)
-- **Definición**: Perfiles de subagentes invocados mediante `invoke_subagent` en modo estrictamente de **solo lectura** (`research` o `EnableWriteTools: false`) que asisten al agente principal en dos momentos clave: el `analista` releva código, glosario y decisiones para identificar casos borde e incógnitas antes de diseñar o implementar; el `supervisor` audita el `git diff` antes del Pull Request en modo `estándar` (criterios de aceptación, reglas duras y secretos) o `profundo` (sumando oportunidades de simplificación y separación entre mejoras en alcance vs. deuda técnica).
+- **Definición**: Perfiles de subagentes invocados mediante `invoke_subagent` en modo estrictamente de **solo lectura** (`research` o `EnableWriteTools: false`) que asisten al agente principal en dos momentos clave: el `analista` releva código, glosario y decisiones para identificar casos borde e incógnitas antes de diseñar o implementar (operando en modo `completo` o modo `delta`); el `supervisor` audita el `git diff` antes del Pull Request en modo `estándar` (criterios de aceptación, reglas duras y secretos) o `profundo` (sumando oportunidades de simplificación y separación entre mejoras en alcance vs. deuda técnica).
 - **Alcance / Propósito**: Aislar el consumo de contexto de exploraciones extensas y proporcionar una revisión independiente del `git diff` antes de abrir un Pull Request hacia `dev`.
 - **Lo que NO es**: No son agentes con permisos de escritura ni ejecutan commits, cambios en ramas ni escrituras remotas en GitHub.
+
+### Fast-Path de Vigencia por Git
+- **Definición**: Mecanismo de optimización en la orquestación escalonada que comprueba si el análisis previo de un issue sigue vigente mediante `git fetch origin dev` y `git log origin/dev --since="<timestamp-corte>" -- <archivos_del_alcance> docs/glosario.md docs/decisiones/`.
+- **Alcance / Propósito**: Omitir de forma segura la re-invocación del subagente `analista` al iniciar `trabajar-issue` en una nueva sesión cuando un issue maduro (con rutas delimitadas bajo `### Archivos del alcance` y 0 supuestos `media`/`baja`) no sufrió alteraciones en sus archivos ni en el dominio en `dev`, reduciendo drásticamente latencia y consumo innecesario de contexto.
+- **Lo que NO es**: No es una omisión ciega de análisis ni puede activarse si persisten supuestos abiertos, rutas inexistentes o si el requerimiento es un `[Feature]:` crudo.
+
+### Modo Incremental / Delta (Subagente `analista`)
+- **Definición**: Modalidad operativa del subagente `analista` en la que se le suministra el contexto previo del issue junto con el diff/log de commits posteriores o una lista acotada de supuestos pendientes para que analice exclusivamente el impacto de los cambios recientes o despeje las incógnitas abiertas.
+- **Alcance / Propósito**: Evitar relevamientos exhaustivos redundantes desde cero cuando el issue ya cuenta con un alcance delimitado pero sufrió modificaciones puntuales en `dev` o requería resolver dudas específicas.
+- **Lo que NO es**: No reemplaza al modo completo cuando el issue es nuevo, carece de rutas delimitadas o presenta rutas incompatibles con el árbol de trabajo.
 
 ### Dev Container
 - **Definición**: Entorno de desarrollo aislado y reproducible basado en contenedores Docker y regido por la especificación estándar `.devcontainer/devcontainer.json`, compatible con Visual Studio Code (Remote - Containers) y GitHub Codespaces.

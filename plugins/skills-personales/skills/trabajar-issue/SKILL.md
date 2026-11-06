@@ -18,14 +18,33 @@ Esta skill guía el ciclo de desarrollo para resolver un issue de GitHub de form
    - Determinar el repositorio del issue (el indicado por el usuario o el del workspace actual).
    - Ejecutar `git remote get-url origin` en el workspace actual y extraer `<owner>/<repo>`.
    - **Guarda de seguridad**: Si el repositorio del issue no coincide con ninguna carpeta del workspace abierto, **detenerse inmediatamente antes de crear ramas o editar archivos**. Informar al usuario que un issue de otro repositorio no se trabaja desde este workspace y sugerir abrir el repositorio correspondiente.
-2. **Lectura completa del Issue y sus Comentarios**:
-   - Consultar el issue vía GitHub MCP (`issue_read` / `get_issue`) o fallback vía API REST de GitHub (`/repos/<owner>/<repo>/issues/<n>`) / `gh issue view <n> --json number,title,state,body,labels,comments`.
+2. **Lectura completa del Issue, Metadatos y Comentarios**:
+   - Consultar el issue vía GitHub MCP (`issue_read` / `get_issue`) o fallback vía API REST de GitHub (`/repos/<owner>/<repo>/issues/<n>`) / `gh issue view <n> --json number,title,state,body,labels,created_at,updated_at,comments`.
+   - **Extracción de delimitación de alcance y timestamp de corte**:
+     - Buscar la subsección canónica `### Archivos del alcance` en el cuerpo y extraer las rutas listadas.
+     - Determinar el `<timestamp-corte>` para el análisis de vigencia: si el cuerpo contiene la marca oculta `<!-- version-alcance: YYYY-MM-DDTHH:MM:SSZ -->`, utilizar ese valor exacto. Si no está presente: si el issue no tiene comentarios, usar `created_at` (o `updated_at`); si tiene comentarios, usar conservadoramente `created_at` para no ignorar commits en `dev` ocurridos entre la redacción y los comentarios.
+     - Revisar si existen supuestos registrados bajo `## Contexto y supuestos` con nivel de confianza `media` o `baja`, o marcas `[Por confirmar]`.
    - Leer todos los comentarios del issue: verificar si existen definiciones cerradas en comentarios previos o si ya existe un **plan de trabajo persistido** (`<!-- plan-trabajo issue=<n> -->`) de una sesión anterior para retomarlo desde las tareas pendientes (`- [ ]`).
    - Revisar si el issue tiene relaciones (`Padre: #...`, `Bloqueado por: #...`) en `## Contexto y supuestos` y comprobar si algún bloqueante sigue abierto.
-3. **Clasificación de Complejidad y Relevamiento con Subagente `analista` ([orquestacion.md](../../rules/orquestacion.md))**:
+3. **Clasificación de Complejidad y Protocolo de Reutilización con Subagente `analista` ([orquestacion.md](../../rules/orquestacion.md))**:
    - Clasificar el issue en nivel **`Liviano`** (1-2 archivos, cambio directo), **`Estándar`** (complejidad media o reglas de negocio abiertas) o **`Profundo`** (>3 archivos o alta complejidad).
-   - En nivel **`Liviano`**, el agente principal investiga el repositorio, ramas, tests y código existente directamente.
-   - En nivel **`Estándar`** (cuando hay reglas de negocio abiertas o impacto cruzado) y en nivel **`Profundo`**, invocar al subagente **`analista`** en modo **solo lectura** (`invoke_subagent` con `TypeName: "research"`) para cruzar `docs/glosario.md`, `docs/decisiones/` y el código, e identificar casos borde e incógnitas reales.
+   - En nivel **`Liviano`**, el agente principal investiga el repositorio, ramas, tests y código existente directamente sin invocar subagente.
+   - En niveles **`Estándar`** y **`Profundo`**, aplicar el **Protocolo de Reutilización en 3 Vías** antes de decidir la invocación de `analista`:
+     - **Misma sesión activa**: Si el issue ya fue relevado con `analista` en la conversación actual y no cambiaron los supuestos, reutilizar el contexto en memoria y omitir al subagente.
+     - **Vía 1: Fast-Path por Git (Omitir `analista`)**:
+       - Requiere: sección canónica `### Archivos del alcance` con rutas existentes en `dev` (o archivos `(nuevo)` con directorio válido), 0 supuestos `media`/`baja`, sin marcas `[Por confirmar]` y que no sea un `[Feature]:` crudo.
+       - Ejecutar `git fetch origin dev` (si falla por falta de red/credenciales, advertir al usuario y usar la referencia `dev` local) y verificar vigencia:
+
+         ```bash
+         git log origin/dev --since="<timestamp-corte>" -- <archivos_del_alcance> docs/glosario.md docs/decisiones/
+         ```
+
+       - Si devuelve **0 commits**, el análisis previo está 100% vigente: activar el Fast-Path, omitir la invocación de `analista`, informar al usuario y avanzar directo al acuerdo de alcance y plan de trabajo.
+     - **Vía 2: Modo Incremental / Delta (`analista` en modo `delta`)**:
+       - Si `git log` detectó commits posteriores en los archivos de alcance, glosario o ADRs, o si persisten supuestos abiertos con confianza `media`/`baja`, invocar al subagente `analista` (`invoke_subagent` en modo solo lectura) parametrizado con `Modo: delta`.
+       - Pasar al subagente el cuerpo del issue, el diff/log de los commits detectados y los supuestos puntuales por resolver. El subagente analiza exclusivamente el impacto de lo modificado sin repetir la investigación de lo ya consolidado.
+     - **Vía 3: Modo Completo (`analista` en modo `completo`)**:
+       - Si el issue carece de `### Archivos del alcance`, es un requerimiento crudo sin alcance delimitado, o alguna ruta especificada fue eliminada en `dev`, invocar a `analista` en `Modo: completo` para realizar un relevamiento exhaustivo desde cero.
    - Nunca preguntarle al usuario hechos comprobables leyendo el workspace o la API.
 4. **Consulta de Glosario y Documentación de Dominio**:
    - Consultar `docs/glosario.md` y la documentación existente en `docs/` para incorporar el contexto del proyecto.
