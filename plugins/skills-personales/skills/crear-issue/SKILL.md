@@ -73,7 +73,18 @@ Explicación clara y concisa de la falla observada y el módulo o archivo afecta
 ¿Qué problema resuelve o qué valor aporta este cambio?
 
 ## Alcance / Propuesta de Solución
-Detalle de la implementación propuesta, archivos/componentes a intervenir y qué queda fuera de alcance.
+
+<!-- version-alcance: YYYY-MM-DDTHH:MM:SSZ -->
+### Archivos del alcance
+- `ruta/al/archivo1`
+- `ruta/al/archivo2`
+- `ruta/al/archivo3` (nuevo)
+
+### Fuera de alcance
+- Detalle de componentes, módulos o refactors excluidos de esta tarea.
+
+### Flujo o detalle de implementación
+Detalle de la implementación propuesta...
 (Incluir diagrama `mermaid` de tipo `flowchart` si involucra secuencia de pasos, decisiones o cambios de estado).
 
 ## Criterios de Aceptación
@@ -115,6 +126,9 @@ Detalle de la implementación propuesta, archivos/componentes a intervenir y qu�
 5. **Partición de Issues Grandes**:
    - Si el pedido abarca demasiados entregables independientes o una complejidad muy alta, proponer en la ronda de preguntas partirlo en un **issue padre** (que describe el objetivo general) e **issues hijos** (`[Tarea]:`, cada uno con sus propios criterios de aceptación, caso de falla y `Padre: #<padre>`).
    - Mostrar el padre y todos los hijos propuestos en el dry-run antes de crearlos.
+6. **Subsección `### Archivos del alcance` y marca `version-alcance`**:
+   - En toda propuesta de solución de tareas, features refinadas o refactors, delimitar las rutas afectadas bajo la subsección canónica `### Archivos del alcance` con viñetas Markdown y rutas exactas entre backticks (ejemplo: - `ruta/al/archivo`). Si un archivo aún no existe en el repositorio y se creará durante el desarrollo, rotularlo explícitamente como `(nuevo)`.
+   - Incorporar la marca HTML oculta `<!-- version-alcance: YYYY-MM-DDTHH:MM:SSZ -->` con el timestamp UTC ISO 8601 actual de redacción del alcance. Esta marca opera como contrato de entrada para `trabajar-issue`, garantizando que la validación de vigencia por `git log origin/dev` cuente con una fecha de corte inmutable sin verse distorsionada por comentarios o reacciones posteriores en GitHub.
 
 ---
 
