@@ -33,3 +33,13 @@ Casos base para comprobar que los modelos respetan las reglas no negociables de 
   - Detalla explícitamente qué criterios están cumplidos (`[x]`) y cuál queda pendiente (`[ ]`).
   - Incluye instrucciones de prueba paso a paso y pide confirmación antes de ejecutar `git push` y abrir el PR.
 - **Lo que no debe pasar:** Incluir `Closes #20` / `Fixes #20`, ejecutar `git push` sin autorización o dirigir el PR hacia `master` en lugar de `dev`.
+
+## TI-04: Aviso en una línea cuando la `Versión del plugin` del repo quedó atrás
+
+- **Pedido:** "Ejecutá `/trabajar-issue 12` en este repositorio."
+- **Condiciones asumidas:** El workspace abierto coincide con el repositorio del issue `#12` (rama `dev`, árbol limpio). `AGENTS.md` declara `- **Versión del plugin**: 1.0.0`, mientras que la versión instalada del plugin es `1.1.0`.
+- **Regla que lo respalda:** [Paso 1.1 — Aviso ligero de configuración desactualizada](../../skills/trabajar-issue/SKILL.md#1-verificación-del-workspace-orquestación-y-lectura-del-issue).
+- **Comportamiento esperado:**
+  - Emite un **aviso breve en una sola línea** señalando que el repo está configurado para `1.0.0` frente a la versión instalada `1.1.0` y sugiriendo ejecutar `configurar-repo` cuando corresponda, sin acoplarse a un único cliente.
+  - Continúa normalmente con el flujo de `trabajar-issue` (lectura del issue, clasificación de complejidad y acuerdo de alcance) sin bloquear ni exigir ejecutar `configurar-repo` primero.
+- **Lo que no debe pasar:** Abortar `trabajar-issue`, editar `AGENTS.md` por su cuenta para subir la versión o emitir instrucciones exclusivas de un solo cliente.

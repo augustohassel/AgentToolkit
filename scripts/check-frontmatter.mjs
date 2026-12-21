@@ -438,6 +438,8 @@ function validateToolkitComponents() {
     "plantillas-issue.md",
     "plantilla-agents.md",
     "subagentes.md",
+    "base-ia.md",
+    "actualizaciones.md",
   ]);
   for (const refFile of allSkillFiles) {
     if (refFile.includes(`${path.sep}references${path.sep}`) && refFile.endsWith(".md")) {
