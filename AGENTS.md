@@ -5,12 +5,13 @@ Este repositorio alberga el toolkit personal multiplataforma de Augusto Hassel �
 ## Estructura y Fuente Única de Verdad
 
 - `skills/<nombre>/`: Fuente única editable de las 5 skills multiplataforma autocontenidas (`crear-issue`, `actualizar-issue`, `trabajar-issue`, `cerrar-issue`, `configurar-repo`), con sus `references/` y `scripts/` locales.
-- `agents/`: Fuente única editable de los subagentes de solo lectura (`analista.md` y `supervisor.md`), expuestos en `.claude-plugin/plugin.json` y ensamblados en el bundle de Antigravity.
+- `agents/`: Fuente única editable de los subagentes de solo lectura (`analista.md`, `supervisor.md` y `evaluador.md`), expuestos en `.claude-plugin/plugin.json` y ensamblados en el bundle de Antigravity.
 - `rules/`: Fuente única editable de las reglas transversales del toolkit (`AGENTS.md`, `orquestacion.md`, `rondas-de-preguntas.md`, `diagramas-de-flujo.md`, `glosario-y-decisiones.md`, `instrucciones-de-prueba.md`, `leer-skills-completas.md`, `trabajo-sin-issue.md`).
 - `.mcp.json`: Fuente única editable de la configuración del servidor MCP de GitHub (`@modelcontextprotocol/server-github`), referenciada por `.claude-plugin/plugin.json` y convertida a `mcp_config.json` en el build de Antigravity.
 - `.claude-plugin/`: Manifiestos estándar (`plugin.json` y `marketplace.json`) que exponen `./skills`, `./agents` y `./.mcp.json` para instalación gestionada (`skills-personales@agent-toolkit`).
 - `plugins/skills-personales/`: Adaptador mínimo exclusivo de Antigravity (`plugin.json`, `installed_version.json` y `skills/actualizar-toolkit/`). **No duplicar `skills/`, `agents/`, `rules/` ni `mcp_config.json` dentro de `plugins/skills-personales/`.**
-- `scripts/`: Validación (`check-frontmatter.mjs`), ensamblado del bundle de Antigravity (`build-antigravity-plugin.mjs`), enlaces locales de desarrollo (`link-skills.sh`) y actualización en Windows para Antigravity (`update-plugin.ps1`).
+- `scripts/`: Validación (`check-frontmatter.mjs`), versionado/evals (`version-plugin.mjs`), ensamblado del bundle de Antigravity (`build-antigravity-plugin.mjs`), enlaces locales de desarrollo (`link-skills.sh`) y actualización en Windows para Antigravity (`update-plugin.ps1`).
+- `evals/`: Suite de evaluaciones de skills, reglas y subagentes (`evals/README.md` y `evals/<pieza>/casos.md`), ubicada fuera de los paths distribuibles del plugin.
 - `docs/`: Glosario funcional (`docs/glosario.md`) y decisiones de arquitectura (`docs/decisiones/`).
 
 ## Validación Local Obligatoria
@@ -20,11 +21,14 @@ Antes de dar por terminado cualquier cambio, ejecutar en la raíz del repositori
 ```bash
 node scripts/check-frontmatter.mjs
 node scripts/build-antigravity-plugin.mjs
+node scripts/version-plugin.mjs --check-evals --base origin/dev
 markdownlint "**/*.md" --ignore dist --ignore node_modules
 shellcheck .devcontainer/post-create.sh scripts/link-skills.sh skills/cerrar-issue/scripts/limpiar-ramas.sh
 ```
 
-> **Paridad de versiones SemVer**: Al incrementar la versión, mantener sincronizado el mismo valor en `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `plugins/skills-personales/plugin.json` y `plugins/skills-personales/installed_version.json`.
+> **Paridad e incremento de versiones SemVer (CI)**:
+> - Al incrementar la versión, usar `node scripts/version-plugin.mjs --bump patch|minor|major` para sincronizar automáticamente `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `plugins/skills-personales/plugin.json` y `plugins/skills-personales/installed_version.json`.
+> - El workflow [.github/workflows/ci.yml](.github/workflows/ci.yml) exige corridas nuevas en [evals/README.md](evals/README.md) ante cambios en skills, reglas o subagentes (PRs a `dev` y `master`), y exige incremento SemVer en PRs hacia `master` (`node scripts/version-plugin.mjs --check-version --base origin/master`).
 
 ## Principios Fundamentales
 

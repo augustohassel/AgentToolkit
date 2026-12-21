@@ -11,7 +11,7 @@
     {
       "name": "skills-personales",
       "source": "./",
-      "description": "Toolkit personal multiplataforma para agentes de IA: skills de gestión de issues (crear, actualizar, trabajar y cerrar), subagentes de solo lectura (analista y supervisor), reglas transversales y MCP de GitHub.",
+      "description": "Toolkit personal multiplataforma para agentes de IA: skills de gestión de issues (crear, actualizar, trabajar y cerrar), subagentes de solo lectura (analista, supervisor y evaluador), reglas transversales y MCP de GitHub.",
       "version": "1.0.0",
       "author": {
         "name": "Augusto Hassel"
