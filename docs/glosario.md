@@ -6,15 +6,30 @@ Este documento define la jerga, entidades y conceptos fundamentales utilizados e
 
 ## Términos del Dominio
 
+### Harness / Cliente de Agente
+- **Definición**: Entorno de ejecución o interfaz que interpreta instrucciones, skills, herramientas y flujos de trabajo de un agente de IA (por ejemplo, **Claude Code**, **OpenAI Codex**, **GitHub Copilot CLI / VS Code** y **Antigravity**).
+- **Alcance / Propósito**: Delimita qué capacidades nativas existen en tiempo de ejecución (plugins, reglas always-on, subagentes nombrados o genéricos, servidores MCP) y exige que las skills centrales se redacten de forma portable.
+- **Lo que NO es**: No es el modelo de lenguaje subyacente ni un repositorio de código fuente; es el runtime y la capa de integración donde el agente opera.
+
 ### Plugin
-- **Definición**: Paquete modular y autocontenido que agrupa skills, reglas, configuraciones de MCP y metadatos para extender las capacidades operativas de los agentes de IA en el entorno local o global.
-- **Alcance / Propósito**: Permite versionar, empaquetar y distribuir herramientas de forma centralizada mediante releases y scripts de actualización.
-- **Lo que NO es**: No es un servicio backend en ejecución ni una librería binaria instalada en el sistema operativo.
+- **Definición**: Paquete modular y versionado que agrupa skills (y, según el cliente que lo consuma, reglas, perfiles de subagentes y configuraciones de MCP) para instalarse y actualizarse como una unidad gestionada.
+- **Alcance / Propósito**: Permite distribuir y versionar el toolkit de forma coherente tanto mediante el formato estándar multiplataforma (`.claude-plugin/`) como mediante el bundle ensamblado para Antigravity (`skills-personales.zip`).
+- **Lo que NO es**: No es un servicio backend en ejecución ni una librería binaria del sistema operativo.
+
+### Marketplace de Plugins
+- **Definición**: Catálogo declarativo hospedado en un repositorio Git (`.claude-plugin/marketplace.json`) que expone uno o más plugins instalables y actualizables desde clientes compatibles como Claude Code y GitHub Copilot.
+- **Alcance / Propósito**: Habilita la distribución gestionada sin descargas manuales de archivos `.zip`, permitiendo referenciar el paquete con el formato `<plugin>@<marketplace>` (en este repositorio, `skills-personales@agent-toolkit`).
+- **Lo que NO es**: No es una tienda centralizada de terceros ni un registro de paquetes binario como npm.
 
 ### Skill
-- **Definición**: Unidad funcional de especialización para agentes, compuesta por un directorio con su archivo `SKILL.md` (metadatos YAML y guía operativa en Markdown) y opcionalmente scripts y recursos de soporte.
-- **Alcance / Propósito**: Enseña al agente cómo ejecutar un procedimiento concreto de principio a fin (ej. auditoría de repositorio, inicio de tarea, creación de issues).
+- **Definición**: Unidad funcional de especialización para agentes, compuesta por un directorio con su archivo `SKILL.md` (metadatos YAML y guía operativa en Markdown) y opcionalmente carpetas de soporte (`references/`, `scripts/`).
+- **Alcance / Propósito**: Enseña al agente cómo ejecutar un procedimiento concreto de principio a fin (ej. creación, refinamiento, implementación o cierre de issues, y configuración de repositorios).
 - **Lo que NO es**: No es un script aislado; requiere estructura, documentación y límites claros de interacción con el usuario.
+
+### Skill Autocontenida
+- **Definición**: Skill ubicada en `skills/<nombre>/` cuyos enlaces internos, referencias (`references/`) y scripts (`scripts/`) viven íntegramente dentro de su propia carpeta, sin depender de rutas externas al directorio ni de herramientas exclusivas de un solo cliente.
+- **Alcance / Propósito**: Garantizar que instalar una única skill de forma aislada (por ejemplo vía `npx skills@latest add augustohassel/AgentToolkit --skill=trabajar-issue`) funcione de extremo a extremo sin enlaces rotos ni dependencias huérfanas.
+- **Lo que NO es**: No impide que clientes como Antigravity añadan una capa complementaria de reglas always-on y subagentes al ensamblar su bundle.
 
 ### Regla (Rule)
 - **Definición**: Principio o restricción transversal que los agentes deben consultar y acatar rigurosamente en cualquier fase o interacción dentro del repositorio.
@@ -51,9 +66,9 @@ Este documento define la jerga, entidades y conceptos fundamentales utilizados e
 - **Lo que NO es**: No es una burocracia fija para tareas triviales ni reemplaza la responsabilidad final del agente principal sobre el código y la interacción con el usuario.
 
 ### Subagentes de Rol (`analista` y `supervisor`)
-- **Definición**: Perfiles de subagentes invocados mediante `invoke_subagent` en modo estrictamente de **solo lectura** (`research` o `EnableWriteTools: false`) que asisten al agente principal en dos momentos clave: el `analista` releva código, glosario y decisiones para identificar casos borde e incógnitas antes de diseñar o implementar (operando en modo `completo` o modo `delta`); el `supervisor` audita el `git diff` antes del Pull Request en modo `estándar` (criterios de aceptación, reglas duras y secretos) o `profundo` (sumando oportunidades de simplificación y separación entre mejoras en alcance vs. deuda técnica).
-- **Alcance / Propósito**: Aislar el consumo de contexto de exploraciones extensas y proporcionar una revisión independiente del `git diff` antes de abrir un Pull Request hacia `dev`.
-- **Lo que NO es**: No son agentes con permisos de escritura ni ejecutan commits, cambios en ramas ni escrituras remotas en GitHub.
+- **Definición**: Roles especializados ejecutados en modo estrictamente de **solo lectura** con una **ventana de contexto fresca** (ya sea mediante perfiles nombrados en clientes que los soportan, subagentes genéricos de solo lectura o una pasada disciplinada de solo lectura en el agente principal). El `analista` releva código, glosario y decisiones para identificar casos borde e incógnitas antes de diseñar o implementar (en modo `completo` o `delta`); el `supervisor` audita el `git diff` antes del Pull Request en modo `estándar` (criterios de aceptación, reglas duras y secretos) o `profundo` (sumando oportunidades de simplificación y separación entre mejoras en alcance vs. deuda técnica).
+- **Alcance / Propósito**: Aislar el consumo de contexto de exploraciones extensas y proporcionar una revisión independiente del `git diff` antes de abrir un Pull Request hacia `dev`, de forma portable entre clientes de agentes.
+- **Lo que NO es**: No son agentes con permisos de escritura ni dependen de una herramienta exclusiva de un único cliente; nunca ejecutan commits, cambios en ramas ni escrituras remotas en GitHub.
 
 ### Fast-Path de Vigencia por Git
 - **Definición**: Mecanismo de optimización en la orquestación escalonada que comprueba si el análisis previo de un issue sigue vigente mediante `git fetch origin dev` y `git log origin/dev --since="<timestamp-corte>" -- <archivos_del_alcance> docs/glosario.md docs/decisiones/`.
@@ -67,5 +82,5 @@ Este documento define la jerga, entidades y conceptos fundamentales utilizados e
 
 ### Dev Container
 - **Definición**: Entorno de desarrollo aislado y reproducible basado en contenedores Docker y regido por la especificación estándar `.devcontainer/devcontainer.json`, compatible con Visual Studio Code (Remote - Containers) y GitHub Codespaces.
-- **Alcance / Propósito**: Garantizar paridad de ejecución en cualquier sistema operativo para scripts Bash y PowerShell, proveer herramientas de validación local (linters de Markdown y shell) y facilitar la ejecución y depuración de servidores MCP basados en Node.js mediante propagación segura de credenciales del host (`GITHUB_PERSONAL_ACCESS_TOKEN`).
+- **Alcance / Propósito**: Garantizar paridad de ejecución en cualquier sistema operativo para scripts Bash y PowerShell, proveer herramientas de validación local (`node`, `markdownlint`, `shellcheck`) y ensamblar el bundle local de Antigravity con propagación segura de credenciales del host (`GITHUB_PERSONAL_ACCESS_TOKEN`).
 - **Lo que NO es**: No es un contenedor de despliegue en producción ni una máquina virtual monolítica; es un ambiente especializado para codificar, depurar y validar plugins, skills y tooling de agentes.
