@@ -33,7 +33,7 @@ Se adopta la **Alternativa 3** (tomando como referencia el patrón multiplatafor
 1. **Fuente única editable en la raíz**:
    - `skills/`: las 5 skills multiplataforma autocontenidas (`crear-issue`, `actualizar-issue`, `trabajar-issue`, `cerrar-issue`, `configurar-repo`) con `references/` y `scripts/` locales.
    - `agents/`: perfiles de solo lectura (`analista.md` y `supervisor.md`).
-   - `rules/`: reglas transversales del toolkit (`AGENTS.md`, `orquestacion.md`, `rondas-de-preguntas.md`, `diagramas-de-flujo.md`, `glosario-y-decisiones.md`, `instrucciones-de-prueba.md`, `leer-skills-completas.md`, `trabajo-sin-issue.md`, `calidad-y-git.md`).
+   - `rules/`: reglas transversales del toolkit (`AGENTS.md`, `orquestacion.md`, `rondas-de-preguntas.md`, `diagramas-de-flujo.md`, `glosario-y-decisiones.md`, `instrucciones-de-prueba.md`, `leer-skills-completas.md`, `trabajo-sin-issue.md`; se consolida el antiguo `calidad-y-git.md` dentro de `rules/AGENTS.md`).
    - `.mcp.json`: configuración única del servidor MCP de GitHub (`@modelcontextprotocol/server-github`).
 2. **Manifiestos estándar en `.claude-plugin/`**: `.claude-plugin/plugin.json` y `.claude-plugin/marketplace.json` (`skills-personales@agent-toolkit`, versión sincronizada SemVer `1.0.0`) declarando `./skills`, `./agents` y `./.mcp.json` con archivos reales.
 3. **Adaptador mínimo exclusivo de Antigravity**: `plugins/skills-personales/` conserva únicamente `plugin.json`, `installed_version.json` y `skills/actualizar-toolkit/SKILL.md`. Se elimina `actualizar-skill` (cubierta por `crear-issue` apuntando a `augustohassel/AgentToolkit`).

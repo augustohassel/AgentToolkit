@@ -192,7 +192,7 @@ Antigravity consume el bundle completo `skills-personales` desde `~/.gemini/conf
 
 ### 3. Reglas transversales (`rules/`) y MCP de GitHub (`.mcp.json`)
 
-- **`rules/`**: reglas de calidad y Git ([AGENTS.md](rules/AGENTS.md), [calidad-y-git.md](rules/calidad-y-git.md)), [orquestacion.md](rules/orquestacion.md), [rondas-de-preguntas.md](rules/rondas-de-preguntas.md), [diagramas-de-flujo.md](rules/diagramas-de-flujo.md), [glosario-y-decisiones.md](rules/glosario-y-decisiones.md), [instrucciones-de-prueba.md](rules/instrucciones-de-prueba.md), [leer-skills-completas.md](rules/leer-skills-completas.md) y [trabajo-sin-issue.md](rules/trabajo-sin-issue.md).
+- **`rules/`**: reglas de calidad y Git ([AGENTS.md](rules/AGENTS.md)), [orquestacion.md](rules/orquestacion.md), [rondas-de-preguntas.md](rules/rondas-de-preguntas.md), [diagramas-de-flujo.md](rules/diagramas-de-flujo.md), [glosario-y-decisiones.md](rules/glosario-y-decisiones.md), [instrucciones-de-prueba.md](rules/instrucciones-de-prueba.md), [leer-skills-completas.md](rules/leer-skills-completas.md) y [trabajo-sin-issue.md](rules/trabajo-sin-issue.md).
 - **[`.mcp.json`](.mcp.json)**: definición compartida del servidor `@modelcontextprotocol/server-github`.
 
 ### 4. Skill exclusiva del bundle de Antigravity
@@ -236,7 +236,6 @@ AgentToolkit/
 │   └── supervisor.md
 ├── rules/                                 # Fuente única editable de las reglas transversales del toolkit
 │   ├── AGENTS.md
-│   ├── calidad-y-git.md
 │   ├── diagramas-de-flujo.md
 │   ├── glosario-y-decisiones.md
 │   ├── instrucciones-de-prueba.md

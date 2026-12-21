@@ -83,15 +83,16 @@ Presentar siempre un reporte claro (dry-run) antes de realizar cualquier cambio 
 Una vez que el usuario confirme, ejecutar la descarga e instalación:
 
 1. Descargar el archivo `skills-personales.zip` del release a un directorio temporal (`$env:TEMP` o `/tmp`).
-2. Extraer el contenido sobreescribiendo en `$HOME/.gemini/config/plugins/skills-personales/`.
-3. Actualizar o asegurar que `$HOME/.gemini/config/plugins/skills-personales/installed_version.json` contenga:
+2. Extraer primero el `.zip` en un directorio temporal de *staging* (ej. `/tmp/skills-personales-staging`) y verificar que contenga `plugin.json` antes de tocar la instalación existente (si falta `plugin.json`, abortar sin modificar el destino).
+3. Eliminar los subdirectorios gestionados previos (`skills/`, `agents/`, `rules/`) dentro de `$HOME/.gemini/config/plugins/skills-personales/` para evitar que queden skills o reglas deprecadas de versiones anteriores (como `skills/actualizar-skill/`), y copiar el contenido nuevo desde el *staging*.
+4. Actualizar o asegurar que `$HOME/.gemini/config/plugins/skills-personales/installed_version.json` contenga:
 
    ```json
    { "version": "<version_nueva>" }
    ```
 
-4. Eliminar el archivo zip temporal.
-5. Informar al usuario que el toolkit se actualizó a `v<version_nueva>` y entregar instrucciones de prueba paso a paso indicando:
+5. Eliminar el archivo zip temporal y el directorio de *staging*.
+6. Informar al usuario que el toolkit se actualizó a `v<version_nueva>` y entregar instrucciones de prueba paso a paso indicando:
    - **Dónde ejecutarlo**: Terminal local del usuario (PowerShell o Bash).
    - **Comando exacto**: Lectura de `$HOME/.gemini/config/plugins/skills-personales/installed_version.json` y `plugin.json`.
    - **Resultado esperado**: Ambos archivos muestran `"version": "<version_nueva>"`.

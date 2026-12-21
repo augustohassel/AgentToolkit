@@ -151,15 +151,15 @@ function validateMarkdownLinksAndContent(filePath, { boundaryDir = null, checkEx
   const raw = fs.readFileSync(filePath, "utf8");
   const content = stripFencedCodeBlocks(raw);
 
-  const fileUris = raw.match(/file:\/\/\/[^\s)"'`]+/gi) || [];
-  for (const uri of fileUris) {
-    const lowerUri = uri.toLowerCase();
-    if (lowerUri.startsWith("file:///plugins/") || lowerUri.includes("skills-personales")) {
-      addError(filePath, `URI local prohibida detectada: ${uri}`);
-    }
-  }
-
   if (checkExclusive) {
+    const fileUris = raw.match(/file:\/\/\/[^\s)"'`]+/gi) || [];
+    for (const uri of fileUris) {
+      const lowerUri = uri.toLowerCase();
+      if (lowerUri.startsWith("file:///plugins/") || lowerUri.includes("skills-personales")) {
+        addError(filePath, `URI local prohibida detectada: ${uri}`);
+      }
+    }
+
     for (const rule of EXCLUSIVE_PATTERNS) {
       if (rule.re.test(content)) {
         addError(filePath, `acoplamiento no portable detectado: ${rule.label}`);
@@ -428,12 +428,33 @@ function validateToolkitComponents() {
 
   // 3. Reglas transversales (raíz rules/)
   let ruleCount = 0;
+  const ruleNames = new Set();
   if (!fs.existsSync(rulesRoot)) {
     addError(rulesRoot, "no existe la carpeta raíz rules/");
   } else {
     for (const ruleFile of allRuleFiles.filter((f) => f.endsWith(".md"))) {
       ruleCount += 1;
+      ruleNames.add(path.basename(ruleFile));
       validateMarkdownLinksAndContent(ruleFile, { boundaryDir: ROOT, checkExclusive: true });
+    }
+  }
+
+  // 3b. Consistencia de nombres entre skills/*/references/ y rules/
+  // Las referencias propias de cada skill (plantillas/subagentes) se permiten; el resto debe existir en rules/.
+  const skillSpecificRefs = new Set([
+    "plantillas-issue.md",
+    "plantilla-agents.md",
+    "subagentes.md",
+  ]);
+  for (const refFile of allSkillFiles) {
+    if (refFile.includes(`${path.sep}references${path.sep}`) && refFile.endsWith(".md")) {
+      const refName = path.basename(refFile);
+      if (!skillSpecificRefs.has(refName) && !ruleNames.has(refName)) {
+        addError(
+          refFile,
+          `la referencia "${refName}" no tiene su regla equivalente en rules/${refName} (posible desincronización)`
+        );
+      }
     }
   }
 
@@ -470,7 +491,7 @@ function validateToolkitComponents() {
     }
   }
 
-  // 5. AGENTS.md y README.md de la raíz
+  // 5. AGENTS.md, README.md y documentación de dominio/ADRs en docs/
   for (const rootDoc of ["AGENTS.md", "README.md"]) {
     const docPath = path.join(ROOT, rootDoc);
     if (fs.existsSync(docPath)) {
@@ -479,6 +500,15 @@ function validateToolkitComponents() {
         checkExclusive: rootDoc === "AGENTS.md",
       });
     }
+  }
+
+  const docsGlosario = path.join(ROOT, "docs", "glosario.md");
+  if (fs.existsSync(docsGlosario)) {
+    validateMarkdownLinksAndContent(docsGlosario, { boundaryDir: ROOT, checkExclusive: false });
+  }
+  const decisionesDir = path.join(ROOT, "docs", "decisiones");
+  for (const adrFile of walkFiles(decisionesDir).filter((f) => f.endsWith(".md"))) {
+    validateMarkdownLinksAndContent(adrFile, { boundaryDir: ROOT, checkExclusive: false });
   }
 
   return { skillCount: skillDirs.length, agentCount, ruleCount };

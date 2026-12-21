@@ -6,7 +6,7 @@ Este repositorio alberga el toolkit personal multiplataforma de Augusto Hassel �
 
 - `skills/<nombre>/`: Fuente única editable de las 5 skills multiplataforma autocontenidas (`crear-issue`, `actualizar-issue`, `trabajar-issue`, `cerrar-issue`, `configurar-repo`), con sus `references/` y `scripts/` locales.
 - `agents/`: Fuente única editable de los subagentes de solo lectura (`analista.md` y `supervisor.md`), expuestos en `.claude-plugin/plugin.json` y ensamblados en el bundle de Antigravity.
-- `rules/`: Fuente única editable de las reglas transversales del toolkit (`AGENTS.md`, `orquestacion.md`, `rondas-de-preguntas.md`, `diagramas-de-flujo.md`, `glosario-y-decisiones.md`, `instrucciones-de-prueba.md`, `leer-skills-completas.md`, `trabajo-sin-issue.md`, `calidad-y-git.md`).
+- `rules/`: Fuente única editable de las reglas transversales del toolkit (`AGENTS.md`, `orquestacion.md`, `rondas-de-preguntas.md`, `diagramas-de-flujo.md`, `glosario-y-decisiones.md`, `instrucciones-de-prueba.md`, `leer-skills-completas.md`, `trabajo-sin-issue.md`).
 - `.mcp.json`: Fuente única editable de la configuración del servidor MCP de GitHub (`@modelcontextprotocol/server-github`), referenciada por `.claude-plugin/plugin.json` y convertida a `mcp_config.json` en el build de Antigravity.
 - `.claude-plugin/`: Manifiestos estándar (`plugin.json` y `marketplace.json`) que exponen `./skills`, `./agents` y `./.mcp.json` para instalación gestionada (`skills-personales@agent-toolkit`).
 - `plugins/skills-personales/`: Adaptador mínimo exclusivo de Antigravity (`plugin.json`, `installed_version.json` y `skills/actualizar-toolkit/`). **No duplicar `skills/`, `agents/`, `rules/` ni `mcp_config.json` dentro de `plugins/skills-personales/`.**
