@@ -1,7 +1,7 @@
 {
   "name": "skills-personales",
   "displayName": "Skills Personales",
-  "version": "0.5.4",
+  "version": "1.0.0",
   "license": "MIT",
   "description": "Skills y reglas personales de Augusto Hassel para gestión ágil de issues (crear, actualizar, trabajar y cerrar), orquestación escalonada con subagentes (analista/supervisor) y configuración de repositorios.",
   "suggestedPrompts": [
