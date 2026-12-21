@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Corregir permisos de .gemini generados por el bind mount de Docker
-sudo chown vscode:vscode /home/vscode/.gemini /home/vscode/.gemini/config 2>/dev/null || true
-
+# Aprovisionamiento idempotente del Dev Container de AgentToolkit
 set -u
 
 echo "=========================================="
@@ -31,7 +29,16 @@ else
     echo "--> markdownlint-cli ya se encuentra instalado."
 fi
 
-# 3. Validacion informativa de variables de entorno para MCP
+# 3. Ensamblar el bundle completo de Antigravity en el perfil local del contenedor
+if command -v node >/dev/null 2>&1 && [ -f "scripts/build-antigravity-plugin.mjs" ]; then
+    echo "--> Ensamblando bundle de Antigravity en ~/.gemini/config/plugins/skills-personales..."
+    mkdir -p "${HOME}/.gemini/config/plugins"
+    if ! node scripts/build-antigravity-plugin.mjs --out "${HOME}/.gemini/config/plugins/skills-personales"; then
+        echo "[WARN] No se pudo ensamblar el bundle local de Antigravity durante post-create."
+    fi
+fi
+
+# 4. Validacion informativa de variables de entorno para MCP
 echo "--> Verificando variables de entorno para servidores MCP..."
 if [ -z "${GITHUB_PERSONAL_ACCESS_TOKEN:-}" ]; then
     echo "[AVISO] GITHUB_PERSONAL_ACCESS_TOKEN no esta definido en el host ni propagado al contenedor."

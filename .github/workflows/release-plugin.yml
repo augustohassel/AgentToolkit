@@ -5,7 +5,11 @@ on:
     branches:
       - master
     paths:
+      - 'skills/**'
+      - '.claude-plugin/**'
       - 'plugins/skills-personales/**'
+      - 'scripts/check-frontmatter.mjs'
+      - 'scripts/build-antigravity-plugin.mjs'
   workflow_dispatch:
 
 permissions:
@@ -18,12 +22,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validar frontmatter, autocontención y versiones
+        run: node scripts/check-frontmatter.mjs
+
       - name: Leer versión del plugin
         id: get_version
         run: |
-          VERSION=$(jq -r '.version' plugins/skills-personales/plugin.json)
+          VERSION=$(jq -r '.version' .claude-plugin/plugin.json)
           if [ -z "$VERSION" ] || [ "$VERSION" = "null" ]; then
-            echo "::error::No se pudo leer la propiedad 'version' en plugins/skills-personales/plugin.json."
+            echo "::error::No se pudo leer la propiedad 'version' en .claude-plugin/plugin.json."
             exit 1
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
@@ -46,11 +58,9 @@ jobs:
             exit "$STATUS"
           fi
 
-      - name: Empaquetar plugin
+      - name: Ensamblar y empaquetar bundle de Antigravity
         if: steps.check_tag.outputs.exists == 'false'
-        run: |
-          (cd plugins/skills-personales && zip -r ../../skills-personales.zip .)
-          zip -j skills-personales.zip LICENSE
+        run: node scripts/build-antigravity-plugin.mjs --zip skills-personales.zip
 
       - name: Publicar Release
         if: steps.check_tag.outputs.exists == 'false'
@@ -62,4 +72,3 @@ jobs:
           prerelease: false
           files: skills-personales.zip
           generate_release_notes: true
-
