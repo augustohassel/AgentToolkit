@@ -11,6 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { collectVersionEntries, loadManifests } from "./lib/manifests.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -243,17 +244,20 @@ function validateDeclaredPath(manifestPath, fieldName, rawPath) {
 }
 
 function validateManifestsAndVersions() {
-  const claudePluginPath = path.join(ROOT, ".claude-plugin", "plugin.json");
-  const claudeMarketplacePath = path.join(ROOT, ".claude-plugin", "marketplace.json");
+  const loaded = loadManifests(ROOT);
   const mcpJsonPath = path.join(ROOT, ".mcp.json");
-  const antigravityPluginPath = path.join(ROOT, "plugins", "skills-personales", "plugin.json");
-  const installedVersionPath = path.join(ROOT, "plugins", "skills-personales", "installed_version.json");
-
-  const claudePlugin = readJsonStrict(claudePluginPath);
-  const claudeMarketplace = readJsonStrict(claudeMarketplacePath);
   const mcpConfig = readJsonStrict(mcpJsonPath);
-  const antigravityPlugin = readJsonStrict(antigravityPluginPath);
-  const installedVersion = readJsonStrict(installedVersionPath);
+
+  for (const item of Object.values(loaded)) {
+    if (item.error) {
+      addError(item.fullPath, item.error);
+    }
+  }
+
+  const claudePluginPath = loaded.claudePlugin.fullPath;
+  const claudeMarketplacePath = loaded.claudeMarketplace.fullPath;
+  const claudePlugin = loaded.claudePlugin.data;
+  const claudeMarketplace = loaded.claudeMarketplace.data;
 
   if (mcpConfig) {
     if (!mcpConfig.mcpServers || typeof mcpConfig.mcpServers !== "object" || !mcpConfig.mcpServers.github) {
@@ -261,20 +265,10 @@ function validateManifestsAndVersions() {
     }
   }
 
-  const versions = [];
-  const recordVersion = (filePath, value, label = "versión") => {
-    if (!value || !SEMVER_RE.test(value)) {
-      addError(filePath, `${label} SemVer inválida: "${value}"`);
-    } else {
-      versions.push({ file: filePath, version: value });
-    }
-  };
-
   if (claudePlugin) {
     if (!claudePlugin.name || !KEBAB_RE.test(claudePlugin.name)) {
       addError(claudePluginPath, 'el campo "name" debe estar en kebab-case');
     }
-    recordVersion(claudePluginPath, claudePlugin.version);
     for (const field of ["skills", "agents"]) {
       const value = claudePlugin[field];
       if (!value) {
@@ -299,12 +293,10 @@ function validateManifestsAndVersions() {
     if (!claudeMarketplace.name || !KEBAB_RE.test(claudeMarketplace.name)) {
       addError(claudeMarketplacePath, 'el campo "name" del marketplace debe estar en kebab-case');
     }
-    recordVersion(claudeMarketplacePath, claudeMarketplace.metadata?.version, "metadata.version");
     if (!Array.isArray(claudeMarketplace.plugins) || claudeMarketplace.plugins.length === 0) {
       addError(claudeMarketplacePath, 'el campo "plugins" debe ser un array no vacío');
     } else {
       for (const p of claudeMarketplace.plugins) {
-        recordVersion(claudeMarketplacePath, p.version, `plugins[].version para "${p.name}"`);
         const sourcePath = path.resolve(ROOT, p.source || "");
         if (!p.source || !fs.existsSync(sourcePath)) {
           addError(claudeMarketplacePath, `source inválido para plugin "${p.name}": "${p.source}"`);
@@ -313,27 +305,28 @@ function validateManifestsAndVersions() {
     }
   }
 
-  if (antigravityPlugin) {
-    recordVersion(antigravityPluginPath, antigravityPlugin.version);
+  const validVersions = [];
+  for (const entry of collectVersionEntries(loaded)) {
+    if (!entry.value || !SEMVER_RE.test(entry.value)) {
+      addError(entry.fullPath, `${entry.label} SemVer inválida: "${entry.value}"`);
+    } else {
+      validVersions.push({ file: entry.fullPath, version: entry.value });
+    }
   }
 
-  if (installedVersion) {
-    recordVersion(installedVersionPath, installedVersion.version);
-  }
-
-  if (versions.length > 1) {
-    const expected = versions[0].version;
-    for (const item of versions.slice(1)) {
+  if (validVersions.length > 1) {
+    const expected = validVersions[0].version;
+    for (const item of validVersions.slice(1)) {
       if (item.version !== expected) {
         addError(
           item.file,
-          `versión desincronizada ("${item.version}") respecto de ${rel(versions[0].file)} ("${expected}")`
+          `versión desincronizada ("${item.version}") respecto de ${rel(validVersions[0].file)} ("${expected}")`
         );
       }
     }
   }
 
-  return versions[0]?.version || null;
+  return validVersions[0]?.version || null;
 }
 
 function validateSkillDirectory(skillDir, dirName, indexedFiles) {
@@ -509,6 +502,10 @@ function validateToolkitComponents() {
   const decisionesDir = path.join(ROOT, "docs", "decisiones");
   for (const adrFile of walkFiles(decisionesDir).filter((f) => f.endsWith(".md"))) {
     validateMarkdownLinksAndContent(adrFile, { boundaryDir: ROOT, checkExclusive: false });
+  }
+  const evalsDir = path.join(ROOT, "evals");
+  for (const evalFile of walkFiles(evalsDir).filter((f) => f.endsWith(".md"))) {
+    validateMarkdownLinksAndContent(evalFile, { boundaryDir: ROOT, checkExclusive: false });
   }
 
   return { skillCount: skillDirs.length, agentCount, ruleCount };

@@ -1,6 +1,6 @@
 # AgentToolkit
 
-Toolkit completo y multiplataforma para agentes de IA —**skills**, **subagentes (`analista` y `supervisor`)**, **reglas transversales** y **MCP de GitHub**— compatible con **Claude Code**, **OpenAI Codex**, **GitHub Copilot (CLI y VS Code)**, **Antigravity** y `npx skills`.
+Toolkit completo y multiplataforma para agentes de IA —**skills**, **subagentes (`analista`, `supervisor` y `evaluador`)**, **reglas transversales** y **MCP de GitHub**— compatible con **Claude Code**, **OpenAI Codex**, **GitHub Copilot (CLI y VS Code)**, **Antigravity** y `npx skills`.
 
 ## ¿Por qué existe este toolkit?
 
@@ -165,7 +165,7 @@ Antigravity consume el bundle completo `skills-personales` desde `~/.gemini/conf
 
 | Cliente / Canal | Skills (`skills/`) | Subagentes (`agents/`) | Reglas (`rules/`) | MCP GitHub (`.mcp.json`) | Actualización |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Claude Code** (`.claude-plugin/`) | Completo (5 skills) | Completo (`agents/analista.md`, `supervisor.md` vía plugin) | `~/.claude/rules/` + `AGENTS.md` del repo | Incluido vía `.mcp.json` | `/plugin update` |
+| **Claude Code** (`.claude-plugin/`) | Completo (5 skills) | Completo (`agents/` vía plugin) | `~/.claude/rules/` + `AGENTS.md` del repo | Incluido vía `.mcp.json` | `/plugin update` |
 | **GitHub Copilot** (CLI / VS Code) | Completo (5 skills) | Completo (`agents/` vía plugin) | `AGENTS.md` / instrucciones globales | Incluido vía `.mcp.json` (o MCP nativo de Copilot) | `copilot plugin update` / `npx skills` |
 | **OpenAI Codex** (`skills/` / `npx skills`) | Completo (5 skills, sin symlinks) | Delegación portable en solo lectura con contexto fresco | `~/.codex/AGENTS.md` + `AGENTS.md` del repo | `codex mcp add github` / `~/.codex/config.toml` | `npx skills@latest add` |
 | **Antigravity** (bundle ensamblado) | Completo (5 skills + `actualizar-toolkit`) | Completo (`agents/` ensamblados) | Completo (`rules/*.md` always-on ensambladas) | Incluido (`mcp_config.json` generado desde `.mcp.json`) | Skill `actualizar-toolkit` / `update-plugin.ps1` |
@@ -189,6 +189,7 @@ Antigravity consume el bundle completo `skills-personales` desde `~/.gemini/conf
 
 - **[`analista`](agents/analista.md)**: releva código real, glosario y decisiones (`docs/decisiones/`) en modo solo lectura con ventana de contexto fresca (`completo` o `delta`) antes de diseñar o abrir issues.
 - **[`supervisor`](agents/supervisor.md)**: audita el `git diff dev...HEAD` en modo solo lectura con ventana fresca (`estándar` o `profundo` con simplificación y guarda de alcance) antes del dry-run del PR.
+- **[`evaluador`](agents/evaluador.md)**: ejecuta casos de prueba de [`evals/`](evals/README.md) en modo solo lectura hasta la primera interacción con el usuario para verificar no-regresión de reglas duras y comparar modelos.
 
 ### 3. Reglas transversales (`rules/`) y MCP de GitHub (`.mcp.json`)
 
@@ -233,6 +234,7 @@ AgentToolkit/
 │   └── configurar-repo/
 ├── agents/                                # Fuente única editable de los subagentes de solo lectura
 │   ├── analista.md
+│   ├── evaluador.md
 │   └── supervisor.md
 ├── rules/                                 # Fuente única editable de las reglas transversales del toolkit
 │   ├── AGENTS.md
@@ -251,11 +253,15 @@ AgentToolkit/
 │           └── actualizar-toolkit/        # Exclusiva del bundle de Antigravity
 ├── scripts/
 │   ├── check-frontmatter.mjs              # Validador de YAML, autocontención, enlaces, .mcp.json y SemVer
+│   ├── version-plugin.mjs                 # Bump SemVer sincronizado y gate de evals/versión en CI
 │   ├── build-antigravity-plugin.mjs       # Ensamblador de bundle y .zip para Antigravity
 │   ├── link-skills.sh                     # Enlaces locales de desarrollo (skills + agents + rules)
 │   └── update-plugin.ps1                  # Actualizador Windows para bundle de Antigravity
+├── evals/                                 # Suite de evals y tabla de corridas por modelo (fuera del plugin)
 ├── .devcontainer/                         # Entorno reproducible Ubuntu 24 + Node 22 + linters
-├── .github/workflows/release-plugin.yml   # Validación CI + empaquetado + GitHub Release
+├── .github/workflows/
+│   ├── ci.yml                             # CI en PRs a dev/master (validaciones, evals y versión)
+│   └── release-plugin.yml                 # Empaquetado y publicación de GitHub Release en master
 ├── docs/
 │   ├── glosario.md                        # Glosario de dominio
 │   └── decisiones/                        # ADRs (0001, 0002, 0003)
@@ -274,8 +280,16 @@ Para validar cualquier cambio localmente:
 ```bash
 node scripts/check-frontmatter.mjs
 node scripts/build-antigravity-plugin.mjs --zip dist/skills-personales.zip
+node scripts/version-plugin.mjs --check-evals --base origin/dev
 markdownlint "**/*.md" --ignore dist --ignore node_modules
 shellcheck .devcontainer/post-create.sh scripts/link-skills.sh skills/cerrar-issue/scripts/limpiar-ramas.sh
+```
+
+Para subir la versión SemVer sincronizada en los 4 manifiestos antes de promocionar `dev` hacia `master`:
+
+```bash
+node scripts/version-plugin.mjs --bump patch   # o minor | major
+node scripts/version-plugin.mjs --check-version --base origin/master
 ```
 
 Para enlazar el toolkit completo en directorios locales de desarrollo (`~/.claude/{skills,agents,rules}`, `~/.copilot/{skills,agents}`, `~/.codex/skills`, `~/.agents/skills`):

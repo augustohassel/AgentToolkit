@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validar toolkit, evals y versión
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Instalar herramientas de lint
+        run: |
+          npm install -g markdownlint-cli
+          if ! command -v shellcheck >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y shellcheck
+          fi
+
+      - name: Validar frontmatter, autocontención y paridad de versiones
+        run: node scripts/check-frontmatter.mjs
+
+      - name: Ensamblar bundle de Antigravity
+        run: node scripts/build-antigravity-plugin.mjs
+
+      - name: Lint de Markdown
+        run: markdownlint "**/*.md" --ignore dist --ignore node_modules
+
+      - name: Lint de scripts Shell
+        run: shellcheck .devcontainer/post-create.sh scripts/link-skills.sh skills/cerrar-issue/scripts/limpiar-ramas.sh
+
+      - name: Verificar registro de corridas de evals
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node scripts/version-plugin.mjs --check-evals --base "origin/${BASE_REF}"
+
+      - name: Verificar incremento de versión SemVer (promoción a master)
+        if: github.base_ref == 'master'
+        run: node scripts/version-plugin.mjs --check-version --base origin/master
