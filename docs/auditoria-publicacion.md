@@ -1,8 +1,8 @@
 # Auditoría Previa a Publicación de AgentToolkit
 
-> **Dictamen actual:** **NO APTO** — **Mantener el repositorio privado.**
+> **Dictamen actual:** **APTO (condicionado a promover `dev → master` antes de cambiar la visibilidad)** — **Mantener el repositorio privado hasta completar la promoción y la decisión manual del propietario.**
 >
-> **Aviso de gobernanza:** Este documento contiene únicamente metodología, alcance, evidencia agregada y conclusiones saneadas. **El cierre de esta auditoría no autoriza el cambio de visibilidad del repositorio**; cualquier publicación futura requiere completar la remediación por separado, ejecutar una reauditoría integral y contar con la decisión expresa del propietario.
+> **Aviso de gobernanza:** Este documento contiene únicamente metodología, alcance, evidencia agregada, decisiones de aceptación y conclusiones saneadas. **El cierre de esta reauditoría y del issue `#31` no autoriza el cambio automático de visibilidad del repositorio**; cualquier publicación requiere completar previamente el PR de promoción `dev → master` (para reflejar `LICENSE` y `README.md` saneado en la rama por defecto) y contar con la acción manual expresa del propietario.
 
 ---
 
@@ -10,32 +10,33 @@
 
 | Campo | Valor |
 | :--- | :--- |
-| **Issue de referencia** | `#30` |
-| **Fecha y hora (UTC)** | `2026-12-20T22:55Z` – `2026-12-20T22:56Z` |
-| **Repositorio auditado** | `augustohassel/AgentToolkit` (`private: true`) |
-| **Revisión base auditada (`origin/dev`)** | `f93565bafb441df3d5a8a5fe82ae509023792127` (`f93565b`) |
-| **Revisión `origin/master`** | `86927efbf5abb6929811f94890490409d0f08121` (`86927ef`, sin diferencias de contenido en árbol respecto de `origin/dev`) |
-| **Estado del dictamen** | **NO APTO** (mantener privado) |
+| **Issues de referencia** | `#30` (auditoría inicial, `NO APTO`) y `#31` (remediación y reauditoría) |
+| **Fecha y hora (UTC)** | `2026-12-21T17:16Z` – `2026-12-21T17:18Z` |
+| **Repositorio auditado** | `augustohassel/AgentToolkit` (`private: true`, rama por defecto: `master`) |
+| **Revisión base auditada (`origin/dev`)** | `f56901da588d3ee2de6424273ce2770b910169c3` (`f56901d`, incluye remediaciones de Fase 1 vía PR `#34`) |
+| **Revisión `origin/master`** | `ff1462b2ced59b4cc33a712938ee48632547e0f2` (`ff1462b`, pendiente de promoción `dev → master`) |
+| **Estado del dictamen** | **APTO (condicionado a promoción `dev → master` previa al cambio de visibilidad)** |
 
 ### Referencias Git Cubiertas
 
-- **Ramas**: `dev` (`f93565b`), `origin/dev` (`f93565b`), `master` local (`9dd0b3c`), `origin/master` (`86927ef`).
+- **Ramas**: `dev` (`f56901d`), `origin/dev` (`f56901d`), `issue/31` (`f56901d`), `origin/issue/31` (`3f5c14e`), `master` local (`9dd0b3c`), `origin/master` (`ff1462b`).
 - **Etiquetas (9)**: `v0.1.0` (`c8dac98`), `v0.2.0` (`812fe0a`), `v0.3.0` (`2554554`), `v0.4.0` (`9cac37e`), `v0.5.0` (`4c6b6f2`), `v0.5.1` (`1286735`), `v0.5.2` (`294db5e`), `v0.5.3` (`3545969`), `v0.5.4` (`9dd0b3c`).
-- **Volumen Git inspeccionado**: 40 commits totales (`git rev-list --all`), 119 blobs alcanzables (37 archivos en `HEAD`, 0 archivos eliminados en todo el historial).
+- **Volumen Git inspeccionado**: 46 commits totales (`git rev-list --all`), 126 blobs alcanzables (39 archivos en `origin/dev`, 38 archivos en `origin/master`, 0 archivos eliminados en todo el historial).
 
 ### Superficies de GitHub Cubiertas
 
 | Superficie | Cobertura | Estado de acceso |
 | :--- | :--- | :--- |
-| Metadatos del repositorio | 1 repositorio | Completo (`HTTP 200`) |
-| Issues y Pull Requests (abiertos y cerrados) | 30 ítems (14 issues + 16 PRs) | Completo (`HTTP 200`) |
-| Comentarios en issues y PRs | 11 comentarios de issue, 0 comentarios de revisión de PR, 0 revisiones de PR | Completo (`HTTP 200`) |
+| Metadatos del repositorio | 1 repositorio (`private: true`, `default_branch: master`) | Completo (`HTTP 200`) |
+| Issues y Pull Requests (abiertos y cerrados) | 34 ítems (15 issues + 19 PRs) | Completo (`HTTP 200`) |
+| Comentarios en issues y PRs | 14 comentarios de issue, 0 comentarios de revisión de PR, 0 revisiones de PR | Completo (`HTTP 200`) |
 | Comentarios en commits y milestones | 0 comentarios de commit, 0 milestones | Completo (`HTTP 200`) |
 | Releases y archivos ZIP adjuntos | 9 releases (`v0.1.0` a `v0.5.4`) y 9 archivos `skills-personales.zip` (167 entradas internas inspeccionadas) | Completo (`HTTP 200`) |
 | Ejecuciones y logs de GitHub Actions | 12 ejecuciones totales, 12 archivos ZIP de logs descargados e inspeccionados (24 archivos de log, 0 no disponibles) | Completo (`HTTP 200`) |
 | Artefactos de GitHub Actions | 0 artefactos | Completo (`HTTP 200`) |
 | Deployments, Environments y Projects v2 | 0 deployments, 0 environments, 0 Projects v2 (`GraphQL HTTP 200`) | Completo |
-| Wiki, Pages y Discussions | Deshabilitados (`has_wiki: false`, `has_pages: false`, `has_discussions: false`) | Verificado |
+| Wiki, Pages y Discussions | Deshabilitados (`has_wiki: false`, `has_pages: false`, `has_discussions: false`; Wiki y Pages no disponibles en privado) | Verificado (API y web) |
+| Superficies administrativas manuales (Fase 2.2) | Webhooks (`0`), Actions Secrets/Variables (`0`), Colaboradores (`0`), Protecciones de rama/Rulesets (`0`, rulesets no disponibles en plan privado actual) | Verificado manualmente por el propietario (`2026-12-21`) |
 
 ---
 
@@ -43,25 +44,25 @@
 
 ### Herramientas Utilizadas
 
-| Herramienta | Versión | Función en la auditoría |
+| Herramienta | Versión | Función en la reauditoría |
 | :--- | :--- | :--- |
 | `git` | `2.51.1` | Inspección de referencias, historial completo (`--all`), metadatos de commits, blobs históricos y archivos eliminados |
-| `Node.js` | `v22.23.4` | Ejecución del escáner efímero de auditoría en solo lectura (fuera del repositorio) con reglas deterministas y salida estrictamente saneada (solo categoría, regla, ubicación y prefijo de hash, sin valores crudos) |
+| `Node.js` | `v22.23.4` | Ejecución del escáner efímero en solo lectura (fuera del repositorio) con reglas deterministas y salida estrictamente saneada (categoría, regla, ubicación y prefijo de hash, sin valores crudos) |
 | `UnZip` (Info-ZIP) | `6.00` | Extracción temporal en `/tmp` de paquetes `skills-personales.zip` y logs de Actions para escaneo y borrado inmediato |
-| `curl` | `8.5.0` | Verificación de conectividad de endpoints de la API REST de GitHub |
-| `jq` | `1.7` | Inspección estructurada de respuestas JSON sin persistir informes crudos |
-| `markdownlint-cli` | `0.50.0` | Validación de formato de este documento |
+| `curl` | `8.5.0` | Verificación de entorno y conectividad con la API REST de GitHub |
+| `jq` | `1.7` | Validación de sintaxis JSON en `.devcontainer/devcontainer.json` y `plugins/skills-personales/plugin.json` |
+| `markdownlint-cli` | `0.50.1` | Validación de formato de `README.md` y de este documento |
 
-> **Nota de tooling:** Las herramientas externas `gitleaks` y `trufflehog` no estaban instaladas en el Dev Container al momento de la ejecución; el escaneo se realizó mediante reglas deterministas en `Node.js` sobre `git` y archivos extraídos, validando previamente su efectividad con señuelos sintéticos y complementando con revisión manual de los 37 archivos versionados y los 30 issues/PRs.
+> **Nota de tooling:** Las herramientas externas `gitleaks` y `trufflehog` no están instaladas en el Dev Container; el escaneo automatizado se realizó mediante reglas deterministas en `Node.js` sobre `git` y archivos extraídos, validando previamente su eficacia con señuelos sintéticos y complementando con revisión manual de los archivos remediados y las superficies de GitHub.
 
 ### Validación Previa de Controles (Prueba con Señuelos Sintéticos)
 
-Antes de auditar el repositorio real, se ejecutó una autocomprobación en un directorio temporal aislado fuera del workspace (eliminado automáticamente al finalizar):
+Antes de cerrar la reauditoría, se ejecutó nuevamente la autocomprobación en un directorio temporal aislado en `/tmp` (eliminado automáticamente al finalizar):
 
-1. **Señuelo 1 (presente solo en un commit anterior)**: Se creó un repositorio temporal con una credencial sintética en el primer commit, reemplazada en el segundo commit para que no existiera en `HEAD`.
-   - **Resultado**: Detectado en el blob histórico (`git:history-blob`), ausente en `HEAD`, sin imprimir el valor crudo en la salida (`leaked_git_decoy: false`).
-2. **Señuelo 2 (presente dentro de un archivo ZIP)**: Se generó un archivo ZIP con un documento interno conteniendo un identificador sintético de credencial.
-   - **Resultado**: Detectado al descomprimir e inspeccionar la entrada interna del ZIP, sin imprimir el valor crudo en la salida (`leaked_zip_decoy: false`).
+1. **Señuelo 1 (presente solo en un commit anterior)**: Repositorio temporal con una credencial sintética en el primer commit, reemplazada por un placeholder en el segundo commit para quedar ausente en `HEAD`.
+   - **Resultado**: Detectado en el blob histórico (`git_decoy_detected_in_history: true`), ausente en `HEAD` (`git_decoy_absent_in_head: true`), sin imprimir el valor crudo en la salida (`leaked_git_decoy: false`).
+2. **Señuelo 2 (presente dentro de un archivo ZIP)**: Archivo ZIP temporal con un documento interno conteniendo un identificador sintético de credencial.
+   - **Resultado**: Detectado al descomprimir e inspeccionar la entrada interna del ZIP (`zip_decoy_detected: true`), sin imprimir el valor crudo en la salida (`leaked_zip_decoy: false`).
 
 Ambas comprobaciones superaron la verificación de detección y saneamiento (`passed: true`).
 
@@ -70,11 +71,11 @@ Ambas comprobaciones superaron la verificación de detección y saneamiento (`pa
 ```mermaid
 flowchart TD
     A["Probar controles con 2 señuelos sintéticos (commit previo y ZIP)"] --> B["Revisar árbol, historial Git completo y superficies de GitHub"]
-    B --> C["Evaluar #20, licencias y materiales de terceros"]
-    C --> D{"¿Cobertura 100% y sin hallazgos bloqueantes?"}
-    D -->|"Sí"| E["Registrar aptitud para decisión posterior del propietario"]
-    D -->|"No"| F["Emitir NO APTO y mantener repositorio privado"]
-    F --> G["Remediar en canal privado y reauditar antes de publicar"]
+    B --> C["Verificar remediaciones (#31), checklist manual y aceptaciones expresas"]
+    C --> D{"¿Cobertura 100% y 0 bloqueos no aceptados?"}
+    D -->|"Sí"| E["Emitir APTO (condicionado a promoción dev -> master antes de publicar)"]
+    D -->|"No"| F["Mantener NO APTO y repositorio privado"]
+    F --> G["Remediar en canal privado y reauditar"]
     G --> B
 ```
 
@@ -82,75 +83,70 @@ flowchart TD
 
 ## 3. Resultados Saneados por Categoría
 
-| Categoría | Superficie evaluada | Resultado | Severidad / Estado |
+| Categoría | Superficie evaluada | Resultado en reauditoría (`#31`) | Severidad / Estado |
 | :--- | :--- | :--- | :--- |
-| **Secretos y credenciales en Git y GitHub** | 37 archivos en `HEAD`, 119 blobs en 40 commits, 30 issues/PRs, 11 comentarios, 9 releases, 9 ZIPs (167 archivos), 12 runs de Actions (24 logs) | **0 hallazgos detectados** en superficies versionadas y publicadas en GitHub | Sin hallazgos |
-| **Configuración local del editor (`.vscode/`)** | Árbol local no versionado (`.vscode/*` en `.gitignore`) e historial Git | **0 commits en historial Git**; sin embargo, existe un archivo local ignorado en el workspace que coincide con patrón de secreto | **Advertencia de higiene local** (no expuesto en Git/GitHub; remediar localmente antes de compartir entorno) |
-| **Rutas personales en documentación versionada e historial Git** | `README.md` en `HEAD` (`dev` y `master`) y 8 blobs históricos de `README.md` | Detectada **ruta absoluta personal de usuario de sistema operativo** en un ejemplo de configuración local (presente en `HEAD` y en el historial Git; ausente en los 9 ZIPs de release) | **Bloqueante** |
-| **Metadatos de autoría en commits Git** | Metadatos de autor y committer en los 40 commits (`--all`) | Detectada **dirección de correo electrónico personal** (dominio externo) en metadatos de commits del historial Git (junto a la dirección `noreply` de GitHub en merges) | **Bloqueante** (requiere decisión expresa de aceptación o saneamiento de historial por separado) |
-| **Estado e historial del issue #20** | Código actual (`dev`/`master`), historial Git y texto del issue #20 en GitHub | Ver detalle saneado en la Sección 4: código ya portable y sin rastros en commits Git, pero el issue #20 permanece abierto y su descripción conserva referencias a la estructura local de carpetas del host | **Bloqueante** |
-| **Licencia y permisos de redistribución** | Raíz del repo, metadatos GitHub (`license: null`), `plugin.json` y ZIPs de release | **Sin licencia declarada** en repositorio, manifiesto ni paquetes publicados | **Bloqueante** |
-| **Materiales de terceros y referencias privadas** | Árbol completo, skills, reglas, ejemplos, scripts, issues, PRs, releases y logs de Actions | **0 materiales propietarios de terceros redistribuidos** y **0 referencias corporativas o a repositorios privados** detectadas | Sin bloqueos |
+| **Secretos y credenciales en Git y GitHub** | 39 archivos en `origin/dev`, 38 en `origin/master`, 126 blobs en 46 commits, 34 issues/PRs, 14 comentarios, 9 releases, 9 ZIPs (167 archivos), 12 runs de Actions (24 logs) | **0 hallazgos detectados** en todas las superficies versionadas y de GitHub | Sin hallazgos |
+| **Configuración local del editor (`.vscode/`)** | Árbol local del workspace e historial Git | Carpeta `.vscode/` eliminada localmente (`0` archivos ignorados o sin seguimiento) y `0` commits históricos | **Resuelto** |
+| **Rutas personales en documentación versionada (`HEAD`)** | `README.md` y árbol completo en `origin/dev` (`f56901d`) | **0 hallazgos en `origin/dev`** (`README.md` saneado con placeholder portable y sin referencia a `.vscode/`, supera `markdownlint`). En `origin/master` (`ff1462b`) aún figura la versión previa hasta promover `dev → master` | **Resuelto en `dev`** *(pendiente de promoción a `master`)* |
+| **Rutas personales históricas en Git (`README.md`)** | 126 blobs alcanzables en 46 commits | 9 blobs históricos de `README.md` conservan el ejemplo anterior (`0` en otros archivos). **El propietario aceptó expresamente este rastro histórico** el `2026-12-21` (Opción B, omitiendo la reescritura de historial) | **Aceptado expresamente por el propietario** |
+| **Metadatos de autoría en commits Git** | Metadatos de autor y committer en 46 commits (`--all`) | Presencia de correo personal en metadatos de commits (68 ocurrencias junto a 24 `noreply`). **El propietario aceptó expresamente esta exposición** el `2026-12-21` (Opción B, sin reescritura de historial) | **Aceptado expresamente por el propietario** |
+| **Estado e historial del issue `#20`** | Código actual, historial Git y texto del issue `#20` en GitHub | Issue `#20` **saneado (`0` hallazgos) y cerrado** (`2026-12-21T16:33:19Z`), manteniendo `0` rastros en historial Git | **Resuelto** |
+| **Licencia y permisos de redistribución** | Raíz del repo, `plugin.json`, `release-plugin.yml` y API de GitHub | `LICENSE` (MIT) presente en `origin/dev`, `"license": "MIT"` en `plugin.json` y `LICENSE` empaquetado en futuros ZIPs por `release-plugin.yml`. La API reporta aún `license: null` porque `master` todavía no recibió la promoción de `dev` | **Resuelto en `dev`** *(pendiente de promoción a `master`)* |
+| **Superficies administrativas en GitHub Web** | Webhooks, Actions Secrets/Variables, Colaboradores, Wiki/Pages/Discussions y Protecciones de rama | Verificación manual del propietario (`2026-12-21`): `0` webhooks, `0` secretos/variables, `0` colaboradores, Discussions desactivado, Wiki/Pages no disponibles en privado, sin rulesets (no aplican en plan privado actual) | **Verificado** *(protecciones opcionales al publicar)* |
+| **Materiales de terceros y referencias privadas** | Árbol completo, skills, reglas, ejemplos, scripts, issues, PRs, releases y logs de Actions | **0 materiales propietarios de terceros redistribuidos** y **0 referencias corporativas o a repositorios privados** | Sin bloqueos |
 
-### Revisión de Archivos Prioritarios del Alcance (Solo Lectura)
+### Revisión de Archivos del Alcance en `origin/dev` (`f56901d`)
 
-- `README.md`: **Con hallazgo bloqueante** (contiene ejemplo con ruta personal absoluta del host en `HEAD` y en 8 versiones históricas; además menciona `.vscode/` en el árbol ilustrativo).
-- `.devcontainer/devcontainer.json`: **Sin secretos ni rutas personales** (usa `${localWorkspaceFolder}/plugins` y propaga el token de GitHub mediante variable de entorno del host). Como nota técnica no bloqueante para futuros consumidores públicos, declara `runArgs` con perfil de seguridad relajado (`seccomp=unconfined`).
-- `.devcontainer/post-create.sh`: **Sin secretos ni rutas personales**; instala únicamente herramientas públicas estándar y verifica presencia de variable de entorno sin imprimir su valor.
-- `.github/workflows/release-plugin.yml`: **Sin secretos ni rutas personales**; empaqueta únicamente `plugins/skills-personales` y usa `permissions: contents: write` con acciones públicas conocidas.
-- `plugins/skills-personales/mcp_config.json`: **Sin secretos ni rutas personales**; configura el servidor MCP oficial por referencia de paquete público.
-- `plugins/skills-personales/plugin.json`: **Sin secretos ni rutas personales**; carece de campo de licencia (alineado con el bloqueo general de licencia).
+- `LICENSE`: **Presente** en la raíz del repositorio con texto estándar de licencia MIT.
+- `README.md`: **Saneado** (placeholder genérico portable sin rutas personales ni referencia a `.vscode/`; supera `markdownlint`).
+- `.devcontainer/devcontainer.json`: **Saneado y verificado** (sintaxis JSON validada con `jq`, sin `runArgs` ni `--security-opt seccomp=unconfined`, usa `${localWorkspaceFolder}/plugins` y propagación por variable de entorno; verificado en el Dev Container activo bajo `Seccomp: 2` con filtros activos y ejecución sin errores de `git`, `node`, `jq`, `markdownlint`, `shellcheck`, `pwsh`, `gh` y `unzip`).
+- `.devcontainer/post-create.sh`: **Sin secretos ni rutas personales**; verifica presencia de variable de entorno sin imprimir su valor.
+- `.github/workflows/release-plugin.yml`: **Actualizado**; empaqueta `plugins/skills-personales` junto con `LICENSE` dentro de `skills-personales.zip` usando `permissions: contents: write` y acciones públicas estándar.
+- `plugins/skills-personales/mcp_config.json`: **Sin secretos ni rutas personales**; referencia únicamente paquetes y esquemas públicos.
+- `plugins/skills-personales/plugin.json`: **Actualizado y válido** (sintaxis JSON validada con `jq`; declara `"license": "MIT"`, mantiene `"version": "0.5.4"`).
 
 ---
 
-## 4. Evaluación Específica: Issue #20, Licencias y Materiales de Terceros
+## 4. Evaluación Específica: Issue `#20`, Licencias, Historial y Terceros
 
-### 4.1 Estado e Historial del Issue #20
+### 4.1 Trazabilidad de Issue `#20` y Política de Releases Históricos
 
-- **Estado en GitHub**: El issue `#20` permanece **abierto**.
-- **Estado del código en `dev` y `master`**: `.devcontainer/devcontainer.json` ya utiliza la variable portable `${localWorkspaceFolder}/plugins` desde el primer commit en que el archivo ingresó al repositorio (`3b73910`, PR `#21` / `#22`). No existen diferencias entre `origin/dev` y `origin/master`.
-- **Rastros históricos en Git**: La búsqueda sobre todo el historial Git (`--all`) confirmó **0 commits** con referencias a la variable de entorno local de Windows ni a la ruta anterior en `.devcontainer/devcontainer.json`.
-- **Bloqueo remanente**: El cuerpo del issue `#20` en GitHub conserva la referencia textual a la ruta local previa del host. Dado que al pasar un repositorio a público los issues existentes (abiertos o cerrados) también pasan a ser visibles, corresponde sanear y cerrar `#20` antes de una publicación.
+- **Issue `#20`**: Verificado como cerrado (`2026-12-21T16:33:19Z`) y saneado (`0` hallazgos) en GitHub, manteniendo `0` rastros históricos de rutas de host en todo `--all`.
+- **Releases históricos (`v0.1.0`..`v0.5.4`)**: Por decisión del propietario, los **9 assets `skills-personales.zip`** publicados se conservan intactos sin reempaquetar (verificados con `0` secretos y `0` rutas personales; carecen únicamente de `LICENSE`).
+- **Bump de versión obligatorio previo a `dev → master`**: Como `dev` modificó `plugins/skills-personales/plugin.json` manteniendo `"version": "0.5.4"`, al mergear `dev → master` se disparará automáticamente `.github/workflows/release-plugin.yml` (`paths: plugins/skills-personales/**`). Incrementar `"version"` (p. ej. a `0.5.5`) antes de promover `dev → master` es una **precondición obligatoria** para evitar colisionar con el tag/release existente `v0.5.4` y preservar intactos los 9 ZIPs históricos.
 
-### 4.2 Licencias y Permisos de Redistribución
+### 4.2 Decisión de Aceptación del Propietario sobre el Historial Git (Opción B)
 
-- No existe archivo `LICENSE` en el repositorio ni dentro de los paquetes `skills-personales.zip`.
-- La API de GitHub reporta `license: null` y `plugins/skills-personales/plugin.json` no declara identificador SPDX.
-- En ausencia de una licencia explícita rige *todos los derechos reservados*, lo que impide a terceros saber bajo qué condiciones pueden usar, modificar o redistribuir el toolkit. La elección de licencia corresponde exclusivamente al propietario (fuera del alcance de esta auditoría).
+El `2026-12-21`, durante la ejecución de `#31`, el propietario resolvió expresamente **omitir la Fase 3 (reescritura de historial Git con `git filter-repo` y `force-push`)** aceptando de forma consciente:
+
+1. La presencia de su dirección de correo personal en metadatos de autor/committer del historial Git.
+2. La presencia de la ruta local histórica en los 9 blobs previos de `README.md` (ya eliminada del `HEAD` de `dev` y próxima a eliminarse del `HEAD` de `master` con la promoción `dev → master`).
+
+Esta decisión preserva intactos todos los hashes de commits, etiquetas (`v0.1.0`..`v0.5.4`), firmas GPG de GitHub y referencias históricas de PRs sin operaciones destructivas sobre el remoto.
 
 ### 4.3 Materiales y Referencias de Terceros
 
-- **Contenido propio vs. terceros**: Todos los archivos versionados (documentación, ADRs, glosario, reglas, skills, subagentes y scripts) son originales del proyecto; no se incluyen archivos, binarios ni librerías vendored de terceros en el repositorio ni en los 9 archivos `skills-personales.zip`.
-- **Dependencias referenciadas externamente** (descargadas o invocadas en tiempo de ejecución/construcción, no redistribuidas):
-  - Imagen base oficial de Dev Containers (`mcr.microsoft.com/devcontainers/base:ubuntu-24.04`) y Features oficiales fijadas por digest en `.devcontainer/devcontainer-lock.json` (`node:1`, `powershell:1`, `github-cli:1`).
-  - Extensiones públicas de VS Code declaradas por identificador en `.devcontainer/devcontainer.json`.
-  - Linters públicos instalados dinámicamente por `.devcontainer/post-create.sh` (`shellcheck`, `markdownlint-cli`).
-  - Servidor MCP público `@modelcontextprotocol/server-github` invocado vía `npx` y esquema público `agent-plugins.org` en `plugins/skills-personales/mcp_config.json`.
-  - GitHub Actions públicas en `.github/workflows/release-plugin.yml` (`actions/checkout@v4`, `softprops/action-gh-release@v2`).
-- **Falsos positivos descartados tras verificación**:
-  - Referencias externas detectadas en logs de GitHub Actions correspondieron exclusivamente al repositorio público estándar de imágenes de runners de GitHub (`actions/runner-images`).
-  - Coincidencias con formato tipo correo en dos versiones históricas iniciales de `README.md` correspondieron únicamente a una URL de clonado SSH estándar de GitHub.
+- **Contenido propio vs. terceros**: Todos los archivos versionados y las 167 entradas de los 9 ZIPs publicados son originales del proyecto; no hay archivos, binarios ni librerías vendored de terceros.
+- **Dependencias referenciadas externamente** (no redistribuidas): imagen base de Dev Containers (`mcr.microsoft.com/devcontainers/base:ubuntu-24.04`), Features oficiales fijadas en `.devcontainer/devcontainer-lock.json`, extensiones públicas de VS Code, linters públicos (`shellcheck`, `markdownlint-cli`), `@modelcontextprotocol/server-github` vía `npx`, esquema público `agent-plugins.org` y GitHub Actions públicas (`actions/checkout@v4`, `softprops/action-gh-release@v2`).
 
 ---
 
 ## 5. Límites de Cobertura y Vigencia
 
-1. **Superficies administrativas fuera de lectura estándar**: Esta auditoría no inspeccionó configuraciones administrativas de GitHub que requieren permisos de administrador o interfaz web (webhooks, listado/configuración de secretos y variables de Actions, reglas de protección de ramas, logs de auditoría de la cuenta ni posibles objetos Git no alcanzables retenidos en los servidores de GitHub fuera de las ramas y etiquetas publicadas).
-2. **Endpoints no habilitados**: Los endpoints REST de Projects clásicos (`/projects`) y avisos de seguridad (`/security-advisories`) devolvieron `HTTP 404` por no aplicar o no estar habilitados en el estado privado actual; Projects v2 se verificó vía GraphQL con 0 proyectos asociados.
-3. **Motor de escaneo**: Al no contar con `gitleaks` ni `trufflehog` instalados, la detección automatizada dependió de reglas deterministas propias (validadas con señuelos sintéticos) más inspección manual. Para máxima garantía en una reauditoría futura puede complementarse con un escáner dedicado de entropía/secretos.
-4. **Regla de caducidad**: Los resultados son válidos únicamente para la fotografía tomada el `2026-12-20` sobre `f93565b` (`dev`) / `86927ef` (`master`). **Ante cualquier remediación o nuevo cambio en código, historial, issues, comentarios, workflows o releases, esta auditoría debe repetirse integralmente antes de reconsiderar la visibilidad.**
+1. **Asincronía actual entre `dev` y `master`**: Las remediaciones de Fase 1 (`LICENSE`, `README.md` saneado, `plugin.json`, `release-plugin.yml`, `devcontainer.json`) están integradas y verificadas en `origin/dev` (`f56901d`), pero aún **no** en `origin/master` (`ff1462b`). La visibilidad no debe cambiarse a pública hasta completar la promoción `dev → master`.
+2. **Protecciones de rama en plan privado**: En la revisión manual del `2026-12-21`, GitHub advirtió que los *rulesets* no aplican en el repositorio privado con el plan actual. La activación de reglas de protección sobre `master` (y opcionalmente `dev`) queda como acción recomendada al momento de cambiar la visibilidad a pública.
+3. **Motor de escaneo**: Al no contar con `gitleaks` ni `trufflehog` instalados en el contenedor, la detección automatizada dependió de reglas deterministas en `Node.js` (validadas con los 2 señuelos sintéticos) más revisión manual.
+4. **Regla de caducidad**: Esta fotografía es válida únicamente para `origin/dev` en `f56901d` y el estado de GitHub verificado el `2026-12-21T17:16Z–17:18Z`. Ante nuevos cambios de código, workflows o documentación distintos de la promoción prevista de `dev → master` (y el bump obligatorio de versión del plugin), se debe repetir la validación antes de publicar.
 
 ---
 
-## 6. Dictamen Final y Condiciones para Reauditoría
+## 6. Dictamen Final y Precondiciones para Publicación
 
-- **Dictamen**: **NO APTO** para cambio de visibilidad a pública en el estado actual.
-- **Acción inmediata**: **Mantener `augustohassel/AgentToolkit` en estado privado.**
-- **Bloqueos a tratar por separado (fuera del alcance de `#30`, en canal privado)**:
-  1. Eliminar la ruta personal en `README.md` y evaluar el tratamiento de las 8 versiones históricas en Git donde dicha ruta quedó registrada.
-  2. Revisar la exposición de la dirección de correo personal presente en los metadatos de commits del historial Git (decidir aceptación explícita o saneamiento de historial por separado).
-  3. Sanear la descripción y cerrar el issue `#20` (cuyo cambio en `.devcontainer/devcontainer.json` ya está integrado en `dev` y `master`).
-  4. Definir e incorporar una licencia explícita por decisión del propietario (archivo `LICENSE` y metadatos correspondientes).
-  5. Limpiar o migrar a variables de entorno el archivo local no versionado bajo `.vscode/` como buena práctica de higiene del entorno local.
-  6. Revisar manualmente en la configuración web de GitHub las superficies administrativas fuera de cobertura (webhooks, secretos/variables y protecciones de rama).
-  7. Ejecutar una **reauditoría completa** tras completar los pasos anteriores y verificar que no existan nuevos hallazgos ni evidencia inaccesible antes de que el propietario tome la decisión final de publicación.
+- **Dictamen**: **APTO (condicionado a promover `dev → master` antes de cambiar la visibilidad)**.
+- **Acción inmediata**: **Mantener `augustohassel/AgentToolkit` privado** hasta completar el cierre de `#31` y las precondiciones listadas abajo.
+- **Precondiciones obligatorias antes de cambiar manualmente la visibilidad a pública**:
+  1. Integrar este PR de cierre de `#31` en `dev`.
+  2. Incrementar `"version"` en `plugins/skills-personales/plugin.json` (p. ej. a `0.5.5`) **antes de mergear `dev → master`**: es obligatorio porque `dev` ya modificó `plugin.json` y el push a `master` disparará automáticamente `.github/workflows/release-plugin.yml`, evitando colisionar con el release existente `v0.5.4` y generando el nuevo ZIP con `LICENSE` incluido.
+  3. Abrir y mergear el PR de promoción **`dev → master`**, y verificar en GitHub que `master` contiene `README.md` saneado y que la portada / API del repositorio detecta la licencia **`MIT`**.
+  4. *(Recomendado tras pasar a público)* Configurar protecciones de rama / *rulesets* en `master` (bloquear `force-push`, borrado de rama y requerir PR), que pasan a estar disponibles en repositorios públicos.
+  5. Ejecutar el cambio de visibilidad únicamente por decisión y acción manual del propietario en `Settings → General → Danger Zone`.
