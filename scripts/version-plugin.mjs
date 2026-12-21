@@ -14,22 +14,21 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import {
+  MANIFEST_PATHS,
+  collectVersionEntries,
+  compareSemverCore,
+  loadManifests,
+  parseSemverCore,
+} from "./lib/manifests.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, "..");
 
-const SEMVER_CORE_RE = /^(\d+)\.(\d+)\.(\d+)$/;
 const EVALS_README = "evals/README.md";
 const RUNS_SECTION = "## Tabla de corridas por modelo";
 const RUN_ROW_RE = /^\|\s*\d{4}-\d{2}-\d{2}/;
-
-const MANIFEST_PATHS = {
-  claudePlugin: ".claude-plugin/plugin.json",
-  claudeMarketplace: ".claude-plugin/marketplace.json",
-  antigravityPlugin: "plugins/skills-personales/plugin.json",
-  installedVersion: "plugins/skills-personales/installed_version.json",
-};
 
 const DISTRIBUTABLE_PREFIXES = [
   "skills/",
@@ -119,31 +118,12 @@ function ensureGitRef(ref) {
   }
 }
 
-function parseSemver(version, sourceLabel) {
-  const match = typeof version === "string" ? version.match(SEMVER_CORE_RE) : null;
-  if (!match) {
+function parseSemverStrict(version, sourceLabel) {
+  const parsed = parseSemverCore(version);
+  if (!parsed) {
     throw new Error(`Versión SemVer inválida en ${sourceLabel}: "${version}" (se espera X.Y.Z).`);
   }
-  return [Number(match[1]), Number(match[2]), Number(match[3])];
-}
-
-function compareSemver(a, b) {
-  for (let i = 0; i < 3; i += 1) {
-    if (a[i] !== b[i]) return a[i] - b[i];
-  }
-  return 0;
-}
-
-function readJsonFile(relPath) {
-  const fullPath = path.join(ROOT, relPath);
-  if (!fs.existsSync(fullPath)) {
-    throw new Error(`Archivo requerido no encontrado: ${relPath}`);
-  }
-  try {
-    return JSON.parse(fs.readFileSync(fullPath, "utf8"));
-  } catch (err) {
-    throw new Error(`JSON inválido en ${relPath}: ${err.message}`);
-  }
+  return parsed;
 }
 
 function writeJsonFile(relPath, data) {
@@ -152,39 +132,27 @@ function writeJsonFile(relPath, data) {
 }
 
 function readManifestsAndValidateSync() {
-  const claudePlugin = readJsonFile(MANIFEST_PATHS.claudePlugin);
-  const claudeMarketplace = readJsonFile(MANIFEST_PATHS.claudeMarketplace);
-  const antigravityPlugin = readJsonFile(MANIFEST_PATHS.antigravityPlugin);
-  const installedVersion = readJsonFile(MANIFEST_PATHS.installedVersion);
+  const loaded = loadManifests(ROOT);
+  for (const [key, item] of Object.entries(loaded)) {
+    if (item.error) {
+      throw new Error(`${MANIFEST_PATHS[key]}: ${item.error}`);
+    }
+  }
 
-  const entries = [
-    { label: `${MANIFEST_PATHS.claudePlugin} (version)`, value: claudePlugin.version },
-    {
-      label: `${MANIFEST_PATHS.claudeMarketplace} (metadata.version)`,
-      value: claudeMarketplace.metadata?.version,
-    },
-    { label: `${MANIFEST_PATHS.antigravityPlugin} (version)`, value: antigravityPlugin.version },
-    { label: `${MANIFEST_PATHS.installedVersion} (version)`, value: installedVersion.version },
-  ];
-
+  const claudeMarketplace = loaded.claudeMarketplace.data;
   if (!Array.isArray(claudeMarketplace.plugins) || claudeMarketplace.plugins.length === 0) {
     throw new Error(`${MANIFEST_PATHS.claudeMarketplace}: "plugins" debe ser un array no vacío.`);
   }
-  for (const plugin of claudeMarketplace.plugins) {
-    entries.push({
-      label: `${MANIFEST_PATHS.claudeMarketplace} (plugins[${plugin.name}].version)`,
-      value: plugin.version,
-    });
-  }
 
-  const parsedFirst = parseSemver(entries[0].value, entries[0].label);
+  const entries = collectVersionEntries(loaded);
+  const parsedFirst = parseSemverStrict(entries[0].value, `${entries[0].relPath} (${entries[0].label})`);
   const expected = entries[0].value;
   for (const item of entries.slice(1)) {
-    parseSemver(item.value, item.label);
+    parseSemverStrict(item.value, `${item.relPath} (${item.label})`);
     if (item.value !== expected) {
       throw new Error(
-        `Manifiestos desincronizados: ${item.label} tiene "${item.value}" ` +
-          `pero ${entries[0].label} tiene "${expected}". Alinealos antes de continuar.`
+        `Manifiestos desincronizados: ${item.relPath} (${item.label}) tiene "${item.value}" ` +
+          `pero ${entries[0].relPath} (${entries[0].label}) tiene "${expected}". Alinealos antes de continuar.`
       );
     }
   }
@@ -192,10 +160,10 @@ function readManifestsAndValidateSync() {
   return {
     version: expected,
     semver: parsedFirst,
-    claudePlugin,
+    claudePlugin: loaded.claudePlugin.data,
     claudeMarketplace,
-    antigravityPlugin,
-    installedVersion,
+    antigravityPlugin: loaded.antigravityPlugin.data,
+    installedVersion: loaded.installedVersion.data,
   };
 }
 
@@ -274,8 +242,8 @@ function checkVersion(base) {
     throw new Error(`No se pudo parsear ${base}:${MANIFEST_PATHS.claudePlugin}: ${err.message}`);
   }
 
-  const baseSemver = parseSemver(baseJson.version, `${base}:${MANIFEST_PATHS.claudePlugin}`);
-  if (compareSemver(current.semver, baseSemver) <= 0) {
+  const baseSemver = parseSemverStrict(baseJson.version, `${base}:${MANIFEST_PATHS.claudePlugin}`);
+  if (compareSemverCore(current.semver, baseSemver) <= 0) {
     throw new Error(
       `Hay ${distributableChanged.length} archivo(s) distribuible(s) modificado(s) respecto de ${base}, ` +
         `pero la versión actual (v${current.version}) no es mayor que la de ${base} (v${baseJson.version}).\n` +

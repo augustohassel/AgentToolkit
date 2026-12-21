@@ -2,7 +2,7 @@
 /**
  * Ensambla el bundle completo de Antigravity (skills-personales) a partir de la fuente única en raíz:
  * - skills/ (5 skills multiplataforma autocontenidas)
- * - agents/ (subagentes de solo lectura: analista, supervisor)
+ * - agents/ (subagentes de solo lectura: analista, supervisor y evaluador)
  * - rules/ (reglas transversales del toolkit)
  * - .mcp.json (genera mcp_config.json para Antigravity)
  * - plugins/skills-personales/ (adaptador exclusivo de Antigravity: plugin.json, installed_version.json, actualizar-toolkit)
