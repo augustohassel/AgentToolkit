@@ -19,7 +19,7 @@ Esta skill acompaña el cierre ordenado de un issue una vez que su Pull Request 
 1. **Identificar repositorio, issue y PR**:
    - Obtener `<owner>/<repo>` con `git remote get-url origin`.
    - Identificar el número de issue `<n>` indicado por el usuario o deducido de la rama actual (`issue/<n>`).
-   - Consultar el Pull Request asociado a la rama `issue/<n>` (vía MCP `list_pull_requests` / `get_pull_request` o API REST `/repos/<owner>/<repo>/pulls?state=all&head=<owner>:issue/<n>`).
+   - Consultar el Pull Request asociado a la rama `issue/<n>` (vía MCP `list_pull_requests` / `get_pull_request`, `gh pr list --state all --head issue/<n>` o API REST `/repos/<owner>/<repo>/pulls?state=all&head=<owner>:issue/<n>`).
 2. **Comprobar integración efectiva en `dev`**:
    - Confirmar que el PR de `issue/<n>` hacia `dev` está **efectivamente mergeado** (`merged: true`) y que los checks de CI/CD hayan finalizado con éxito.
    - **Guarda de aborto**: Si el PR sigue abierto o fue cerrado sin mergear, **detenerse de inmediato**: informar el motivo exacto al usuario, no borrar la rama `issue/<n>` y no proponer el PR de `dev` hacia `master`.
@@ -29,7 +29,7 @@ Esta skill acompaña el cierre ordenado de un issue una vez que su Pull Request 
 ### 2. Limpieza Segura de Ramas Obsoletas (`issue/<n>`)
 
 1. **Ejecutar el script de limpieza en modo listado (dry-run)**:
-   - Esta skill incluye scripts seguros en su carpeta `scripts/` que hacen `git fetch --prune origin` y detectan qué ramas `issue/<n>` ya entraron a `origin/dev` (tanto por merge commit como por squash merge `(#<n>)` sin commits posteriores):
+   - Esta skill incluye scripts seguros en su carpeta `scripts/` (`scripts/limpiar-ramas.sh` y `scripts/limpiar-ramas.ps1`) que hacen `git fetch --prune origin` y detectan qué ramas `issue/<n>` ya entraron a `origin/dev` (tanto por merge commit como por squash merge `(#<n>)` sin commits posteriores):
      - **En Windows / PowerShell**:
 
        ```powershell
@@ -58,13 +58,13 @@ Esta skill acompaña el cierre ordenado de un issue una vez que su Pull Request 
 ### 3. Documentación, Versión y Actualización del Issue
 
 1. **Evaluar versión (SemVer) y documentación**:
-   - Verificar si el cambio amerita incremento de versión (`patch`, `minor`, `major`) en `plugin.json` / `package.json` o actualización de `README.md` / `CHANGELOG.md`.
+   - Verificar si el cambio amerita incremento de versión (`patch`, `minor`, `major`) en los manifiestos del proyecto (`plugin.json`, `marketplace.json`, `package.json`, etc.) o actualización de `README.md` / `CHANGELOG.md`.
    - Si faltó actualizar documentación en el repositorio, advertirlo para resolverlo en su propio commit/PR hacia `dev` antes de pasar a `master`.
 2. **Actualizar checkboxes cumplidos (`- [x]`) y comentario de cierre en el Issue**:
    - Leer el cuerpo actual del issue `#<n>` y contrastar cada Criterio de Aceptación contra lo mergeado en `dev`:
-     - Actualizar el cuerpo del issue (vía MCP `update_issue` o API REST `PATCH /repos/<owner>/<repo>/issues/<n>`) pasando de `- [ ]` a `- [x]` **únicamente los criterios efectivamente cumplidos**, sin alterar ningún otro texto del cuerpo.
+     - Actualizar el cuerpo del issue (vía MCP `update_issue`, `gh issue edit` o API REST `PATCH /repos/<owner>/<repo>/issues/<n>`) pasando de `- [ ]` a `- [x]` **únicamente los criterios efectivamente cumplidos**, sin alterar ningún otro texto del cuerpo.
      - Si existe un comentario de plan de trabajo (`<!-- plan-trabajo issue=<n> -->`), asegurar que las tareas completadas figuren tildadas (`- [x]`).
-   - Publicar un **comentario de resumen de cierre** en el issue (vía MCP `add_issue_comment` o API REST) indicando:
+   - Publicar un **comentario de resumen de cierre** en el issue (vía MCP `add_issue_comment`, `gh issue comment` o API REST) indicando:
      - Enlace al PR mergeado en `dev`.
      - Resumen de lo implementado y ramas limpiadas.
      - Criterios cumplidos y qué quedó pendiente (si aplica).
@@ -75,7 +75,7 @@ Esta skill acompaña el cierre ordenado de un issue una vez que su Pull Request 
      git log origin/dev -E -i --grep="(close[sd]?|fix(e[sd])?|resolve[sd]?):? #<n>([^0-9]|$)" --format='%h %s'
      ```
 
-   - Si todos los criterios están cumplidos y el commit en `dev` aún no tenía `Closes #<n>`, incluir `Closes #<n>` en la descripción del PR de promoción `dev` $\rightarrow$ `master` (Paso 4) para que GitHub cierre el issue automáticamente al mergear en `master` (o cerrarlo con confirmación del usuario si el flujo no requiere esperar otros issues).
+   - Si todos los criterios están cumplidos y el commit en `dev` aún no tenía `Closes #<n>`, incluir `Closes #<n>` en la descripción del PR de promoción `dev` -> `master` (Paso 4) para que GitHub cierre el issue automáticamente al mergear en `master` (o cerrarlo con confirmación del usuario si el flujo no requiere esperar otros issues).
 
 ---
 
@@ -96,7 +96,7 @@ Antes de proponer o abrir el Pull Request de promoción desde `dev` hacia `maste
      ```
 
    - **Guarda de seguridad**: Si en `origin/master..origin/dev` aparecen commits pertenecientes a **otros issues** o commits directos ajenos al issue `#<n>`, **no abrir el PR a `master` automáticamente**. Informar detalladamente al usuario qué commits adicionales contiene `dev` y consultarle si desea incluirlos en el release o esperar a que se cierren esos otros issues.
-4. **Proponer y abrir el PR `dev` $\rightarrow$ `master`**:
+4. **Proponer y abrir el PR `dev` -> `master`**:
    - Si `dev` trae únicamente los cambios listos de este issue (o el usuario confirma promover todo lo acumulado en `dev`), presentar el resumen del PR de promoción:
      - **Rama origen (`head`)**: `dev`
      - **Rama destino (`base`)**: `master` (o `main`)
@@ -112,6 +112,6 @@ Antes de proponer o abrir el Pull Request de promoción desde `dev` hacia `maste
    - Estado del PR en `dev`.
    - Resultado de la limpieza de ramas (ramas borradas o motivo por el cual se conservaron).
    - Checkboxes `- [x]` actualizados y enlace al comentario de resumen en `#<n>`.
-   - Enlace al PR de `dev` $\rightarrow$ `master` (o motivo por el que no se abrió).
+   - Enlace al PR de `dev` -> `master` (o motivo por el que no se abrió).
 2. **Ofrecer Issue de Seguimiento o `[Deuda]:`**:
-   - Si al cerrar el issue quedó algún criterio de aceptación pendiente, o si durante la auditoría del `supervisor` en modo `profundo` ([orquestacion.md](../../rules/orquestacion.md)) se detectaron simplificaciones o mejoras **fuera de alcance**, **preguntar al usuario al final si desea crear un issue de seguimiento o `[Deuda]:`** utilizando la skill `crear-issue`.
+   - Si al cerrar el issue quedó algún criterio de aceptación pendiente, o si durante la auditoría pre-PR del `supervisor` en modo `profundo` se detectaron simplificaciones o mejoras **fuera de alcance**, **preguntar al usuario al final si desea crear un issue de seguimiento o `[Deuda]:`** utilizando la skill `crear-issue`.

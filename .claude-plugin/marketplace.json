@@ -1,0 +1,31 @@
+{
+  "name": "agent-toolkit",
+  "owner": {
+    "name": "Augusto Hassel"
+  },
+  "metadata": {
+    "description": "Catálogo de skills personales multiplataforma de Augusto Hassel (AgentToolkit).",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "skills-personales",
+      "source": "./",
+      "description": "Skills personales multiplataforma para gestión ágil de issues en GitHub (crear, actualizar, trabajar y cerrar), orquestación escalonada y configuración de repositorios.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Augusto Hassel"
+      },
+      "repository": "https://github.com/augustohassel/AgentToolkit",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": [
+        "skills",
+        "github",
+        "issues",
+        "workflow",
+        "agent-toolkit"
+      ]
+    }
+  ]
+}
