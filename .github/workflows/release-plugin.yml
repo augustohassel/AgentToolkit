@@ -22,14 +22,38 @@ jobs:
         id: get_version
         run: |
           VERSION=$(jq -r '.version' plugins/skills-personales/plugin.json)
-          echo "VERSION=$VERSION" >> $GITHUB_ENV
+          if [ -z "$VERSION" ] || [ "$VERSION" = "null" ]; then
+            echo "::error::No se pudo leer la propiedad 'version' en plugins/skills-personales/plugin.json."
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Verificar si el tag ya existe
+        id: check_tag
+        run: |
+          TAG="v${VERSION}"
+          set +e
+          git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null
+          STATUS=$?
+          set -e
+          if [ "$STATUS" -eq 0 ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::El tag ${TAG} ya existe en origin. Se omite la publicación para no sobrescribir el release existente."
+          elif [ "$STATUS" -eq 2 ]; then
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Error al consultar tags remotos en origin (código ${STATUS})."
+            exit "$STATUS"
+          fi
 
       - name: Empaquetar plugin
+        if: steps.check_tag.outputs.exists == 'false'
         run: |
           (cd plugins/skills-personales && zip -r ../../skills-personales.zip .)
           zip -j skills-personales.zip LICENSE
 
       - name: Publicar Release
+        if: steps.check_tag.outputs.exists == 'false'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: "v${{ env.VERSION }}"
