@@ -26,9 +26,7 @@ jobs:
 
       - name: Empaquetar plugin
         run: |
-          cd plugins/skills-personales
-          zip -r ../../skills-personales.zip .
-          cd ../..
+          (cd plugins/skills-personales && zip -r ../../skills-personales.zip .)
           zip -j skills-personales.zip LICENSE
 
       - name: Publicar Release
