@@ -13,8 +13,8 @@ AgentToolkit/
 ├── .devcontainer/             # Configuración estándar de Dev Container
 │   ├── devcontainer.json      # Definición de contenedor, features, extensiones y MCP
 │   └── post-create.sh         # Script de aprovisionamiento secundario e idempotente
-├── .vscode/                   # Configuración del entorno de desarrollo
 ├── docs/                      # Documentación del proyecto y dominio
+│   ├── auditoria-publicacion.md # Auditoría y dictamen saneado previo a publicación
 │   ├── glosario.md            # Glosario funcional de entidades y jerga
 │   └── decisiones/            # Registro de decisiones arquitectónicas (ADRs)
 │       ├── README.md
@@ -22,6 +22,7 @@ AgentToolkit/
 │       └── 0002-adopcion-devcontainer.md
 ├── .gitattributes             # Normalización de saltos de línea (eol=lf para scripts)
 ├── AGENTS.md                  # Reglas globales de repositorio para agentes
+├── LICENSE                    # Licencia MIT del proyecto
 ├── README.md                  # Documentación principal
 └── plugins/
     └── skills-personales/     # Plugin empaquetado para Antigravity
@@ -65,13 +66,13 @@ AgentToolkit/
 
 | Skill | Descripción |
 | :--- | :--- |
-| **[`crear-issue`](file:///plugins/skills-personales/skills/crear-issue/SKILL.md)** | Crea un issue estructurado (`Bug`, `Feature`, `Tarea`, `Deuda`, `Docs`) con relevamiento escalonado (`analista`), diagrama de flujo, criterios de aceptación, caso de falla obligatorio, supuestos con nivel de confianza y verificación de duplicados con dry-run previo. |
-| **[`actualizar-issue`](file:///plugins/skills-personales/skills/actualizar-issue/SKILL.md)** | Refina un issue existente (alcance, cambio de `[Feature]:` a `[Tarea]:`, levantamiento de supuestos o partición en hijos) integrando relevamiento con `analista` y diagramas de flujo, conservando intactos los checkboxes ya cumplidos (`- [x]`) con dry-run previo. |
-| **[`trabajar-issue`](file:///plugins/skills-personales/skills/trabajar-issue/SKILL.md)** | Verifica el workspace, aplica orquestación escalonada (`Liviano`, `Estándar`, `Profundo`) con `analista` y `supervisor`, acuerda alcance con diagrama de flujo, persiste el plan (`<!-- plan-trabajo issue=<n> -->`), crea la rama desde `dev` y prepara el PR con instrucciones de prueba distinguiendo `Closes #<n>` vs `Parte de #<n>`. |
-| **[`cerrar-issue`](file:///plugins/skills-personales/skills/cerrar-issue/SKILL.md)** | Verifica la integración real en `dev`, limpia de forma segura las ramas `issue/<n>` ya integradas, actualiza checkboxes cumplidos (`- [x]`) en el issue, ofrece crear issues `[Deuda]:` pendientes y verifica que `dev` venga limpio antes de proponer el PR hacia `master`. |
-| **[`configurar-repo`](file:///plugins/skills-personales/skills/configurar-repo/SKILL.md)** | Audita y prepara un proyecto para trabajar de forma óptima con agentes de IA (genera `AGENTS.md`, pautas de orquestación y reglas transversales, y limpia configuraciones locales redundantes de MCP / `.gitignore`). |
-| **[`actualizar-skill`](file:///plugins/skills-personales/skills/actualizar-skill/SKILL.md)** | Canaliza feedback sobre skills: aplica cambios locales con dry-run si estás en `AgentToolkit` o crea un issue en este repo si estás trabajando en otro proyecto. |
-| **[`actualizar-toolkit`](file:///plugins/skills-personales/skills/actualizar-toolkit/SKILL.md)** | Consulta GitHub Releases desde cualquier proyecto, te muestra la versión actual vs nueva y actualiza el plugin con tu confirmación. |
+| **[`crear-issue`](plugins/skills-personales/skills/crear-issue/SKILL.md)** | Crea un issue estructurado (`Bug`, `Feature`, `Tarea`, `Deuda`, `Docs`) con relevamiento escalonado (`analista`), diagrama de flujo, criterios de aceptación, caso de falla obligatorio, supuestos con nivel de confianza y verificación de duplicados con dry-run previo. |
+| **[`actualizar-issue`](plugins/skills-personales/skills/actualizar-issue/SKILL.md)** | Refina un issue existente (alcance, cambio de `[Feature]:` a `[Tarea]:`, levantamiento de supuestos o partición en hijos) integrando relevamiento con `analista` y diagramas de flujo, conservando intactos los checkboxes ya cumplidos (`- [x]`) con dry-run previo. |
+| **[`trabajar-issue`](plugins/skills-personales/skills/trabajar-issue/SKILL.md)** | Verifica el workspace, aplica orquestación escalonada (`Liviano`, `Estándar`, `Profundo`) con `analista` y `supervisor`, acuerda alcance con diagrama de flujo, persiste el plan (`<!-- plan-trabajo issue=<n> -->`), crea la rama desde `dev` y prepara el PR con instrucciones de prueba distinguiendo `Closes #<n>` vs `Parte de #<n>`. |
+| **[`cerrar-issue`](plugins/skills-personales/skills/cerrar-issue/SKILL.md)** | Verifica la integración real en `dev`, limpia de forma segura las ramas `issue/<n>` ya integradas, actualiza checkboxes cumplidos (`- [x]`) en el issue, ofrece crear issues `[Deuda]:` pendientes y verifica que `dev` venga limpio antes de proponer el PR hacia `master`. |
+| **[`configurar-repo`](plugins/skills-personales/skills/configurar-repo/SKILL.md)** | Audita y prepara un proyecto para trabajar de forma óptima con agentes de IA (genera `AGENTS.md`, pautas de orquestación y reglas transversales, y limpia configuraciones locales redundantes de MCP / `.gitignore`). |
+| **[`actualizar-skill`](plugins/skills-personales/skills/actualizar-skill/SKILL.md)** | Canaliza feedback sobre skills: aplica cambios locales con dry-run si estás en `AgentToolkit` o crea un issue en este repo si estás trabajando en otro proyecto. |
+| **[`actualizar-toolkit`](plugins/skills-personales/skills/actualizar-toolkit/SKILL.md)** | Consulta GitHub Releases desde cualquier proyecto, te muestra la versión actual vs nueva y actualiza el plugin con tu confirmación. |
 
 ---
 
@@ -137,7 +138,7 @@ Para que cualquier mejora o ajuste que hagas en este repositorio se refleje de i
 Remove-Item -Recurse -Force "$HOME\.gemini\config\plugins\skills-personales"
 
 # Crear Junction apuntando a tu repositorio local:
-New-Item -ItemType Junction -Path "$HOME\.gemini\config\plugins\skills-personales" -Target "C:\Users\augus\Documents\Personal\AgentToolkit\plugins\skills-personales"
+New-Item -ItemType Junction -Path "$HOME\.gemini\config\plugins\skills-personales" -Target "C:\Users\<Usuario>\ruta\a\AgentToolkit\plugins\skills-personales"
 ```
 
 ### Opción B: Distribución y Actualización desde GitHub
@@ -163,3 +164,9 @@ En máquinas secundarias o entornos donde no tengas el repositorio clonado:
 - **Agnóstico y Reutilizable**: Las skills deben funcionar en cualquier repositorio estándar de GitHub sin depender de infraestructura propietaria.
 - **Seguridad y Dry-Run**: Toda modificación remota debe presentar un plan previo con confirmación antes de ejecutarse.
 - **Calidad**: Código validado localmente y commits atómicos con formato Conventional Commits.
+
+---
+
+## 📄 Licencia
+
+Este proyecto se distribuye bajo la licencia **MIT**. Consulta el archivo [LICENSE](LICENSE) para más detalles.
