@@ -15,10 +15,6 @@
   "containerEnv": {
     "GITHUB_PERSONAL_ACCESS_TOKEN": "${localEnv:GITHUB_PERSONAL_ACCESS_TOKEN}"
   },
-  "runArgs": [
-    "--security-opt",
-    "seccomp=unconfined"
-  ],
   "mounts": [
     "source=${localWorkspaceFolder}/plugins,target=/home/vscode/.gemini/config/plugins,type=bind,consistency=cached"
   ],
