@@ -38,4 +38,3 @@ flowchart TD
     D -->|"No"| E["Procesar automáticamente"]
     D -->|"Sí"| F["Solicitar confirmación previa (Dry-Run)"]
 ```
-

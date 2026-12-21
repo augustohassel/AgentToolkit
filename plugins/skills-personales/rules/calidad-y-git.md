@@ -14,5 +14,5 @@
    - Los Pull Requests de tareas se integran hacia `dev`. Al completarse el merge, la rama `issue/<n>` se elimina.
    - La promoción a producción se realiza mediante Pull Request desde `dev` hacia `master`.
 6. **Glosario de Dominio y Decisiones de Arquitectura**:
-   - Registrar la jerga y entidades en `docs/glosario.md` en el momento en que se aclaran o definen (ver [glosario-y-decisiones.md](file:///plugins/skills-personales/rules/glosario-y-decisiones.md)).
+   - Registrar la jerga y entidades en `docs/glosario.md` en el momento en que se aclaran o definen (ver [glosario-y-decisiones.md](./glosario-y-decisiones.md)).
    - Documentar en `docs/decisiones/` (o `docs/`) toda elección arquitectónica difícil de revertir y surgida de evaluar alternativas reales.

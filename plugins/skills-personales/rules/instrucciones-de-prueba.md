@@ -9,7 +9,7 @@ Siempre que el agente finalice una implementación o presente el resumen previo 
 Cada bloque de prueba entregado al usuario debe especificar claramente estos **4 elementos**:
 
 1. **Dónde ejecutarlo (Contexto / Ubicación)**:
-   - Directorio de trabajo exacto, terminal (PowerShell, Bash), navegador (URL/puerto), ventana de Antigravity o entorno donde se realiza la prueba.
+   - Directorio de trabajo exacto, terminal (PowerShell, Bash), navegador (URL/puerto), chat del cliente de agente o entorno donde se realiza la prueba.
 2. **Comando o acción exacta a realizar**:
    - El comando listo para copiar y pegar, o la secuencia exacta de clics/interacciones en la interfaz o chat del agente.
 3. **Qué se debe observar si sale bien (Resultado esperado)**:
@@ -21,19 +21,19 @@ Cada bloque de prueba entregado al usuario debe especificar claramente estos **4
 
 ## 2. Plantilla Recomendada
 
-```markdown
+````markdown
 ### 🧪 Cómo Probar este Cambio
 
-1. **Dónde ejecutarlo**: En una terminal PowerShell ubicada en la raíz del repositorio (`<ruta-del-repo>`).
+1. **Dónde ejecutarlo**: En una terminal ubicada en la raíz del repositorio (`<ruta-del-repo>`).
 2. **Acción / Comando exacto**:
-   ```powershell
+   ```bash
    <comando exacto listo para copiar>
    ```
 3. **Resultado esperado (si sale bien)**:
    - Debe mostrarse `...` y finalizar con código de salida `0`.
 4. **Dónde mirar si falla**:
    - Si aparece el error `...`, verificar `...` ejecutando `<comando de diagnóstico>` o revisando el archivo `<ruta/al/log-o-config>`.
-```
+````
 
 ---
 
@@ -41,4 +41,3 @@ Cada bloque de prueba entregado al usuario debe especificar claramente estos **4
 
 - **Prohibido dar instrucciones vagas**: Frases como *"probá que funcione el endpoint"*, *"corré los tests"* o *"verificá la pantalla"* sin indicar el comando o paso exacto incumplen esta regla.
 - **Cobertura del caso borde**: Cuando el issue incluya un caso de falla o guarda de seguridad comprobable manualmente, incluir un paso breve que permita verificar también ese caso borde si el usuario desea probarlo.
-

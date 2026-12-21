@@ -33,7 +33,7 @@ Esta regla define cómo proceder de forma segura sin romper las guardas de calid
    - Realizar los commits directamente sobre la rama local `dev` respetando el formato Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`), sin sufijo `(#<n>)` ni palabra clave `Closes`.
 4. **Confirmación previa obligatoria para `git push`**:
    - **Prohibido ejecutar `git push origin dev` automáticamente**.
-   - Presentar un **dry-run** resumiendo los commits locales en `dev` y los archivos modificados, e incluir las [instrucciones de prueba](file:///plugins/skills-personales/rules/instrucciones-de-prueba.md) para el usuario antes de pedir confirmación para pushear a `origin/dev`.
+   - Presentar un **dry-run** resumiendo los commits locales en `dev` y los archivos modificados, e incluir las [instrucciones de prueba](./instrucciones-de-prueba.md) para el usuario antes de pedir confirmación para pushear a `origin/dev`.
 
 ---
 
