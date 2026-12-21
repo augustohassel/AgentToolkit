@@ -263,6 +263,7 @@ AgentToolkit/
 │   ├── ci.yml                             # CI en PRs a dev/master (validaciones, evals y versión)
 │   └── release-plugin.yml                 # Empaquetado y publicación de GitHub Release en master
 ├── docs/
+│   ├── README.md                          # Índice de documentación
 │   ├── glosario.md                        # Glosario de dominio
 │   └── decisiones/                        # ADRs (0001, 0002, 0003)
 ├── AGENTS.md                              # Guía de reglas y validación del repositorio
@@ -300,6 +301,10 @@ bash scripts/link-skills.sh --target all
 ```
 
 ---
+
+## Documentación
+
+Consultá el índice central en [docs/README.md](docs/README.md) para acceder al [glosario de conceptos](docs/glosario.md) y a las [decisiones de arquitectura (ADRs)](docs/decisiones/README.md).
 
 ## Licencia
 

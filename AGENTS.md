@@ -1,6 +1,12 @@
 # Guía del Agente AI (AGENTS.md) - AgentToolkit
 
-Este repositorio alberga el toolkit personal multiplataforma de Augusto Hassel —**skills**, **subagentes**, **reglas transversales** y **MCP de GitHub**— compatible con **Claude Code**, **OpenAI Codex**, **GitHub Copilot (CLI y VS Code)**, **Antigravity** y `npx skills`.
+## Ficha del Repositorio
+
+- **Versión del plugin**: 1.1.0
+- **Objetivo**: Toolkit personal multiplataforma de Augusto Hassel —**skills**, **subagentes**, **reglas transversales** y **MCP de GitHub**— compatible con **Claude Code**, **OpenAI Codex**, **GitHub Copilot (CLI y VS Code)**, **Antigravity** y `npx skills`.
+- **Stack**: Node.js (ESM), Markdown, Bash, PowerShell y GitHub Actions.
+- **Rama base de desarrollo**: `dev`
+- **Documentación**: [docs/README.md](docs/README.md) (glosario, decisiones de arquitectura y auditoría)
 
 ## Estructura y Fuente Única de Verdad
 
@@ -12,7 +18,7 @@ Este repositorio alberga el toolkit personal multiplataforma de Augusto Hassel �
 - `plugins/skills-personales/`: Adaptador mínimo exclusivo de Antigravity (`plugin.json`, `installed_version.json` y `skills/actualizar-toolkit/`). **No duplicar `skills/`, `agents/`, `rules/` ni `mcp_config.json` dentro de `plugins/skills-personales/`.**
 - `scripts/`: Validación (`check-frontmatter.mjs`), versionado/evals (`version-plugin.mjs`), ensamblado del bundle de Antigravity (`build-antigravity-plugin.mjs`), enlaces locales de desarrollo (`link-skills.sh`) y actualización en Windows para Antigravity (`update-plugin.ps1`).
 - `evals/`: Suite de evaluaciones de skills, reglas y subagentes (`evals/README.md` y `evals/<pieza>/casos.md`), ubicada fuera de los paths distribuibles del plugin.
-- `docs/`: Glosario funcional (`docs/glosario.md`) y decisiones de arquitectura (`docs/decisiones/`).
+- `docs/`: Índice de documentación ([docs/README.md](docs/README.md)), glosario funcional (`docs/glosario.md`) y decisiones de arquitectura (`docs/decisiones/`).
 
 ## Validación Local Obligatoria
 
