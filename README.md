@@ -1,84 +1,207 @@
-# AgentToolkit (Personal)
+# AgentToolkit
 
-Repositorio de plugins, skills y buenas prácticas para agentes de IA (Antigravity, Gemini, Copilot, Cursor, Claude) en proyectos personales y desarrollo de software de Augusto Hassel.
+Toolkit completo y multiplataforma para agentes de IA —**skills**, **subagentes (`analista` y `supervisor`)**, **reglas transversales** y **MCP de GitHub**— compatible con **Claude Code**, **OpenAI Codex**, **GitHub Copilot (CLI y VS Code)**, **Antigravity** y `npx skills`.
 
----
+## ¿Por qué existe este toolkit?
 
-## 📁 Estructura del Repositorio
+Trabajar con agentes de IA en proyectos reales suele romperse en los mismos cuatro lugares: requerimientos ambiguos, cambios que tocan archivos fuera de alcance, ramas desordenadas sin validación local y revisiones autocomplacientes en la misma ventana de contexto que escribió el código.
 
-El repositorio organiza las herramientas en plugins modulares listos para ser consumidos e instalados por Antigravity:
+**AgentToolkit** funciona como un **todo unificado** con fuente única editable en la raíz (`skills/`, `agents/`, `rules/` y `.mcp.json`):
 
-```text
-AgentToolkit/
-├── .devcontainer/             # Configuración estándar de Dev Container
-│   ├── devcontainer.json      # Definición de contenedor, features, extensiones y MCP
-│   └── post-create.sh         # Script de aprovisionamiento secundario e idempotente
-├── docs/                      # Documentación del proyecto y dominio
-│   ├── auditoria-publicacion.md # Auditoría y dictamen saneado previo a publicación
-│   ├── glosario.md            # Glosario funcional de entidades y jerga
-│   └── decisiones/            # Registro de decisiones arquitectónicas (ADRs)
-│       ├── README.md
-│       ├── 0001-orquestacion-escalonada-subagentes.md
-│       └── 0002-adopcion-devcontainer.md
-├── .gitattributes             # Normalización de saltos de línea (eol=lf para scripts)
-├── AGENTS.md                  # Reglas globales de repositorio para agentes
-├── LICENSE                    # Licencia MIT del proyecto
-├── README.md                  # Documentación principal
-└── plugins/
-    └── skills-personales/     # Plugin empaquetado para Antigravity
-        ├── plugin.json        # Manifiesto del plugin
-        ├── mcp_config.json    # Configuración de servidores MCP (GitHub, etc.)
-        ├── agents/            # Subagentes de solo lectura del plugin
-        │   ├── analista.md    # Subagente de análisis funcional, dominio y casos borde
-        │   └── supervisor.md  # Subagente de auditoría pre-PR (modos estándar y profundo)
-        ├── rules/             # Reglas activas del plugin
-        │   ├── AGENTS.md      # Pautas de calidad, Git, privacidad y reglas transversales
-        │   ├── diagramas-de-flujo.md     # Regla de diagramas mermaid (flowchart) al bajar requerimientos
-        │   ├── glosario-y-decisiones.md  # Guía de glosario continuo y registro de decisiones
-        │   ├── instrucciones-de-prueba.md # Estándar de pasos de prueba reproducibles para el usuario
-        │   ├── leer-skills-completas.md  # Obligación de leer cada SKILL.md y referencias de principio a fin
-        │   ├── orquestacion.md           # Orquestación escalonada (Liviano, Estándar, Profundo) con subagentes
-        │   ├── rondas-de-preguntas.md    # Guía de alineación en rondas con respuestas recomendadas
-        │   └── trabajo-sin-issue.md      # Flujo seguro cuando se solicita trabajar directo en dev sin issue
-        └── skills/            # Skills individuales
-            ├── crear-issue/
-            │   └── SKILL.md
-            ├── actualizar-issue/
-            │   └── SKILL.md
-            ├── trabajar-issue/
-            │   └── SKILL.md
-            ├── cerrar-issue/
-            │   ├── SKILL.md
-            │   └── scripts/
-            │       ├── limpiar-ramas.ps1
-            │       └── limpiar-ramas.sh
-            ├── configurar-repo/
-            │   └── SKILL.md
-            ├── actualizar-skill/
-            │   └── SKILL.md
-            └── actualizar-toolkit/
-                └── SKILL.md
-```
+- **Cero suposiciones silenciosas**: antes de escribir código o abrir un issue, el agente investiga hechos reales del repo, despeja decisiones en rondas con respuesta recomendada y representa flujos en `mermaid`.
+- **Orquestación escalonada (`Liviano` / `Estándar` / `Profundo`)**: cero burocracia en ajustes chicos; subagentes en solo lectura con ventana de contexto fresca (`agents/analista.md` y `agents/supervisor.md`) cuando el cambio lo amerita.
+- **Control total sobre Git y GitHub**: MCP de GitHub incluido (`.mcp.json`), dry-run obligatorio antes de crear/editar issues, ramas `issue/<n>` siempre desde `dev`, prohibición estricta de `git push` automático y cierre seguro (`Closes #<n>` solo al 100%).
+- **Una única fuente de verdad multiplataforma**: skills autocontenidas (`skills/`), subagentes (`agents/`), reglas (`rules/`) y MCP (`.mcp.json`) sin duplicados editables ni symlinks internos.
 
 ---
 
-## 🛠️ Skills Disponibles
+## Instalación rápida
+
+> **Importante antes de instalar**:
+> - **Elegí solo UN método por cliente**: instalá el paquete **como plugin gestionado** *o* **como copia editable vía `npx skills` / enlaces locales**, pero **no combines ambos en el mismo cliente**, ya que se registrarán skills y comandos duplicados.
+> - **Token para el MCP de GitHub**: exportá tu token personal en la variable de entorno `GITHUB_PERSONAL_ACCESS_TOKEN` en tu shell o sistema operativo (nunca lo guardes en el repositorio).
+
+<details>
+<summary><strong>Claude Code (Plugin gestionado: skills + agentes + MCP de GitHub)</strong></summary>
+
+1. Registrá el marketplace del repositorio:
+
+   ```bash
+   /plugin marketplace add augustohassel/AgentToolkit
+   ```
+
+2. Instalá el plugin `skills-personales` (incluye `./skills`, `./agents` y `./.mcp.json`):
+
+   ```bash
+   /plugin install skills-personales@agent-toolkit
+   ```
+
+3. *(Opcional — reglas globales always-on)* Si querés que las reglas de `rules/` estén activas en todas tus sesiones de Claude Code aunque el proyecto no tenga `AGENTS.md`, enlazá **solo las reglas** en `~/.claude/rules/` desde un clon local (sin duplicar las skills ni los subagentes del plugin):
+
+   ```bash
+   bash scripts/link-skills.sh --target claude-rules
+   ```
+
+4. **Cómo actualizar**:
+
+   ```bash
+   /plugin marketplace update agent-toolkit
+   /plugin update skills-personales@agent-toolkit
+   ```
+
+</details>
+
+<details>
+<summary><strong>GitHub Copilot (CLI y VS Code: skills + agentes + MCP de GitHub)</strong></summary>
+
+1. Desde **GitHub Copilot CLI** (o dentro de una sesión interactiva con `/plugin`):
+
+   ```bash
+   copilot plugin marketplace add augustohassel/AgentToolkit
+   copilot plugin install skills-personales@agent-toolkit
+   ```
+
+   Esto instala las 5 skills, los perfiles de subagentes (`agents/`) y la definición de MCP (`.mcp.json`).
+
+2. Alternativa como copia editable (compatible con Copilot CLI y VS Code):
+
+   ```bash
+   npx skills@latest add augustohassel/AgentToolkit -a github-copilot
+   ```
+
+3. *(Opcional — desarrollo local)* Para enlazar `skills/` y `agents/` desde un clon local:
+
+   ```bash
+   bash scripts/link-skills.sh --target copilot
+   ```
+
+4. **Cómo actualizar**:
+   - Plugin gestionado: `copilot plugin update skills-personales@agent-toolkit`
+   - Copia editable: volver a ejecutar `npx skills@latest add augustohassel/AgentToolkit -a github-copilot`.
+
+</details>
+
+<details>
+<summary><strong>OpenAI Codex (skills + reglas globales + MCP de GitHub)</strong></summary>
+
+Codex consume skills abiertas con archivos reales (sin symlinks internos), lee instrucciones globales desde `~/.codex/AGENTS.md` y servidores MCP desde `~/.codex/config.toml`.
+
+1. **Instalar las 5 skills**:
+
+   ```bash
+   npx skills@latest add augustohassel/AgentToolkit -a codex
+   ```
+
+   *(En desarrollo local con clon en Linux/macOS también podés usar `bash scripts/link-skills.sh --target codex`).*
+
+2. **Configurar el MCP de GitHub en Codex** (requerido para `crear-issue`, `actualizar-issue`, `trabajar-issue` y `cerrar-issue`) sin guardar tokens en texto plano en disco:
+   - **Opción A — Servidor local `@modelcontextprotocol/server-github`** (igual a `.mcp.json`, heredando `GITHUB_PERSONAL_ACCESS_TOKEN` del entorno vía `env_vars`) en `~/.codex/config.toml`:
+
+     ```toml
+     [mcp_servers.github]
+     command = "npx"
+     args = ["-y", "@modelcontextprotocol/server-github"]
+     env_vars = ["GITHUB_PERSONAL_ACCESS_TOKEN"]
+     ```
+
+   - **Opción B — Servidor remoto oficial de GitHub MCP** en `~/.codex/config.toml`:
+
+     ```toml
+     [mcp_servers.github]
+     url = "https://api.githubcopilot.com/mcp/"
+     bearer_token_env_var = "GITHUB_PERSONAL_ACCESS_TOKEN"
+     ```
+
+3. **Activar las reglas globales del toolkit en Codex**:
+   - Copiá `rules/AGENTS.md` (y, si querés resolver localmente sus enlaces `./*.md`, el resto de los archivos `rules/*.md`) dentro de `~/.codex/` (o incorporá su contenido en `~/.codex/AGENTS.md`); además, cada skill de `skills/` ya trae sus referencias esenciales autocontenidas en `references/`.
+4. **Cómo actualizar**:
+   - Volver a ejecutar `npx skills@latest add augustohassel/AgentToolkit -a codex` (o `git pull` si usás un clon local).
+
+</details>
+
+<details>
+<summary><strong>Antigravity (Bundle completo ensamblado: skills + agentes + reglas + MCP + actualizar-toolkit)</strong></summary>
+
+Antigravity consume el bundle completo `skills-personales` desde `~/.gemini/config/plugins/skills-personales` (en Windows: `C:\Users\<Usuario>\.gemini\config\plugins\skills-personales`).
+
+1. **Instalación desde GitHub Releases (usuarios finales)**:
+   - Descargá `skills-personales.zip` del último release en [GitHub Releases](https://github.com/augustohassel/AgentToolkit/releases/latest) y descomprimilo en `~/.gemini/config/plugins/skills-personales/`.
+   - En Windows también podés usar [scripts/update-plugin.ps1](scripts/update-plugin.ps1).
+2. **Instalación desde un clon local (desarrollo continuo)**:
+   - Ensamblá el bundle completo (combinando `skills/`, `agents/`, `rules/`, `.mcp.json` y el adaptador de `plugins/skills-personales/`):
+
+     ```bash
+     node scripts/build-antigravity-plugin.mjs --out "$HOME/.gemini/config/plugins/skills-personales"
+     ```
+
+   - En el **Dev Container**, `.devcontainer/post-create.sh` ejecuta este ensamblado automáticamente.
+3. **Cómo actualizar**:
+   - Desde cualquier proyecto en Antigravity, pedile al agente *"actualizá el toolkit"* (activa la skill exclusiva `actualizar-toolkit`), o ejecutá `git pull && node scripts/build-antigravity-plugin.mjs --out "$HOME/.gemini/config/plugins/skills-personales"` en modo desarrollo.
+
+</details>
+
+<details>
+<summary><strong>Cualquier cliente compatible vía <code>npx skills</code> (copia editable / instalación aislada)</strong></summary>
+
+1. Instalar las 5 skills multiplataforma:
+
+   ```bash
+   npx skills@latest add augustohassel/AgentToolkit
+   ```
+
+2. Instalar **una sola skill aislada** (cada skill en `skills/` es 100% autocontenida con sus `references/` y `scripts/` locales):
+
+   ```bash
+   npx skills@latest add augustohassel/AgentToolkit --skill=trabajar-issue
+   ```
+
+3. **Cómo actualizar**: volver a ejecutar el mismo comando `npx skills@latest add ...`.
+
+</details>
+
+---
+
+## Matriz de compatibilidad por cliente
+
+| Cliente / Canal | Skills (`skills/`) | Subagentes (`agents/`) | Reglas (`rules/`) | MCP GitHub (`.mcp.json`) | Actualización |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Claude Code** (`.claude-plugin/`) | Completo (5 skills) | Completo (`agents/analista.md`, `supervisor.md` vía plugin) | `~/.claude/rules/` + `AGENTS.md` del repo | Incluido vía `.mcp.json` | `/plugin update` |
+| **GitHub Copilot** (CLI / VS Code) | Completo (5 skills) | Completo (`agents/` vía plugin) | `AGENTS.md` / instrucciones globales | Incluido vía `.mcp.json` (o MCP nativo de Copilot) | `copilot plugin update` / `npx skills` |
+| **OpenAI Codex** (`skills/` / `npx skills`) | Completo (5 skills, sin symlinks) | Delegación portable en solo lectura con contexto fresco | `~/.codex/AGENTS.md` + `AGENTS.md` del repo | `codex mcp add github` / `~/.codex/config.toml` | `npx skills@latest add` |
+| **Antigravity** (bundle ensamblado) | Completo (5 skills + `actualizar-toolkit`) | Completo (`agents/` ensamblados) | Completo (`rules/*.md` always-on ensambladas) | Incluido (`mcp_config.json` generado desde `.mcp.json`) | Skill `actualizar-toolkit` / `update-plugin.ps1` |
+| **`npx skills` aislado** (`--skill=<nombre>`) | Skill individual autocontenida | Contratos portables en `references/` locales | Incluidas en `references/` locales | MCP propio o `gh` CLI | `npx skills@latest add` |
+
+---
+
+## Componentes del toolkit
+
+### 1. Skills multiplataforma (`skills/`)
 
 | Skill | Descripción |
 | :--- | :--- |
-| **[`crear-issue`](plugins/skills-personales/skills/crear-issue/SKILL.md)** | Crea un issue estructurado (`Bug`, `Feature`, `Tarea`, `Deuda`, `Docs`) con relevamiento escalonado (`analista`), diagrama de flujo, criterios de aceptación, caso de falla obligatorio, supuestos con nivel de confianza y verificación de duplicados con dry-run previo. |
-| **[`actualizar-issue`](plugins/skills-personales/skills/actualizar-issue/SKILL.md)** | Refina un issue existente (alcance, cambio de `[Feature]:` a `[Tarea]:`, levantamiento de supuestos o partición en hijos) integrando relevamiento con `analista` y diagramas de flujo, conservando intactos los checkboxes ya cumplidos (`- [x]`) con dry-run previo. |
-| **[`trabajar-issue`](plugins/skills-personales/skills/trabajar-issue/SKILL.md)** | Verifica el workspace, aplica orquestación escalonada (`Liviano`, `Estándar`, `Profundo`) con `analista` y `supervisor`, acuerda alcance con diagrama de flujo, persiste el plan (`<!-- plan-trabajo issue=<n> -->`), crea la rama desde `dev` y prepara el PR con instrucciones de prueba distinguiendo `Closes #<n>` vs `Parte de #<n>`. |
-| **[`cerrar-issue`](plugins/skills-personales/skills/cerrar-issue/SKILL.md)** | Verifica la integración real en `dev`, limpia de forma segura las ramas `issue/<n>` ya integradas, actualiza checkboxes cumplidos (`- [x]`) en el issue, ofrece crear issues `[Deuda]:` pendientes y verifica que `dev` venga limpio antes de proponer el PR hacia `master`. |
-| **[`configurar-repo`](plugins/skills-personales/skills/configurar-repo/SKILL.md)** | Audita y prepara un proyecto para trabajar de forma óptima con agentes de IA (genera `AGENTS.md`, pautas de orquestación y reglas transversales, y limpia configuraciones locales redundantes de MCP / `.gitignore`). |
-| **[`actualizar-skill`](plugins/skills-personales/skills/actualizar-skill/SKILL.md)** | Canaliza feedback sobre skills: aplica cambios locales con dry-run si estás en `AgentToolkit` o crea un issue en este repo si estás trabajando en otro proyecto. |
-| **[`actualizar-toolkit`](plugins/skills-personales/skills/actualizar-toolkit/SKILL.md)** | Consulta GitHub Releases desde cualquier proyecto, te muestra la versión actual vs nueva y actualiza el plugin con tu confirmación. |
+| **[`crear-issue`](skills/crear-issue/SKILL.md)** | Crea un issue estructurado (`Bug`, `Feature`, `Tarea`, `Deuda`, `Docs`) con relevamiento escalonado (`analista`), diagrama de flujo, criterios de aceptación, caso de falla obligatorio, supuestos con nivel de confianza, verificación de duplicados y dry-run previo. También sirve para reportar mejoras sobre este mismo toolkit indicando `augustohassel/AgentToolkit`. |
+| **[`actualizar-issue`](skills/actualizar-issue/SKILL.md)** | Refina un issue existente (alcance, cambio de `[Feature]:` a `[Tarea]:`, levantamiento de supuestos o partición en hijos) conservando intactos los checkboxes ya cumplidos (`- [x]`) y la trazabilidad `version-alcance`, siempre con dry-run previo. |
+| **[`trabajar-issue`](skills/trabajar-issue/SKILL.md)** | Verifica el workspace, aplica orquestación escalonada (`Liviano`, `Estándar`, `Profundo`) con protocolo de reutilización en 3 vías (Fast-Path por Git / Delta / Completo), persiste el plan (`<!-- plan-trabajo issue=<n> -->`), crea la rama `issue/<n>` desde `dev`, audita con `supervisor` y prepara el PR distinguiendo `Closes #<n>` vs `Parte de #<n>`. |
+| **[`cerrar-issue`](skills/cerrar-issue/SKILL.md)** | Verifica el merge real en `dev`, limpia de forma segura ramas `issue/<n>` ya integradas (`scripts/limpiar-ramas.sh` / `.ps1`), actualiza checkboxes cumplidos (`- [x]`), ofrece abrir issues `[Deuda]:` pendientes y verifica que `dev` venga limpio antes de proponer el PR hacia `master`. |
+| **[`configurar-repo`](skills/configurar-repo/SKILL.md)** | Audita y prepara un proyecto para trabajar con agentes de IA (genera un `AGENTS.md` portable, inicializa `docs/glosario.md` y `docs/decisiones/`, y verifica la presencia de MCP global o `gh` CLI autenticado antes de tocar cualquier configuración local de MCP). |
+
+### 2. Subagentes de solo lectura (`agents/`)
+
+- **[`analista`](agents/analista.md)**: releva código real, glosario y decisiones (`docs/decisiones/`) en modo solo lectura con ventana de contexto fresca (`completo` o `delta`) antes de diseñar o abrir issues.
+- **[`supervisor`](agents/supervisor.md)**: audita el `git diff dev...HEAD` en modo solo lectura con ventana fresca (`estándar` o `profundo` con simplificación y guarda de alcance) antes del dry-run del PR.
+
+### 3. Reglas transversales (`rules/`) y MCP de GitHub (`.mcp.json`)
+
+- **`rules/`**: reglas de calidad y Git ([AGENTS.md](rules/AGENTS.md)), [orquestacion.md](rules/orquestacion.md), [rondas-de-preguntas.md](rules/rondas-de-preguntas.md), [diagramas-de-flujo.md](rules/diagramas-de-flujo.md), [glosario-y-decisiones.md](rules/glosario-y-decisiones.md), [instrucciones-de-prueba.md](rules/instrucciones-de-prueba.md), [leer-skills-completas.md](rules/leer-skills-completas.md) y [trabajo-sin-issue.md](rules/trabajo-sin-issue.md).
+- **[`.mcp.json`](.mcp.json)**: definición compartida del servidor `@modelcontextprotocol/server-github`.
+
+### 4. Skill exclusiva del bundle de Antigravity
+
+- **[`actualizar-toolkit`](plugins/skills-personales/skills/actualizar-toolkit/SKILL.md)**: consulta GitHub Releases y actualiza la copia local del bundle en `~/.gemini/config/plugins/skills-personales/` tras confirmación del usuario. No se expone en `skills/` ni en `.claude-plugin/` porque Claude Code, Codex, Copilot y `npx skills` ya proveen actualización nativa.
 
 ---
 
-## 🔄 Flujo de Trabajo Estándar y Orquestación Escalonada
-
-Cada proyecto administrado con este toolkit sigue una dinámica estricta, predecible y escalonada según la complejidad del cambio (`Liviano`, `Estándar`, `Profundo`):
+## Flujo de trabajo estándar y orquestación escalonada
 
 ```text
    [dev] ────────────────────────────────────────────────────────► [dev] ────────► [master]
@@ -88,85 +211,82 @@ Cada proyecto administrado con este toolkit sigue una dinámica estricta, predec
    [issue/<n>] ───► Desarrollo local + Auditoría supervisor ────────┘
 ```
 
-1. **Creación y Refinamiento**:
-   - Se genera el issue en GitHub mediante `crear-issue` verificando duplicados y validando con un dry-run previo. En cambios de nivel `Estándar` o `Profundo`, el subagente `analista` (solo lectura) cruza código, glosario y decisiones e identifica casos borde. Incluye diagrama `mermaid` (`flowchart`) cuando hay secuencia o decisiones, al menos un caso de falla y cualquier supuesto con su nivel de confianza (`alta`, `media`, `baja`).
-   - Si el alcance evoluciona, se confirman supuestos o un `[Feature]:` pasa a `[Tarea]:` (o se parte en hijos), se utiliza `actualizar-issue <n>` conservando los checkboxes `- [x]` ya cumplidos.
-2. **Implementación (`trabajar-issue <n>`)**:
-   - Verifica que el repositorio del issue coincida con el workspace abierto antes de tocar ramas o archivos.
-   - Clasifica la tarea en **`Liviano`** (1-2 archivos, sin subagentes), **`Estándar`** (complejidad media: `analista` + `supervisor` modo estándar) o **`Profundo`** (>3 archivos: suma `supervisor` modo profundo), con escalamiento automático si el cambio crece.
-   - Despeja dudas abiertas en **rondas de preguntas estructuradas** con respuestas recomendadas y diagrama de flujo (`[Por confirmar]` en nodos abiertos).
-   - Crea la rama `issue/<n>` **siempre a partir de `dev`** (`git checkout dev && git pull origin dev && git checkout -b issue/<n>`).
-   - En tareas medianas o grandes, publica y actualiza in-place el **plan de trabajo persistido** (`<!-- plan-trabajo issue=<n> -->`) en los comentarios del issue.
-   - Antes del PR, el subagente `supervisor` (solo lectura) audita el `git diff` contra los criterios de aceptación, reglas duras y secretos; en modo `profundo`, revisa simplificaciones del código tocado y reporta mejoras fuera de alcance para evaluar un issue `[Deuda]:` (con prohibición estricta de tocar archivos ajenos en la rama actual).
-   - Entrega **instrucciones de prueba paso a paso** y prepara el Pull Request hacia **`dev`** usando `Closes #<n>` solo si el 100% de los criterios están cumplidos, o `Parte de #<n>` si queda alguno pendiente.
-3. **Cierre (`cerrar-issue <n>`)**:
-   - Verifica que el PR hacia `dev` esté efectivamente mergeado.
-   - Ejecuta el script seguro de limpieza (`limpiar-ramas.ps1` / `limpiar-ramas.sh`) para eliminar las ramas `issue/<n>` ya integradas en `origin/dev`, conservando ramas con trabajo pendiente, commits sin pushear o árbol sucio.
-   - Actualiza los checkboxes cumplidos (`- [x]`) en el cuerpo del issue, deja un comentario de resumen y ofrece crear un issue de seguimiento o `[Deuda]:` si quedó algo pendiente.
-   - Verifica con `git log origin/master..origin/dev` que `dev` no contenga commits de otros issues antes de proponer el Pull Request desde `dev` hacia `master`.
+1. **Creación y refinamiento (`crear-issue` / `actualizar-issue`)**: valida duplicados, releva código y dominio en solo lectura (`analista`) cuando el cambio es `Estándar` o `Profundo`, incluye diagrama `mermaid` y caso de falla, delimita `### Archivos del alcance` con `<!-- version-alcance: ... -->` y exige dry-run previo.
+2. **Implementación (`trabajar-issue <n>`)**: verifica que el workspace coincida con el repo del issue, aplica el protocolo en 3 vías (Fast-Path por Git / Delta / Completo), acuerda decisiones en rondas numeradas, crea `issue/<n>` desde `dev`, mantiene el plan persistido en vivo, valida localmente, pasa auditoría `supervisor` en solo lectura (`estándar` o `profundo`), entrega instrucciones de prueba paso a paso y presenta el dry-run de push + PR hacia `dev`.
+3. **Cierre y promoción (`cerrar-issue <n>`)**: confirma el merge en `dev`, ejecuta la limpieza segura de ramas integradas, actualiza checkboxes `- [x]` y comentario de resumen, ofrece registrar `[Deuda]:` pendiente y verifica `origin/master..origin/dev` antes de proponer el PR a `master`.
 
 ---
 
-## 🐳 Entorno de Desarrollo con Dev Container
+## Estructura del repositorio
 
-AgentToolkit provee una configuración estandarizada de **Dev Container** (`.devcontainer/devcontainer.json`) compatible con Visual Studio Code (extensión *Dev Containers*) y **GitHub Codespaces**.
-
-### Capacidades del Entorno
-- **Sistema base**: Ubuntu 24.04 LTS con Node.js (LTS), PowerShell Core 7 y GitHub CLI preinstalados mediante Dev Container Features oficiales.
-- **Herramientas de Validación**: Linter de Markdown (`markdownlint-cli`) y analizador estático de shell scripts (`shellcheck`) aprovisionados automáticamente vía `.devcontainer/post-create.sh`.
-- **Soporte MCP**: Propagación segura de la variable de entorno `GITHUB_PERSONAL_ACCESS_TOKEN` desde la máquina host mediante `containerEnv`, permitiendo ejecutar y depurar servidores MCP como `@modelcontextprotocol/server-github` sin exponer credenciales en el código fuente.
-- **Normalización de Formato**: Finales de línea forzados en `LF` (`files.eol: "\n"` y `.gitattributes`) para prevenir errores de interpretación (`bad interpreter`) en scripts Bash ejecutados desde Windows.
-
-### Cómo Utilizarlo
-1. Abrir el repositorio en **VS Code**.
-2. Presionar `F1` (o `Ctrl+Shift+P` / `Cmd+Shift+P`) y seleccionar **Dev Containers: Reopen in Container** (o crear un Codespace en GitHub).
-3. VS Code construirá la imagen e iniciará el script de inicialización `post-create.sh`.
-4. Una vez completado, el terminal integrado contará con todas las herramientas de validación y runtime listas.
-
----
-
-## 💻 Disponibilidad en Otros Proyectos (Instalación Global)
-
-Antigravity descubre plugins instalados dentro del directorio de configuración del usuario:  
-`~/.gemini/config/plugins/` (en Windows: `C:\Users\<Usuario>\.gemini\config\plugins\`).
-
-### Opción A: Enlace Local Directo (Recomendado para desarrollo continuo)
-Para que cualquier mejora o ajuste que hagas en este repositorio se refleje de inmediato en **todos** los proyectos que abras con Antigravity en esta máquina, puedes crear un Junction en PowerShell:
-
-```powershell
-# Si ya existe una copia estática, elimínala primero:
-Remove-Item -Recurse -Force "$HOME\.gemini\config\plugins\skills-personales"
-
-# Crear Junction apuntando a tu repositorio local:
-New-Item -ItemType Junction -Path "$HOME\.gemini\config\plugins\skills-personales" -Target "C:\Users\<Usuario>\ruta\a\AgentToolkit\plugins\skills-personales"
+```text
+AgentToolkit/
+├── .claude-plugin/
+│   ├── plugin.json                        # Manifiesto estándar multiplataforma (skills + agents + mcpServers, v1.0.0)
+│   └── marketplace.json                   # Catálogo skills-personales@agent-toolkit
+├── .mcp.json                              # Fuente única del servidor MCP de GitHub
+├── skills/                                # Fuente única editable de las 5 skills multiplataforma autocontenidas
+│   ├── crear-issue/
+│   ├── actualizar-issue/
+│   ├── trabajar-issue/
+│   ├── cerrar-issue/
+│   └── configurar-repo/
+├── agents/                                # Fuente única editable de los subagentes de solo lectura
+│   ├── analista.md
+│   └── supervisor.md
+├── rules/                                 # Fuente única editable de las reglas transversales del toolkit
+│   ├── AGENTS.md
+│   ├── diagramas-de-flujo.md
+│   ├── glosario-y-decisiones.md
+│   ├── instrucciones-de-prueba.md
+│   ├── leer-skills-completas.md
+│   ├── orquestacion.md
+│   ├── rondas-de-preguntas.md
+│   └── trabajo-sin-issue.md
+├── plugins/
+│   └── skills-personales/                 # Adaptador mínimo exclusivo de Antigravity
+│       ├── plugin.json
+│       ├── installed_version.json
+│       └── skills/
+│           └── actualizar-toolkit/        # Exclusiva del bundle de Antigravity
+├── scripts/
+│   ├── check-frontmatter.mjs              # Validador de YAML, autocontención, enlaces, .mcp.json y SemVer
+│   ├── build-antigravity-plugin.mjs       # Ensamblador de bundle y .zip para Antigravity
+│   ├── link-skills.sh                     # Enlaces locales de desarrollo (skills + agents + rules)
+│   └── update-plugin.ps1                  # Actualizador Windows para bundle de Antigravity
+├── .devcontainer/                         # Entorno reproducible Ubuntu 24 + Node 22 + linters
+├── .github/workflows/release-plugin.yml   # Validación CI + empaquetado + GitHub Release
+├── docs/
+│   ├── glosario.md                        # Glosario de dominio
+│   └── decisiones/                        # ADRs (0001, 0002, 0003)
+├── AGENTS.md                              # Guía de reglas y validación del repositorio
+└── README.md
 ```
 
-### Opción B: Distribución y Actualización desde GitHub
-En máquinas secundarias o entornos donde no tengas el repositorio clonado:
-1. **Releases en GitHub**: Al mergear en `master`, el workflow `.github/workflows/release-plugin.yml` empaqueta automáticamente el plugin y publica un nuevo release oficial con `skills-personales.zip`.
-2. **Actualización bajo demanda**: Desde cualquier proyecto, pídele al agente:
-   > *"actualizá el toolkit"* o *"hay actualizaciones de skills?"*
+---
 
-   La skill `actualizar-toolkit` consultará los releases, comparará versiones y actualizará la instalación tras tu confirmación.
+## Desarrollo, validación local y Dev Container
+
+Este repositorio incluye un **Dev Container** (`.devcontainer/devcontainer.json`) con Ubuntu 24.04, Node.js 22, PowerShell Core, GitHub CLI, `markdownlint-cli` y `shellcheck`. Al iniciarse, `.devcontainer/post-create.sh` normaliza scripts Bash, instala los linters y ensambla el bundle local de Antigravity.
+
+Para validar cualquier cambio localmente:
+
+```bash
+node scripts/check-frontmatter.mjs
+node scripts/build-antigravity-plugin.mjs --zip dist/skills-personales.zip
+markdownlint "**/*.md" --ignore dist --ignore node_modules
+shellcheck .devcontainer/post-create.sh scripts/link-skills.sh skills/cerrar-issue/scripts/limpiar-ramas.sh
+```
+
+Para enlazar el toolkit completo en directorios locales de desarrollo (`~/.claude/{skills,agents,rules}`, `~/.copilot/{skills,agents}`, `~/.codex/skills`, `~/.agents/skills`):
+
+```bash
+bash scripts/link-skills.sh --dry-run
+bash scripts/link-skills.sh --target all
+```
 
 ---
 
-## 💡 Uso en Antigravity
+## Licencia
 
-1. **Detección automática**: Al abrir una nueva conversación o proyecto, Antigravity detecta el plugin. Cuando hagas una petición que coincida con la descripción de un skill (ej. *"necesito crear un issue para este bug"*), el agente activará automáticamente el skill correspondiente.
-2. **Slash Command**: Puedes ejecutar `/plugin` en el chat de Antigravity para inspeccionar los plugins cargados y administrarlos.
-3. **Reglas activas**: Mientras el plugin esté habilitado, las reglas definidas en `rules/` (ramas `issue/<n>` desde `dev`, orquestación escalonada, lectura completa de skills, diagramas de flujo, instrucciones de prueba, sin `git push` no autorizado y validación local obligatoria) se aplican de forma continua en todos tus proyectos.
-
----
-
-## 🛡️ Principios del Repositorio
-
-- **Agnóstico y Reutilizable**: Las skills deben funcionar en cualquier repositorio estándar de GitHub sin depender de infraestructura propietaria.
-- **Seguridad y Dry-Run**: Toda modificación remota debe presentar un plan previo con confirmación antes de ejecutarse.
-- **Calidad**: Código validado localmente y commits atómicos con formato Conventional Commits.
-
----
-
-## 📄 Licencia
-
-Este proyecto se distribuye bajo la licencia **MIT**. Consulta el archivo [LICENSE](LICENSE) para más detalles.
+Este proyecto se distribuye bajo la licencia **MIT**. Consultá el archivo [LICENSE](LICENSE) para más detalles.

@@ -1,0 +1,33 @@
+{
+  "name": "agent-toolkit",
+  "owner": {
+    "name": "Augusto Hassel"
+  },
+  "metadata": {
+    "description": "Catálogo multiplataforma de Augusto Hassel (AgentToolkit): skills, subagentes de solo lectura, reglas transversales y MCP de GitHub.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "skills-personales",
+      "source": "./",
+      "description": "Toolkit personal multiplataforma para agentes de IA: skills de gestión de issues (crear, actualizar, trabajar y cerrar), subagentes de solo lectura (analista y supervisor), reglas transversales y MCP de GitHub.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Augusto Hassel"
+      },
+      "repository": "https://github.com/augustohassel/AgentToolkit",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": [
+        "skills",
+        "agents",
+        "mcp",
+        "github",
+        "issues",
+        "workflow",
+        "agent-toolkit"
+      ]
+    }
+  ]
+}

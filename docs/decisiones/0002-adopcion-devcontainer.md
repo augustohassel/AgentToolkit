@@ -1,6 +1,6 @@
 # 0002: Adopción de Dev Container para Estandarización de Entorno, Validación Local y Servidores MCP
 
-- **Fecha**: 2026-10-28
+- **Fecha**: 2026-10-28 (actualizado 2026-12-21 tras la arquitectura multiplataforma)
 - **Estado**: Aceptada
 
 ## Contexto y Problema
@@ -24,7 +24,7 @@ El desarrollo y mantenimiento de AgentToolkit involucra scripts en Bash y PowerS
 Se adopta la **Alternativa 3**:
 - Se define `.devcontainer/devcontainer.json` basado en la imagen `mcr.microsoft.com/devcontainers/base:ubuntu-24.04`, configurando Features para Node.js, PowerShell 7 y GitHub CLI.
 - Se propaga `GITHUB_PERSONAL_ACCESS_TOKEN` a través de `containerEnv` mapeando `${localEnv:GITHUB_PERSONAL_ACCESS_TOKEN}` para habilitar el servidor MCP `@modelcontextprotocol/server-github` de forma segura.
-- Se implementa `.devcontainer/post-create.sh` como script de arranque idempotente y no bloqueante que instala `shellcheck`, `markdownlint-cli` y garantiza permisos de ejecución (`chmod +x`) en scripts del repositorio.
+- Se implementa `.devcontainer/post-create.sh` como script de arranque idempotente y no bloqueante que instala `shellcheck`, `markdownlint-cli`, garantiza permisos de ejecución (`chmod +x`) en scripts del repositorio y ensambla automáticamente el bundle local completo de Antigravity en `~/.gemini/config/plugins/skills-personales` mediante `node scripts/build-antigravity-plugin.mjs`.
 - Se refuerza la normalización de finales de línea mediante `.gitattributes` (`*.sh text eol=lf`) y settings de workspace en VS Code (`files.eol: "\n"`).
 
 ## Consecuencias y Trade-offs
