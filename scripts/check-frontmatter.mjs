@@ -224,7 +224,16 @@ function validateDeclaredPath(manifestPath, fieldName, rawPath) {
       addError(manifestPath, `ruta vacía o inválida en "${fieldName}"`);
       continue;
     }
+    if (!p.startsWith("./")) {
+      addError(manifestPath, `la ruta en "${fieldName}" debe ser relativa iniciando con "./": ${p}`);
+      continue;
+    }
     const resolved = path.resolve(ROOT, p);
+    const relativeToRoot = path.relative(ROOT, resolved);
+    if (relativeToRoot.startsWith("..") || path.isAbsolute(relativeToRoot)) {
+      addError(manifestPath, `la ruta en "${fieldName}" escapa de la raíz del repositorio: ${p}`);
+      continue;
+    }
     if (!fs.existsSync(resolved)) {
       addError(manifestPath, `ruta declarada en "${fieldName}" no existe: ${p}`);
     } else if (fs.lstatSync(resolved).isSymbolicLink()) {
@@ -266,12 +275,23 @@ function validateManifestsAndVersions() {
       addError(claudePluginPath, 'el campo "name" debe estar en kebab-case');
     }
     recordVersion(claudePluginPath, claudePlugin.version);
-    for (const field of ["skills", "agents", "mcpServers"]) {
-      if (!claudePlugin[field]) {
+    for (const field of ["skills", "agents"]) {
+      const value = claudePlugin[field];
+      if (!value) {
         addError(claudePluginPath, `falta el campo obligatorio "${field}"`);
-      } else if (typeof claudePlugin[field] === "string" || Array.isArray(claudePlugin[field])) {
-        validateDeclaredPath(claudePluginPath, field, claudePlugin[field]);
+      } else if (typeof value !== "string" && !Array.isArray(value)) {
+        addError(claudePluginPath, `el campo "${field}" debe ser una ruta string o un array de rutas`);
+      } else {
+        validateDeclaredPath(claudePluginPath, field, value);
       }
+    }
+    const mcpField = claudePlugin.mcpServers;
+    if (!mcpField) {
+      addError(claudePluginPath, 'falta el campo obligatorio "mcpServers"');
+    } else if (typeof mcpField === "string" || Array.isArray(mcpField)) {
+      validateDeclaredPath(claudePluginPath, "mcpServers", mcpField);
+    } else if (typeof mcpField !== "object") {
+      addError(claudePluginPath, 'el campo "mcpServers" debe ser una ruta string o un objeto de servidores');
     }
   }
 

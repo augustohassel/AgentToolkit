@@ -123,13 +123,16 @@ function main() {
     const relPath = path.relative(candidate, target);
     return relPath === "" || (!relPath.startsWith("..") && !path.isAbsolute(relPath));
   };
-  for (const protectedPath of [ROOT, agSource, skillsSource, agentsSource, rulesSource]) {
-    if (isSameOrParent(opts.outDir, protectedPath) || isSameOrParent(protectedPath, opts.outDir)) {
-      if (protectedPath !== ROOT || isSameOrParent(opts.outDir, ROOT)) {
-        throw new Error(
-          `Directorio --out inseguro (${opts.outDir}): no puede coincidir con ni contener/superponerse a ${protectedPath}`
-        );
-      }
+  if (isSameOrParent(opts.outDir, ROOT)) {
+    throw new Error(
+      `Directorio --out inseguro (${opts.outDir}): no puede coincidir con ni contener la raíz del repositorio (${ROOT})`
+    );
+  }
+  for (const srcDir of [agSource, skillsSource, agentsSource, rulesSource]) {
+    if (isSameOrParent(opts.outDir, srcDir) || isSameOrParent(srcDir, opts.outDir)) {
+      throw new Error(
+        `Directorio --out inseguro (${opts.outDir}): no puede coincidir con ni superponerse a ${srcDir}`
+      );
     }
   }
 

@@ -36,13 +36,11 @@ Trabajar con agentes de IA en proyectos reales suele romperse en los mismos cuat
    /plugin install skills-personales@agent-toolkit
    ```
 
-3. *(Opcional — reglas globales always-on)* Si querés que las reglas de `rules/` estén activas en todas tus sesiones de Claude Code aunque el proyecto no tenga `AGENTS.md`, enlazalas en `~/.claude/rules/` desde un clon local:
+3. *(Opcional — reglas globales always-on)* Si querés que las reglas de `rules/` estén activas en todas tus sesiones de Claude Code aunque el proyecto no tenga `AGENTS.md`, enlazá **solo las reglas** en `~/.claude/rules/` desde un clon local (sin duplicar las skills ni los subagentes del plugin):
 
    ```bash
-   bash scripts/link-skills.sh --target claude
+   bash scripts/link-skills.sh --target claude-rules
    ```
-
-   *(Nota: si instalaste el plugin gestionado, usá solo los enlaces de `rules/` en `~/.claude/rules/` y evitá duplicar `~/.claude/skills/`).*
 
 4. **Cómo actualizar**:
 
@@ -96,11 +94,14 @@ Codex consume skills abiertas con archivos reales (sin symlinks internos), lee i
 
    *(En desarrollo local con clon en Linux/macOS también podés usar `bash scripts/link-skills.sh --target codex`).*
 
-2. **Configurar el MCP de GitHub en Codex** (requerido para `crear-issue`, `actualizar-issue`, `trabajar-issue` y `cerrar-issue`):
-   - **Opción A — Servidor local `@modelcontextprotocol/server-github`** (igual a `.mcp.json`, usando tu variable `GITHUB_PERSONAL_ACCESS_TOKEN`):
+2. **Configurar el MCP de GitHub en Codex** (requerido para `crear-issue`, `actualizar-issue`, `trabajar-issue` y `cerrar-issue`) sin guardar tokens en texto plano en disco:
+   - **Opción A — Servidor local `@modelcontextprotocol/server-github`** (igual a `.mcp.json`, heredando `GITHUB_PERSONAL_ACCESS_TOKEN` del entorno vía `env_vars`) en `~/.codex/config.toml`:
 
-     ```bash
-     codex mcp add github --env GITHUB_PERSONAL_ACCESS_TOKEN="$GITHUB_PERSONAL_ACCESS_TOKEN" -- npx -y @modelcontextprotocol/server-github
+     ```toml
+     [mcp_servers.github]
+     command = "npx"
+     args = ["-y", "@modelcontextprotocol/server-github"]
+     env_vars = ["GITHUB_PERSONAL_ACCESS_TOKEN"]
      ```
 
    - **Opción B — Servidor remoto oficial de GitHub MCP** en `~/.codex/config.toml`:
@@ -112,7 +113,7 @@ Codex consume skills abiertas con archivos reales (sin symlinks internos), lee i
      ```
 
 3. **Activar las reglas globales del toolkit en Codex**:
-   - Copiá o incorporá el contenido de [rules/AGENTS.md](rules/AGENTS.md) dentro de `~/.codex/AGENTS.md` para que apliquen en todos tus repositorios.
+   - Copiá `rules/AGENTS.md` (y, si querés resolver localmente sus enlaces `./*.md`, el resto de los archivos `rules/*.md`) dentro de `~/.codex/` (o incorporá su contenido en `~/.codex/AGENTS.md`); además, cada skill de `skills/` ya trae sus referencias esenciales autocontenidas en `references/`.
 4. **Cómo actualizar**:
    - Volver a ejecutar `npx skills@latest add augustohassel/AgentToolkit -a codex` (o `git pull` si usás un clon local).
 

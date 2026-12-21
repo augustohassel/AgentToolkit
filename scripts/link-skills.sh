@@ -6,7 +6,7 @@
 # - Estándar abierto: ~/.agents/skills
 #
 # Uso:
-#   bash scripts/link-skills.sh [--target all|claude|agents|codex|copilot] [--dry-run] [--unlink]
+#   bash scripts/link-skills.sh [--target all|claude|claude-rules|agents|codex|copilot] [--dry-run] [--unlink]
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -38,7 +38,7 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     -h|--help)
-      echo "Uso: bash scripts/link-skills.sh [--target all|claude|agents|codex|copilot] [--dry-run] [--unlink]"
+      echo "Uso: bash scripts/link-skills.sh [--target all|claude|claude-rules|agents|codex|copilot] [--dry-run] [--unlink]"
       exit 0
       ;;
     *)
@@ -108,10 +108,14 @@ link_dir_entries() {
   done
 }
 
+sync_claude_rules() {
+  link_dir_entries "$RULES_DIR" "${HOME}/.claude/rules" "md"
+}
+
 sync_claude() {
   link_dir_entries "$SKILLS_DIR" "${HOME}/.claude/skills" "dir"
   link_dir_entries "$AGENTS_DIR" "${HOME}/.claude/agents" "md"
-  link_dir_entries "$RULES_DIR" "${HOME}/.claude/rules" "md"
+  sync_claude_rules
 }
 
 sync_copilot() {
@@ -134,12 +138,13 @@ case "$TARGET" in
     sync_codex
     sync_agents_open
     ;;
-  claude)  sync_claude ;;
-  copilot) sync_copilot ;;
-  codex)   sync_codex ;;
-  agents)  sync_agents_open ;;
+  claude)       sync_claude ;;
+  claude-rules) sync_claude_rules ;;
+  copilot)      sync_copilot ;;
+  codex)        sync_codex ;;
+  agents)       sync_agents_open ;;
   *)
-    echo "Error: --target inválido '${TARGET}'. Valores válidos: all, claude, agents, codex, copilot." >&2
+    echo "Error: --target inválido '${TARGET}'. Valores válidos: all, claude, claude-rules, agents, codex, copilot." >&2
     exit 1
     ;;
 esac
@@ -148,6 +153,6 @@ echo ""
 echo "Notas adicionales por cliente:"
 echo "  - Antigravity (bundle completo con skills + agents + rules + mcp_config.json + actualizar-toolkit):"
 echo "      node scripts/build-antigravity-plugin.mjs --out \"\$HOME/.gemini/config/plugins/skills-personales\""
-echo "  - OpenAI Codex (MCP de GitHub + reglas globales en ~/.codex/AGENTS.md):"
-echo "      codex mcp add github --env GITHUB_PERSONAL_ACCESS_TOKEN=\"\$GITHUB_PERSONAL_ACCESS_TOKEN\" -- npx -y @modelcontextprotocol/server-github"
-echo "      (o copiar rules/AGENTS.md a ~/.codex/AGENTS.md; ver README.md)"
+echo "  - OpenAI Codex (MCP de GitHub sin persistir tokens en disco + reglas globales en ~/.codex/AGENTS.md):"
+echo "      Agregar [mcp_servers.github] con env_vars = [\"GITHUB_PERSONAL_ACCESS_TOKEN\"] en ~/.codex/config.toml"
+echo "      y copiar rules/*.md (con AGENTS.md) en ~/.codex/ (ver README.md)"
