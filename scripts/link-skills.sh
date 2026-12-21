@@ -18,7 +18,11 @@ UNLINK=false
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --target)
-      TARGET="${2:-}"
+      if [[ $# -lt 2 || "$2" == --* ]]; then
+        echo "Error: falta el valor para --target." >&2
+        exit 1
+      fi
+      TARGET="$2"
       shift 2
       ;;
     --dry-run)

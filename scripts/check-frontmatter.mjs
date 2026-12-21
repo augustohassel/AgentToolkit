@@ -39,14 +39,13 @@ function walkFiles(dir) {
   if (!fs.existsSync(dir)) return results;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const fullPath = path.join(dir, entry.name);
-    const stat = fs.lstatSync(fullPath);
-    if (stat.isSymbolicLink()) {
+    if (entry.isSymbolicLink()) {
       addError(fullPath, "symlink interno prohibido (Codex y el bundle requieren archivos reales)");
       continue;
     }
-    if (stat.isDirectory()) {
+    if (entry.isDirectory()) {
       results.push(...walkFiles(fullPath));
-    } else if (stat.isFile()) {
+    } else if (entry.isFile()) {
       results.push(fullPath);
     }
   }
@@ -152,12 +151,11 @@ function validateMarkdownLinksAndContent(filePath, { boundaryDir = null, checkEx
   const raw = fs.readFileSync(filePath, "utf8");
   const content = stripFencedCodeBlocks(raw);
 
-  if (/file:\/\/\/plugins\//i.test(content) || /file:\/\/\//i.test(raw)) {
-    const matches = raw.match(/file:\/\/\/[^\s)"'`]+/gi) || [];
-    for (const uri of matches) {
-      if (uri.startsWith("file:///plugins/") || uri.includes("skills-personales")) {
-        addError(filePath, `URI local prohibida detectada: ${uri}`);
-      }
+  const fileUris = raw.match(/file:\/\/\/[^\s)"'`]+/gi) || [];
+  for (const uri of fileUris) {
+    const lowerUri = uri.toLowerCase();
+    if (lowerUri.startsWith("file:///plugins/") || lowerUri.includes("skills-personales")) {
+      addError(filePath, `URI local prohibida detectada: ${uri}`);
     }
   }
 
@@ -227,16 +225,19 @@ function validateManifestsAndVersions() {
   const installedVersion = readJsonStrict(installedVersionPath);
 
   const versions = [];
+  const recordVersion = (filePath, value, label = "versión") => {
+    if (!value || !SEMVER_RE.test(value)) {
+      addError(filePath, `${label} SemVer inválida: "${value}"`);
+    } else {
+      versions.push({ file: filePath, version: value });
+    }
+  };
 
   if (claudePlugin) {
     if (!claudePlugin.name || !KEBAB_RE.test(claudePlugin.name)) {
       addError(claudePluginPath, 'el campo "name" debe estar en kebab-case');
     }
-    if (!claudePlugin.version || !SEMVER_RE.test(claudePlugin.version)) {
-      addError(claudePluginPath, `versión SemVer inválida: "${claudePlugin.version}"`);
-    } else {
-      versions.push({ file: claudePluginPath, version: claudePlugin.version });
-    }
+    recordVersion(claudePluginPath, claudePlugin.version);
     if (!claudePlugin.skills) {
       addError(claudePluginPath, 'falta el campo "skills"');
     } else {
@@ -256,21 +257,12 @@ function validateManifestsAndVersions() {
     if (!claudeMarketplace.name || !KEBAB_RE.test(claudeMarketplace.name)) {
       addError(claudeMarketplacePath, 'el campo "name" del marketplace debe estar en kebab-case');
     }
-    const metaVersion = claudeMarketplace.metadata?.version;
-    if (!metaVersion || !SEMVER_RE.test(metaVersion)) {
-      addError(claudeMarketplacePath, `metadata.version SemVer inválida: "${metaVersion}"`);
-    } else {
-      versions.push({ file: claudeMarketplacePath, version: metaVersion });
-    }
+    recordVersion(claudeMarketplacePath, claudeMarketplace.metadata?.version, "metadata.version");
     if (!Array.isArray(claudeMarketplace.plugins) || claudeMarketplace.plugins.length === 0) {
       addError(claudeMarketplacePath, 'el campo "plugins" debe ser un array no vacío');
     } else {
       for (const p of claudeMarketplace.plugins) {
-        if (!p.version || !SEMVER_RE.test(p.version)) {
-          addError(claudeMarketplacePath, `plugins[].version SemVer inválida para "${p.name}": "${p.version}"`);
-        } else {
-          versions.push({ file: claudeMarketplacePath, version: p.version });
-        }
+        recordVersion(claudeMarketplacePath, p.version, `plugins[].version para "${p.name}"`);
         const sourcePath = path.resolve(ROOT, p.source || "");
         if (!p.source || !fs.existsSync(sourcePath)) {
           addError(claudeMarketplacePath, `source inválido para plugin "${p.name}": "${p.source}"`);
@@ -280,19 +272,11 @@ function validateManifestsAndVersions() {
   }
 
   if (antigravityPlugin) {
-    if (!antigravityPlugin.version || !SEMVER_RE.test(antigravityPlugin.version)) {
-      addError(antigravityPluginPath, `versión SemVer inválida: "${antigravityPlugin.version}"`);
-    } else {
-      versions.push({ file: antigravityPluginPath, version: antigravityPlugin.version });
-    }
+    recordVersion(antigravityPluginPath, antigravityPlugin.version);
   }
 
   if (installedVersion) {
-    if (!installedVersion.version || !SEMVER_RE.test(installedVersion.version)) {
-      addError(installedVersionPath, `versión SemVer inválida: "${installedVersion.version}"`);
-    } else {
-      versions.push({ file: installedVersionPath, version: installedVersion.version });
-    }
+    recordVersion(installedVersionPath, installedVersion.version);
   }
 
   if (versions.length > 1) {
@@ -308,6 +292,33 @@ function validateManifestsAndVersions() {
   }
 
   return versions[0]?.version || null;
+}
+
+function validateSkillDirectory(skillDir, dirName, indexedFiles) {
+  const skillMd = path.join(skillDir, "SKILL.md");
+  if (!fs.existsSync(skillMd)) {
+    addError(skillDir, "falta SKILL.md obligatorio dentro de la carpeta de la skill");
+    return;
+  }
+
+  const fm = parseFrontmatter(skillMd, fs.readFileSync(skillMd, "utf8"));
+  if (fm) {
+    if (!fm.name) {
+      addError(skillMd, 'falta campo obligatorio "name" en frontmatter');
+    } else if (fm.name !== dirName) {
+      addError(skillMd, `el campo "name" ("${fm.name}") no coincide con el nombre de la carpeta ("${dirName}")`);
+    } else if (!KEBAB_RE.test(fm.name)) {
+      addError(skillMd, `el campo "name" ("${fm.name}") debe estar en kebab-case`);
+    }
+    if (!fm.description) {
+      addError(skillMd, 'falta campo obligatorio "description" en frontmatter');
+    }
+  }
+
+  const mdFiles = indexedFiles.filter((f) => f.startsWith(skillDir + path.sep) && f.endsWith(".md"));
+  for (const mdFile of mdFiles) {
+    validateMarkdownLinksAndContent(mdFile, { boundaryDir: skillDir, checkExclusive: true });
+  }
 }
 
 function validateSkillsAndAntigravityLayer() {
@@ -342,33 +353,7 @@ function validateSkillsAndAntigravityLayer() {
     if (forbiddenInMultiplatform.has(dirName)) {
       addError(skillDir, `la skill "${dirName}" no debe exponerse en skills/ multiplataforma`);
     }
-
-    const skillMd = path.join(skillDir, "SKILL.md");
-    if (!fs.existsSync(skillMd)) {
-      addError(skillDir, "falta SKILL.md obligatorio dentro de la carpeta de la skill");
-      continue;
-    }
-
-    const content = fs.readFileSync(skillMd, "utf8");
-    const fm = parseFrontmatter(skillMd, content);
-    if (fm) {
-      if (!fm.name) {
-        addError(skillMd, 'falta campo obligatorio "name" en frontmatter');
-      } else if (fm.name !== dirName) {
-        addError(skillMd, `el campo "name" ("${fm.name}") no coincide con el nombre de la carpeta ("${dirName}")`);
-      } else if (!KEBAB_RE.test(fm.name)) {
-        addError(skillMd, `el campo "name" ("${fm.name}") debe estar en kebab-case`);
-      }
-      if (!fm.description) {
-        addError(skillMd, 'falta campo obligatorio "description" en frontmatter');
-      }
-    }
-
-    // Validar todos los .md dentro de esta skill asegurando autocontención
-    const mdFiles = allSkillFiles.filter((f) => f.startsWith(skillDir + path.sep) && f.endsWith(".md"));
-    for (const mdFile of mdFiles) {
-      validateMarkdownLinksAndContent(mdFile, { boundaryDir: skillDir, checkExclusive: true });
-    }
+    validateSkillDirectory(skillDir, dirName, allSkillFiles);
   }
 
   // Verificar capa de Antigravity
@@ -389,16 +374,7 @@ function validateSkillsAndAntigravityLayer() {
           `duplicado editable detectado en plugins/skills-personales/skills/${dirName}; la fuente única debe ser skills/${dirName}`
         );
       } else {
-        const skillMd = path.join(fullDir, "SKILL.md");
-        if (!fs.existsSync(skillMd)) {
-          addError(fullDir, "falta SKILL.md obligatorio");
-        } else {
-          const fm = parseFrontmatter(skillMd, fs.readFileSync(skillMd, "utf8"));
-          if (fm && fm.name !== dirName) {
-            addError(skillMd, `el campo "name" ("${fm.name}") no coincide con la carpeta ("${dirName}")`);
-          }
-          validateMarkdownLinksAndContent(skillMd, { boundaryDir: fullDir, checkExclusive: true });
-        }
+        validateSkillDirectory(fullDir, dirName, allAgFiles);
       }
     }
   }

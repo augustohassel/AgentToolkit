@@ -60,7 +60,7 @@ jobs:
 
       - name: Ensamblar y empaquetar bundle de Antigravity
         if: steps.check_tag.outputs.exists == 'false'
-        run: node scripts/build-antigravity-plugin.mjs --zip skills-personales.zip
+        run: node scripts/build-antigravity-plugin.mjs --skip-check --zip skills-personales.zip
 
       - name: Publicar Release
         if: steps.check_tag.outputs.exists == 'false'

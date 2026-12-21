@@ -30,7 +30,9 @@ function parseArgs(argv) {
     const arg = argv[i];
     if (arg === "--out") {
       const next = argv[i + 1];
-      if (!next) throw new Error("Falta el valor para --out");
+      if (!next || next.startsWith("--")) {
+        throw new Error("Falta un directorio válido para --out");
+      }
       opts.outDir = path.resolve(ROOT, next);
       i += 1;
     } else if (arg === "--zip") {
@@ -103,6 +105,21 @@ function main() {
   }
   if (!fs.existsSync(skillsSource)) {
     throw new Error(`No existe el directorio fuente de skills: ${skillsSource}`);
+  }
+
+  // Guarda de seguridad: evitar borrar el repo, un ancestro o los directorios fuente
+  const isSameOrParent = (candidate, target) => {
+    const relPath = path.relative(candidate, target);
+    return relPath === "" || (!relPath.startsWith("..") && !path.isAbsolute(relPath));
+  };
+  for (const protectedPath of [ROOT, agSource, skillsSource]) {
+    if (isSameOrParent(opts.outDir, protectedPath) || isSameOrParent(protectedPath, opts.outDir)) {
+      if (protectedPath !== ROOT || isSameOrParent(opts.outDir, ROOT)) {
+        throw new Error(
+          `Directorio --out inseguro (${opts.outDir}): no puede coincidir con ni contener/superponerse a ${protectedPath}`
+        );
+      }
+    }
   }
 
   // Limpiar destino y copiar capa base de Antigravity
