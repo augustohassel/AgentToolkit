@@ -21,7 +21,7 @@ Al trabajar con agentes de IA en el ciclo de vida de issues (`crear-issue`, `act
 
 ## Decisión Adoptada
 
-Se adopta la **Alternativa 3**: una arquitectura de orquestación escalonada en tres niveles (`Liviano`, `Estándar`, `Profundo`) documentada en las referencias locales de las skills (`skills/*/references/orquestacion.md`, `skills/trabajar-issue/references/subagentes.md`) y en la capa de reglas de Antigravity (`plugins/skills-personales/rules/orquestacion.md`):
+Se adopta la **Alternativa 3**: una arquitectura de orquestación escalonada en tres niveles (`Liviano`, `Estándar`, `Profundo`) documentada en la fuente única del toolkit (`rules/orquestacion.md`, `agents/analista.md`, `agents/supervisor.md`) y replicada de forma autocontenida en las referencias locales de cada skill (`skills/*/references/orquestacion.md`, `skills/trabajar-issue/references/subagentes.md`):
 - Los roles `analista` y `supervisor` operan siempre en modo **solo lectura** con una **ventana de contexto fresca**, utilizando el mecanismo de subagentes que ofrezca cada cliente (perfiles nombrados en clientes como Antigravity o Claude Code, subagentes genéricos de exploración en Copilot/Codex, o una pasada disciplinada de solo lectura en el agente principal cuando el cliente no dispone de subagentes).
 - Toda modificación de archivos, ejecución de tests con efectos locales, manejo de ramas Git, interacción con el usuario y escrituras remotas tras dry-run permanece exclusivamente en el agente principal.
 - En nivel `Profundo`, el `supervisor` separa mejoras de simplificación **en alcance** de aquellas **fuera de alcance** (que tienen prohibido tocar archivos ajenos al issue y se reportan para evaluar un issue `[Deuda]:`).

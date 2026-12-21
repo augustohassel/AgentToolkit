@@ -1,12 +1,15 @@
 # Guía del Agente AI (AGENTS.md) - AgentToolkit
 
-Este repositorio alberga skills multiplataforma, manifiestos de plugins, reglas y tooling para agentes de IA de Augusto Hassel compatibles con **Claude Code**, **OpenAI Codex**, **GitHub Copilot (CLI y VS Code)**, **Antigravity** y `npx skills`.
+Este repositorio alberga el toolkit personal multiplataforma de Augusto Hassel —**skills**, **subagentes**, **reglas transversales** y **MCP de GitHub**— compatible con **Claude Code**, **OpenAI Codex**, **GitHub Copilot (CLI y VS Code)**, **Antigravity** y `npx skills`.
 
 ## Estructura y Fuente Única de Verdad
 
-- `skills/<nombre>/`: Fuente única editable de las 5 skills multiplataforma autocontenidas (`crear-issue`, `actualizar-issue`, `trabajar-issue`, `cerrar-issue`, `configurar-repo`), con sus `references/` y `scripts/` locales. **No duplicar estas skills dentro de `plugins/skills-personales/skills/`.**
-- `.claude-plugin/`: Manifiestos estándar (`plugin.json` y `marketplace.json`) para instalación gestionada en Claude Code, Codex y GitHub Copilot (`skills-personales@agent-toolkit`).
-- `plugins/skills-personales/`: Capa complementaria de Antigravity (`plugin.json`, `installed_version.json`, `mcp_config.json`, `rules/`, `agents/` y la skill exclusiva `skills/actualizar-toolkit/`).
+- `skills/<nombre>/`: Fuente única editable de las 5 skills multiplataforma autocontenidas (`crear-issue`, `actualizar-issue`, `trabajar-issue`, `cerrar-issue`, `configurar-repo`), con sus `references/` y `scripts/` locales.
+- `agents/`: Fuente única editable de los subagentes de solo lectura (`analista.md` y `supervisor.md`), expuestos en `.claude-plugin/plugin.json` y ensamblados en el bundle de Antigravity.
+- `rules/`: Fuente única editable de las reglas transversales del toolkit (`AGENTS.md`, `orquestacion.md`, `rondas-de-preguntas.md`, `diagramas-de-flujo.md`, `glosario-y-decisiones.md`, `instrucciones-de-prueba.md`, `leer-skills-completas.md`, `trabajo-sin-issue.md`, `calidad-y-git.md`).
+- `.mcp.json`: Fuente única editable de la configuración del servidor MCP de GitHub (`@modelcontextprotocol/server-github`), referenciada por `.claude-plugin/plugin.json` y convertida a `mcp_config.json` en el build de Antigravity.
+- `.claude-plugin/`: Manifiestos estándar (`plugin.json` y `marketplace.json`) que exponen `./skills`, `./agents` y `./.mcp.json` para instalación gestionada (`skills-personales@agent-toolkit`).
+- `plugins/skills-personales/`: Adaptador mínimo exclusivo de Antigravity (`plugin.json`, `installed_version.json` y `skills/actualizar-toolkit/`). **No duplicar `skills/`, `agents/`, `rules/` ni `mcp_config.json` dentro de `plugins/skills-personales/`.**
 - `scripts/`: Validación (`check-frontmatter.mjs`), ensamblado del bundle de Antigravity (`build-antigravity-plugin.mjs`), enlaces locales de desarrollo (`link-skills.sh`) y actualización en Windows para Antigravity (`update-plugin.ps1`).
 - `docs/`: Glosario funcional (`docs/glosario.md`) y decisiones de arquitectura (`docs/decisiones/`).
 
@@ -37,11 +40,11 @@ shellcheck .devcontainer/post-create.sh scripts/link-skills.sh skills/cerrar-iss
    - La rama `issue/<n>` se crea **siempre a partir de `dev`** (previa sincronización con `git pull origin dev`), nunca desde `master` ni de otras ramas.
    - Los Pull Requests de tareas se dirigen siempre hacia `dev`. Una vez mergeado el PR en `dev`, se elimina la rama `issue/<n>`.
    - La promoción a producción se realiza mediante Pull Request desde `dev` hacia `master`.
-   - Si el usuario pide explícitamente trabajar directo en `dev` sin issue, aplicar [trabajo-sin-issue.md](plugins/skills-personales/rules/trabajo-sin-issue.md).
+   - Si el usuario pide explícitamente trabajar directo en `dev` sin issue, aplicar [trabajo-sin-issue.md](rules/trabajo-sin-issue.md).
 4. **Glosario de Dominio y Decisiones de Arquitectura**:
    - Mantener actualizado [docs/glosario.md](docs/glosario.md) en el momento en que se aclaran o definen conceptos.
    - Documentar en [docs/decisiones/](docs/decisiones/README.md) toda elección arquitectónica difícil de revertir y surgida tras evaluar alternativas reales.
 5. **Orquestación Escalonada y Reglas Transversales**:
-   - Aplicar orquestación escalonada (`Liviano`, `Estándar`, `Profundo`) con subagentes de solo lectura y ventana de contexto fresca (`analista` y `supervisor`) según [orquestacion.md](plugins/skills-personales/rules/orquestacion.md).
-   - Leer cada `SKILL.md` y sus referencias de principio a fin antes de ejecutar ([leer-skills-completas.md](plugins/skills-personales/rules/leer-skills-completas.md)).
-   - Incluir diagramas `mermaid` (`flowchart`) al bajar requerimientos con flujo o decisiones ([diagramas-de-flujo.md](plugins/skills-personales/rules/diagramas-de-flujo.md)) y entregar instrucciones de prueba paso a paso ([instrucciones-de-prueba.md](plugins/skills-personales/rules/instrucciones-de-prueba.md)).
+   - Aplicar orquestación escalonada (`Liviano`, `Estándar`, `Profundo`) con subagentes de solo lectura y ventana de contexto fresca (`analista` y `supervisor`) según [orquestacion.md](rules/orquestacion.md).
+   - Leer cada `SKILL.md` y sus referencias de principio a fin antes de ejecutar ([leer-skills-completas.md](rules/leer-skills-completas.md)).
+   - Incluir diagramas `mermaid` (`flowchart`) al bajar requerimientos con flujo o decisiones ([diagramas-de-flujo.md](rules/diagramas-de-flujo.md)) y entregar instrucciones de prueba paso a paso ([instrucciones-de-prueba.md](rules/instrucciones-de-prueba.md)).

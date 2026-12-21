@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 /**
- * Ensambla el bundle completo de Antigravity (skills-personales) a partir de:
- * - Fuente única editable de las skills multiplataforma en skills/
- * - Capa exclusiva de Antigravity en plugins/skills-personales/ (rules/, agents/, mcp_config.json, plugin.json, installed_version.json, actualizar-toolkit)
+ * Ensambla el bundle completo de Antigravity (skills-personales) a partir de la fuente única en raíz:
+ * - skills/ (5 skills multiplataforma autocontenidas)
+ * - agents/ (subagentes de solo lectura: analista, supervisor)
+ * - rules/ (reglas transversales del toolkit)
+ * - .mcp.json (genera mcp_config.json para Antigravity)
+ * - plugins/skills-personales/ (adaptador exclusivo de Antigravity: plugin.json, installed_version.json, actualizar-toolkit)
  *
  * Garantiza archivos reales (nunca symlinks internos) y validación previa de frontmatter y versiones.
  *
@@ -98,13 +101,21 @@ function main() {
 
   const agSource = path.join(ROOT, "plugins", "skills-personales");
   const skillsSource = path.join(ROOT, "skills");
+  const agentsSource = path.join(ROOT, "agents");
+  const rulesSource = path.join(ROOT, "rules");
+  const mcpSource = path.join(ROOT, ".mcp.json");
   const licensePath = path.join(ROOT, "LICENSE");
 
-  if (!fs.existsSync(agSource)) {
-    throw new Error(`No existe el directorio fuente de Antigravity: ${agSource}`);
-  }
-  if (!fs.existsSync(skillsSource)) {
-    throw new Error(`No existe el directorio fuente de skills: ${skillsSource}`);
+  for (const [label, srcPath] of [
+    ["adaptador de Antigravity", agSource],
+    ["skills", skillsSource],
+    ["agents", agentsSource],
+    ["rules", rulesSource],
+    [".mcp.json", mcpSource],
+  ]) {
+    if (!fs.existsSync(srcPath)) {
+      throw new Error(`No existe la fuente requerida (${label}): ${srcPath}`);
+    }
   }
 
   // Guarda de seguridad: evitar borrar el repo, un ancestro o los directorios fuente
@@ -112,7 +123,7 @@ function main() {
     const relPath = path.relative(candidate, target);
     return relPath === "" || (!relPath.startsWith("..") && !path.isAbsolute(relPath));
   };
-  for (const protectedPath of [ROOT, agSource, skillsSource]) {
+  for (const protectedPath of [ROOT, agSource, skillsSource, agentsSource, rulesSource]) {
     if (isSameOrParent(opts.outDir, protectedPath) || isSameOrParent(protectedPath, opts.outDir)) {
       if (protectedPath !== ROOT || isSameOrParent(opts.outDir, ROOT)) {
         throw new Error(
@@ -122,12 +133,12 @@ function main() {
     }
   }
 
-  // Limpiar destino y copiar capa base de Antigravity
+  // 1. Limpiar destino y copiar adaptador exclusivo de Antigravity
   fs.rmSync(opts.outDir, { recursive: true, force: true });
   fs.mkdirSync(opts.outDir, { recursive: true });
   copyRealRecursive(agSource, opts.outDir);
 
-  // Copiar las skills multiplataforma como archivos reales dentro de <outDir>/skills/
+  // 2. Copiar skills/, agents/ y rules/ desde la fuente única en raíz (archivos reales)
   const destSkillsDir = path.join(opts.outDir, "skills");
   fs.mkdirSync(destSkillsDir, { recursive: true });
 
@@ -140,6 +151,21 @@ function main() {
   for (const skillName of promotedSkills) {
     copyRealRecursive(path.join(skillsSource, skillName), path.join(destSkillsDir, skillName));
   }
+
+  copyRealRecursive(agentsSource, path.join(opts.outDir, "agents"));
+  copyRealRecursive(rulesSource, path.join(opts.outDir, "rules"));
+
+  // 3. Generar mcp_config.json a partir de la fuente única .mcp.json
+  const mcpData = JSON.parse(fs.readFileSync(mcpSource, "utf8"));
+  const agMcpConfig = {
+    $schema: "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+    ...mcpData,
+  };
+  fs.writeFileSync(
+    path.join(opts.outDir, "mcp_config.json"),
+    `${JSON.stringify(agMcpConfig, null, 2)}\n`,
+    "utf8"
+  );
 
   if (fs.existsSync(licensePath)) {
     fs.copyFileSync(licensePath, path.join(opts.outDir, "LICENSE"));
@@ -158,6 +184,7 @@ function main() {
     `📦 Bundle de Antigravity ensamblado (v${pluginJson.version}) en: ${path.relative(ROOT, opts.outDir) || opts.outDir}`
   );
   console.log(`   Skills incluidas (${bundledSkills.length}): ${bundledSkills.join(", ")}`);
+  console.log("   Incluye: agents/, rules/, mcp_config.json (desde .mcp.json) y LICENSE");
 
   if (opts.zipPath) {
     fs.mkdirSync(path.dirname(opts.zipPath), { recursive: true });

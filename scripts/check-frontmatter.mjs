@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
  * Valida la integridad multiplataforma de AgentToolkit:
- * 1. Frontmatter YAML estricto en skills y subagentes.
+ * 1. Frontmatter YAML estricto en skills/ y agents/ (y en skills exclusivas de Antigravity).
  * 2. Autocontención de cada skill en skills/ (sin enlaces que salgan de su carpeta).
- * 3. Ausencia de URIs file:///plugins/..., acoplamiento exclusivo a Antigravity y symlinks internos.
- * 4. Paridad de versión SemVer entre manifiestos (.claude-plugin y plugins/skills-personales).
+ * 3. Integridad de rules/ y .mcp.json en raíz, sin duplicados editables en plugins/skills-personales/.
+ * 4. Ausencia de URIs file:///plugins/..., acoplamiento exclusivo a Antigravity y symlinks internos.
+ * 5. Paridad de versión SemVer entre manifiestos (.claude-plugin y plugins/skills-personales).
  */
 
 import fs from "node:fs";
@@ -102,7 +103,6 @@ function parseFrontmatter(filePath, content) {
       }
       value = value.slice(1, -1);
       if (quote === "'" && value.includes("'")) {
-        // En YAML single-quoted, las comillas simples internas deben escaparse como ''
         const unescaped = value.replace(/''/g, "");
         if (unescaped.includes("'")) {
           addError(filePath, `comilla simple sin escapar en "${key}" del frontmatter YAML`);
@@ -205,6 +205,10 @@ function readJsonStrict(filePath) {
     addError(filePath, "archivo JSON requerido no encontrado");
     return null;
   }
+  if (fs.lstatSync(filePath).isSymbolicLink()) {
+    addError(filePath, "symlink interno prohibido");
+    return null;
+  }
   try {
     return JSON.parse(fs.readFileSync(filePath, "utf8"));
   } catch (err) {
@@ -213,16 +217,40 @@ function readJsonStrict(filePath) {
   }
 }
 
+function validateDeclaredPath(manifestPath, fieldName, rawPath) {
+  const paths = Array.isArray(rawPath) ? rawPath : [rawPath];
+  for (const p of paths) {
+    if (typeof p !== "string" || !p.trim()) {
+      addError(manifestPath, `ruta vacía o inválida en "${fieldName}"`);
+      continue;
+    }
+    const resolved = path.resolve(ROOT, p);
+    if (!fs.existsSync(resolved)) {
+      addError(manifestPath, `ruta declarada en "${fieldName}" no existe: ${p}`);
+    } else if (fs.lstatSync(resolved).isSymbolicLink()) {
+      addError(manifestPath, `ruta declarada en "${fieldName}" es un symlink: ${p}`);
+    }
+  }
+}
+
 function validateManifestsAndVersions() {
   const claudePluginPath = path.join(ROOT, ".claude-plugin", "plugin.json");
   const claudeMarketplacePath = path.join(ROOT, ".claude-plugin", "marketplace.json");
+  const mcpJsonPath = path.join(ROOT, ".mcp.json");
   const antigravityPluginPath = path.join(ROOT, "plugins", "skills-personales", "plugin.json");
   const installedVersionPath = path.join(ROOT, "plugins", "skills-personales", "installed_version.json");
 
   const claudePlugin = readJsonStrict(claudePluginPath);
   const claudeMarketplace = readJsonStrict(claudeMarketplacePath);
+  const mcpConfig = readJsonStrict(mcpJsonPath);
   const antigravityPlugin = readJsonStrict(antigravityPluginPath);
   const installedVersion = readJsonStrict(installedVersionPath);
+
+  if (mcpConfig) {
+    if (!mcpConfig.mcpServers || typeof mcpConfig.mcpServers !== "object" || !mcpConfig.mcpServers.github) {
+      addError(mcpJsonPath, 'debe definir "mcpServers.github"');
+    }
+  }
 
   const versions = [];
   const recordVersion = (filePath, value, label = "versión") => {
@@ -238,17 +266,11 @@ function validateManifestsAndVersions() {
       addError(claudePluginPath, 'el campo "name" debe estar en kebab-case');
     }
     recordVersion(claudePluginPath, claudePlugin.version);
-    if (!claudePlugin.skills) {
-      addError(claudePluginPath, 'falta el campo "skills"');
-    } else {
-      const skillPaths = Array.isArray(claudePlugin.skills) ? claudePlugin.skills : [claudePlugin.skills];
-      for (const sp of skillPaths) {
-        const resolved = path.resolve(ROOT, sp);
-        if (!fs.existsSync(resolved)) {
-          addError(claudePluginPath, `ruta declarada en "skills" no existe: ${sp}`);
-        } else if (fs.lstatSync(resolved).isSymbolicLink()) {
-          addError(claudePluginPath, `ruta declarada en "skills" es un symlink: ${sp}`);
-        }
+    for (const field of ["skills", "agents", "mcpServers"]) {
+      if (!claudePlugin[field]) {
+        addError(claudePluginPath, `falta el campo obligatorio "${field}"`);
+      } else if (typeof claudePlugin[field] === "string" || Array.isArray(claudePlugin[field])) {
+        validateDeclaredPath(claudePluginPath, field, claudePlugin[field]);
       }
     }
   }
@@ -321,19 +343,24 @@ function validateSkillDirectory(skillDir, dirName, indexedFiles) {
   }
 }
 
-function validateSkillsAndAntigravityLayer() {
+function validateToolkitComponents() {
   const skillsRoot = path.join(ROOT, "skills");
+  const agentsRoot = path.join(ROOT, "agents");
+  const rulesRoot = path.join(ROOT, "rules");
   const claudeDir = path.join(ROOT, ".claude-plugin");
   const agPluginRoot = path.join(ROOT, "plugins", "skills-personales");
 
   // Verificar ausencia de symlinks en raíces críticas
   walkFiles(claudeDir);
   const allSkillFiles = walkFiles(skillsRoot);
+  const allAgentFiles = walkFiles(agentsRoot);
+  const allRuleFiles = walkFiles(rulesRoot);
   const allAgFiles = walkFiles(agPluginRoot);
 
+  // 1. Skills multiplataforma (raíz)
   if (!fs.existsSync(skillsRoot)) {
     addError(skillsRoot, "no existe la carpeta raíz skills/");
-    return 0;
+    return { skillCount: 0, agentCount: 0, ruleCount: 0 };
   }
 
   const skillDirs = fs
@@ -356,7 +383,51 @@ function validateSkillsAndAntigravityLayer() {
     validateSkillDirectory(skillDir, dirName, allSkillFiles);
   }
 
-  // Verificar capa de Antigravity
+  // 2. Subagentes (raíz agents/)
+  let agentCount = 0;
+  if (!fs.existsSync(agentsRoot)) {
+    addError(agentsRoot, "no existe la carpeta raíz agents/");
+  } else {
+    for (const agentFile of allAgentFiles.filter((f) => f.endsWith(".md"))) {
+      agentCount += 1;
+      const expectedName = path.basename(agentFile, ".md");
+      const fm = parseFrontmatter(agentFile, fs.readFileSync(agentFile, "utf8"));
+      if (fm) {
+        if (!fm.name) {
+          addError(agentFile, 'falta campo obligatorio "name" en frontmatter');
+        } else if (fm.name !== expectedName) {
+          addError(agentFile, `el campo "name" ("${fm.name}") no coincide con el archivo ("${expectedName}")`);
+        }
+        if (!fm.description) {
+          addError(agentFile, 'falta campo obligatorio "description" en frontmatter');
+        }
+      }
+      validateMarkdownLinksAndContent(agentFile, { boundaryDir: ROOT, checkExclusive: true });
+    }
+  }
+
+  // 3. Reglas transversales (raíz rules/)
+  let ruleCount = 0;
+  if (!fs.existsSync(rulesRoot)) {
+    addError(rulesRoot, "no existe la carpeta raíz rules/");
+  } else {
+    for (const ruleFile of allRuleFiles.filter((f) => f.endsWith(".md"))) {
+      ruleCount += 1;
+      validateMarkdownLinksAndContent(ruleFile, { boundaryDir: ROOT, checkExclusive: true });
+    }
+  }
+
+  // 4. Adaptador exclusivo de Antigravity (sin duplicar skills/, agents/, rules/ ni .mcp.json)
+  for (const forbiddenDup of ["agents", "rules", "mcp_config.json"]) {
+    const dupPath = path.join(agPluginRoot, forbiddenDup);
+    if (fs.existsSync(dupPath)) {
+      addError(
+        dupPath,
+        `duplicado editable prohibido en plugins/skills-personales/${forbiddenDup}; la fuente única debe vivir en la raíz`
+      );
+    }
+  }
+
   const agSkillsDir = path.join(agPluginRoot, "skills");
   if (fs.existsSync(agSkillsDir)) {
     const agSkillDirs = fs
@@ -379,33 +450,7 @@ function validateSkillsAndAntigravityLayer() {
     }
   }
 
-  // Validar agentes y reglas en plugins/skills-personales/
-  const agentsDir = path.join(agPluginRoot, "agents");
-  if (fs.existsSync(agentsDir)) {
-    for (const entry of fs.readdirSync(agentsDir)) {
-      if (!entry.endsWith(".md")) continue;
-      const agentFile = path.join(agentsDir, entry);
-      const fm = parseFrontmatter(agentFile, fs.readFileSync(agentFile, "utf8"));
-      const expectedName = entry.replace(/\.md$/, "");
-      if (fm) {
-        if (fm.name !== expectedName) {
-          addError(agentFile, `el campo "name" ("${fm.name}") no coincide con el archivo ("${expectedName}")`);
-        }
-        if (!fm.description) {
-          addError(agentFile, 'falta campo obligatorio "description" en frontmatter');
-        }
-      }
-      validateMarkdownLinksAndContent(agentFile, { boundaryDir: agPluginRoot, checkExclusive: true });
-    }
-  }
-
-  for (const agFile of allAgFiles) {
-    if (agFile.endsWith(".md") && agFile.includes(`${path.sep}rules${path.sep}`)) {
-      validateMarkdownLinksAndContent(agFile, { boundaryDir: agPluginRoot, checkExclusive: true });
-    }
-  }
-
-  // Validar AGENTS.md y README.md de la raíz
+  // 5. AGENTS.md y README.md de la raíz
   for (const rootDoc of ["AGENTS.md", "README.md"]) {
     const docPath = path.join(ROOT, rootDoc);
     if (fs.existsSync(docPath)) {
@@ -416,11 +461,11 @@ function validateSkillsAndAntigravityLayer() {
     }
   }
 
-  return skillDirs.length;
+  return { skillCount: skillDirs.length, agentCount, ruleCount };
 }
 
 const version = validateManifestsAndVersions();
-const skillCount = validateSkillsAndAntigravityLayer();
+const { skillCount, agentCount, ruleCount } = validateToolkitComponents();
 
 if (errors.length > 0) {
   console.error(`❌ Validación fallida con ${errors.length} error(es):\n`);
@@ -431,5 +476,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `✅ Validación OK: ${skillCount} skills multiplataforma autocontenidas + capa Antigravity verificadas (versión sincronizada: v${version}).`
+  `✅ Validación OK: ${skillCount} skills + ${agentCount} agentes + ${ruleCount} reglas + .mcp.json + adaptador Antigravity verificados (versión sincronizada: v${version}).`
 );

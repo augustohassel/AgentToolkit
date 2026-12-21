@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Enlaza las skills multiplataforma (skills/*) en directorios locales de desarrollo
-# para Claude Code (~/.claude/skills), Codex / agentes (~/.agents/skills, ~/.codex/skills)
-# y GitHub Copilot (~/.copilot/skills).
+# Enlaza el toolkit completo en directorios locales de desarrollo:
+# - Claude Code: ~/.claude/skills, ~/.claude/agents, ~/.claude/rules
+# - GitHub Copilot: ~/.copilot/skills, ~/.copilot/agents
+# - OpenAI Codex: ~/.codex/skills (y guía para ~/.codex/AGENTS.md y ~/.codex/config.toml MCP)
+# - Estándar abierto: ~/.agents/skills
 #
 # Uso:
 #   bash scripts/link-skills.sh [--target all|claude|agents|codex|copilot] [--dry-run] [--unlink]
@@ -10,6 +12,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 SKILLS_DIR="${REPO_ROOT}/skills"
+AGENTS_DIR="${REPO_ROOT}/agents"
+RULES_DIR="${REPO_ROOT}/rules"
 
 TARGET="all"
 DRY_RUN=false
@@ -44,66 +48,106 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ ! -d "$SKILLS_DIR" ]]; then
-  echo "Error: no existe el directorio ${SKILLS_DIR}." >&2
-  exit 1
-fi
+for req_dir in "$SKILLS_DIR" "$AGENTS_DIR" "$RULES_DIR"; do
+  if [[ ! -d "$req_dir" ]]; then
+    echo "Error: no existe el directorio ${req_dir}." >&2
+    exit 1
+  fi
+done
 
-TARGETS=()
+link_item() {
+  local src="$1"
+  local dest="$2"
+  local dest_parent
+  dest_parent="$(dirname "$dest")"
+
+  if [[ "$UNLINK" == true ]]; then
+    if [[ -L "$dest" ]]; then
+      if [[ "$DRY_RUN" == true ]]; then
+        echo "[dry-run] Eliminaría symlink: ${dest}"
+      else
+        rm "$dest"
+        echo "Eliminado symlink: ${dest}"
+      fi
+    fi
+    return 0
+  fi
+
+  if [[ "$DRY_RUN" == false ]]; then
+    mkdir -p "$dest_parent"
+  fi
+
+  if [[ -e "$dest" && ! -L "$dest" ]]; then
+    echo "[WARN] Se omite ${dest}: ya existe una copia real (no symlink). Eliminá la copia manual si deseás enlazar." >&2
+    return 0
+  fi
+
+  if [[ "$DRY_RUN" == true ]]; then
+    echo "[dry-run] Enlazaría ${dest} -> ${src}"
+  else
+    ln -sfn "$src" "$dest"
+    echo "Enlazado: ${dest} -> ${src}"
+  fi
+}
+
+link_dir_entries() {
+  local src_root="$1"
+  local dest_root="$2"
+  local kind="$3"
+  local entry name
+
+  for entry in "${src_root}"/*; do
+    if [[ "$kind" == "dir" && ! -d "$entry" ]]; then
+      continue
+    fi
+    if [[ "$kind" == "md" && ( ! -f "$entry" || "$entry" != *.md ) ]]; then
+      continue
+    fi
+    name="$(basename "$entry")"
+    link_item "$entry" "${dest_root}/${name}"
+  done
+}
+
+sync_claude() {
+  link_dir_entries "$SKILLS_DIR" "${HOME}/.claude/skills" "dir"
+  link_dir_entries "$AGENTS_DIR" "${HOME}/.claude/agents" "md"
+  link_dir_entries "$RULES_DIR" "${HOME}/.claude/rules" "md"
+}
+
+sync_copilot() {
+  link_dir_entries "$SKILLS_DIR" "${HOME}/.copilot/skills" "dir"
+  link_dir_entries "$AGENTS_DIR" "${HOME}/.copilot/agents" "md"
+}
+
+sync_codex() {
+  link_dir_entries "$SKILLS_DIR" "${HOME}/.codex/skills" "dir"
+}
+
+sync_agents_open() {
+  link_dir_entries "$SKILLS_DIR" "${HOME}/.agents/skills" "dir"
+}
+
 case "$TARGET" in
   all)
-    TARGETS=(
-      "${HOME}/.claude/skills"
-      "${HOME}/.agents/skills"
-      "${HOME}/.codex/skills"
-      "${HOME}/.copilot/skills"
-    )
+    sync_claude
+    sync_copilot
+    sync_codex
+    sync_agents_open
     ;;
-  claude)  TARGETS=("${HOME}/.claude/skills") ;;
-  agents)  TARGETS=("${HOME}/.agents/skills") ;;
-  codex)   TARGETS=("${HOME}/.codex/skills") ;;
-  copilot) TARGETS=("${HOME}/.copilot/skills") ;;
+  claude)  sync_claude ;;
+  copilot) sync_copilot ;;
+  codex)   sync_codex ;;
+  agents)  sync_agents_open ;;
   *)
     echo "Error: --target inválido '${TARGET}'. Valores válidos: all, claude, agents, codex, copilot." >&2
     exit 1
     ;;
 esac
 
-for dest_root in "${TARGETS[@]}"; do
-  if [[ "$UNLINK" == false && "$DRY_RUN" == false ]]; then
-    mkdir -p "$dest_root"
-  fi
-
-  for skill_path in "${SKILLS_DIR}"/*; do
-    [[ -d "$skill_path" ]] || continue
-    skill_name="$(basename "$skill_path")"
-    dest_path="${dest_root}/${skill_name}"
-
-    if [[ "$UNLINK" == true ]]; then
-      if [[ -L "$dest_path" ]]; then
-        if [[ "$DRY_RUN" == true ]]; then
-          echo "[dry-run] Eliminaría symlink: ${dest_path}"
-        else
-          rm "$dest_path"
-          echo "Eliminado symlink: ${dest_path}"
-        fi
-      fi
-      continue
-    fi
-
-    if [[ -e "$dest_path" && ! -L "$dest_path" ]]; then
-      echo "[WARN] Se omite ${dest_path}: ya existe una carpeta o archivo real (no symlink). Eliminá la copia manual si deseás enlazar." >&2
-      continue
-    fi
-
-    if [[ "$DRY_RUN" == true ]]; then
-      echo "[dry-run] Enlazaría ${dest_path} -> ${skill_path}"
-    else
-      ln -sfn "$skill_path" "$dest_path"
-      echo "Enlazado: ${dest_path} -> ${skill_path}"
-    fi
-  done
-done
-
-echo "Nota: Para Antigravity (bundle completo con rules, agents y actualizar-toolkit), ejecutá:"
-echo "  node scripts/build-antigravity-plugin.mjs --out \"\$HOME/.gemini/config/plugins/skills-personales\""
+echo ""
+echo "Notas adicionales por cliente:"
+echo "  - Antigravity (bundle completo con skills + agents + rules + mcp_config.json + actualizar-toolkit):"
+echo "      node scripts/build-antigravity-plugin.mjs --out \"\$HOME/.gemini/config/plugins/skills-personales\""
+echo "  - OpenAI Codex (MCP de GitHub + reglas globales en ~/.codex/AGENTS.md):"
+echo "      codex mcp add github --env GITHUB_PERSONAL_ACCESS_TOKEN=\"\$GITHUB_PERSONAL_ACCESS_TOKEN\" -- npx -y @modelcontextprotocol/server-github"
+echo "      (o copiar rules/AGENTS.md a ~/.codex/AGENTS.md; ver README.md)"

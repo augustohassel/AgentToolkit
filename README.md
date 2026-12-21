@@ -1,26 +1,28 @@
 # AgentToolkit
 
-Conjunto de skills multiplataforma, reglas de ingeniería y flujo de trabajo estructurado para agentes de IA (**Claude Code**, **OpenAI Codex**, **GitHub Copilot CLI / VS Code**, **Antigravity** y `npx skills`).
+Toolkit completo y multiplataforma para agentes de IA —**skills**, **subagentes (`analista` y `supervisor`)**, **reglas transversales** y **MCP de GitHub**— compatible con **Claude Code**, **OpenAI Codex**, **GitHub Copilot (CLI y VS Code)**, **Antigravity** y `npx skills`.
 
-## ¿Por qué existen estas skills?
+## ¿Por qué existe este toolkit?
 
 Trabajar con agentes de IA en proyectos reales suele romperse en los mismos cuatro lugares: requerimientos ambiguos, cambios que tocan archivos fuera de alcance, ramas desordenadas sin validación local y revisiones autocomplacientes en la misma ventana de contexto que escribió el código.
 
-**AgentToolkit** codifica un ciclo completo, repetible y agnóstico de herramienta para resolverlo:
+**AgentToolkit** funciona como un **todo unificado** con fuente única editable en la raíz (`skills/`, `agents/`, `rules/` y `.mcp.json`):
 
 - **Cero suposiciones silenciosas**: antes de escribir código o abrir un issue, el agente investiga hechos reales del repo, despeja decisiones en rondas con respuesta recomendada y representa flujos en `mermaid`.
-- **Orquestación escalonada (`Liviano` / `Estándar` / `Profundo`)**: cero burocracia en ajustes chicos; análisis y auditoría pre-PR en solo lectura con ventana de contexto fresca (`analista` y `supervisor`) cuando el cambio lo amerita.
-- **Control total sobre Git y GitHub**: dry-run obligatorio antes de crear/editar issues, ramas `issue/<n>` siempre desde `dev`, prohibición estricta de `git push` automático y cierre seguro (`Closes #<n>` solo al 100%).
-- **Una única fuente de verdad multiplataforma**: 5 skills autocontenidas en `skills/` sin symlinks internos ni enlaces rotos, listas para consumirse desde cualquier cliente.
+- **Orquestación escalonada (`Liviano` / `Estándar` / `Profundo`)**: cero burocracia en ajustes chicos; subagentes en solo lectura con ventana de contexto fresca (`agents/analista.md` y `agents/supervisor.md`) cuando el cambio lo amerita.
+- **Control total sobre Git y GitHub**: MCP de GitHub incluido (`.mcp.json`), dry-run obligatorio antes de crear/editar issues, ramas `issue/<n>` siempre desde `dev`, prohibición estricta de `git push` automático y cierre seguro (`Closes #<n>` solo al 100%).
+- **Una única fuente de verdad multiplataforma**: skills autocontenidas (`skills/`), subagentes (`agents/`), reglas (`rules/`) y MCP (`.mcp.json`) sin duplicados editables ni symlinks internos.
 
 ---
 
 ## Instalación rápida
 
-> **Importante — Elegí solo UN método por cliente**: instalá el paquete **como plugin gestionado** *o* **como copia editable vía `npx skills`**, pero **no combines ambos en el mismo cliente**, ya que se registrarán skills y comandos duplicados.
+> **Importante antes de instalar**:
+> - **Elegí solo UN método por cliente**: instalá el paquete **como plugin gestionado** *o* **como copia editable vía `npx skills` / enlaces locales**, pero **no combines ambos en el mismo cliente**, ya que se registrarán skills y comandos duplicados.
+> - **Token para el MCP de GitHub**: exportá tu token personal en la variable de entorno `GITHUB_PERSONAL_ACCESS_TOKEN` en tu shell o sistema operativo (nunca lo guardes en el repositorio).
 
 <details>
-<summary><strong>Claude Code (Plugin gestionado — Recomendado)</strong></summary>
+<summary><strong>Claude Code (Plugin gestionado: skills + agentes + MCP de GitHub)</strong></summary>
 
 1. Registrá el marketplace del repositorio:
 
@@ -28,13 +30,21 @@ Trabajar con agentes de IA en proyectos reales suele romperse en los mismos cuat
    /plugin marketplace add augustohassel/AgentToolkit
    ```
 
-2. Instalá el plugin `skills-personales`:
+2. Instalá el plugin `skills-personales` (incluye `./skills`, `./agents` y `./.mcp.json`):
 
    ```bash
    /plugin install skills-personales@agent-toolkit
    ```
 
-3. **Cómo actualizar**:
+3. *(Opcional — reglas globales always-on)* Si querés que las reglas de `rules/` estén activas en todas tus sesiones de Claude Code aunque el proyecto no tenga `AGENTS.md`, enlazalas en `~/.claude/rules/` desde un clon local:
+
+   ```bash
+   bash scripts/link-skills.sh --target claude
+   ```
+
+   *(Nota: si instalaste el plugin gestionado, usá solo los enlaces de `rules/` en `~/.claude/rules/` y evitá duplicar `~/.claude/skills/`).*
+
+4. **Cómo actualizar**:
 
    ```bash
    /plugin marketplace update agent-toolkit
@@ -44,7 +54,7 @@ Trabajar con agentes de IA en proyectos reales suele romperse en los mismos cuat
 </details>
 
 <details>
-<summary><strong>GitHub Copilot (CLI y VS Code)</strong></summary>
+<summary><strong>GitHub Copilot (CLI y VS Code: skills + agentes + MCP de GitHub)</strong></summary>
 
 1. Desde **GitHub Copilot CLI** (o dentro de una sesión interactiva con `/plugin`):
 
@@ -53,44 +63,63 @@ Trabajar con agentes de IA en proyectos reales suele romperse en los mismos cuat
    copilot plugin install skills-personales@agent-toolkit
    ```
 
+   Esto instala las 5 skills, los perfiles de subagentes (`agents/`) y la definición de MCP (`.mcp.json`).
+
 2. Alternativa como copia editable (compatible con Copilot CLI y VS Code):
 
    ```bash
    npx skills@latest add augustohassel/AgentToolkit -a github-copilot
    ```
 
-3. **Cómo actualizar**:
+3. *(Opcional — desarrollo local)* Para enlazar `skills/` y `agents/` desde un clon local:
+
+   ```bash
+   bash scripts/link-skills.sh --target copilot
+   ```
+
+4. **Cómo actualizar**:
    - Plugin gestionado: `copilot plugin update skills-personales@agent-toolkit`
    - Copia editable: volver a ejecutar `npx skills@latest add augustohassel/AgentToolkit -a github-copilot`.
 
 </details>
 
 <details>
-<summary><strong>OpenAI Codex</strong></summary>
+<summary><strong>OpenAI Codex (skills + reglas globales + MCP de GitHub)</strong></summary>
 
-Codex soporta skills abiertas (`SKILL.md`) con archivos reales (sin symlinks internos).
+Codex consume skills abiertas con archivos reales (sin symlinks internos), lee instrucciones globales desde `~/.codex/AGENTS.md` y servidores MCP desde `~/.codex/config.toml`.
 
-1. Instalá las skills directamente con `npx skills`:
+1. **Instalar las 5 skills**:
 
    ```bash
    npx skills@latest add augustohassel/AgentToolkit -a codex
    ```
 
-   *(O copiá las carpetas de `skills/*` dentro de `~/.codex/skills/` para alcance global o `.codex/skills/` a nivel proyecto).*
+   *(En desarrollo local con clon en Linux/macOS también podés usar `bash scripts/link-skills.sh --target codex`).*
 
-2. Para desarrollo local desde un clon de este repositorio en Linux/macOS:
+2. **Configurar el MCP de GitHub en Codex** (requerido para `crear-issue`, `actualizar-issue`, `trabajar-issue` y `cerrar-issue`):
+   - **Opción A — Servidor local `@modelcontextprotocol/server-github`** (igual a `.mcp.json`, usando tu variable `GITHUB_PERSONAL_ACCESS_TOKEN`):
 
-   ```bash
-   bash scripts/link-skills.sh --target codex
-   ```
+     ```bash
+     codex mcp add github --env GITHUB_PERSONAL_ACCESS_TOKEN="$GITHUB_PERSONAL_ACCESS_TOKEN" -- npx -y @modelcontextprotocol/server-github
+     ```
 
-3. **Cómo actualizar**:
+   - **Opción B — Servidor remoto oficial de GitHub MCP** en `~/.codex/config.toml`:
+
+     ```toml
+     [mcp_servers.github]
+     url = "https://api.githubcopilot.com/mcp/"
+     bearer_token_env_var = "GITHUB_PERSONAL_ACCESS_TOKEN"
+     ```
+
+3. **Activar las reglas globales del toolkit en Codex**:
+   - Copiá o incorporá el contenido de [rules/AGENTS.md](rules/AGENTS.md) dentro de `~/.codex/AGENTS.md` para que apliquen en todos tus repositorios.
+4. **Cómo actualizar**:
    - Volver a ejecutar `npx skills@latest add augustohassel/AgentToolkit -a codex` (o `git pull` si usás un clon local).
 
 </details>
 
 <details>
-<summary><strong>Antigravity (Bundle completo: skills + rules + subagentes + MCP)</strong></summary>
+<summary><strong>Antigravity (Bundle completo ensamblado: skills + agentes + reglas + MCP + actualizar-toolkit)</strong></summary>
 
 Antigravity consume el bundle completo `skills-personales` desde `~/.gemini/config/plugins/skills-personales` (en Windows: `C:\Users\<Usuario>\.gemini\config\plugins\skills-personales`).
 
@@ -98,7 +127,7 @@ Antigravity consume el bundle completo `skills-personales` desde `~/.gemini/conf
    - Descargá `skills-personales.zip` del último release en [GitHub Releases](https://github.com/augustohassel/AgentToolkit/releases/latest) y descomprimilo en `~/.gemini/config/plugins/skills-personales/`.
    - En Windows también podés usar [scripts/update-plugin.ps1](scripts/update-plugin.ps1).
 2. **Instalación desde un clon local (desarrollo continuo)**:
-   - Ensamblá el bundle con archivos reales directamente en la carpeta de plugins de Antigravity:
+   - Ensamblá el bundle completo (combinando `skills/`, `agents/`, `rules/`, `.mcp.json` y el adaptador de `plugins/skills-personales/`):
 
      ```bash
      node scripts/build-antigravity-plugin.mjs --out "$HOME/.gemini/config/plugins/skills-personales"
@@ -133,19 +162,19 @@ Antigravity consume el bundle completo `skills-personales` desde `~/.gemini/conf
 
 ## Matriz de compatibilidad por cliente
 
-| Cliente / Canal | Skills (`skills/`) | Rules always-on | Subagentes (`analista` / `supervisor`) | MCP GitHub | Actualización |
+| Cliente / Canal | Skills (`skills/`) | Subagentes (`agents/`) | Reglas (`rules/`) | MCP GitHub (`.mcp.json`) | Actualización |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Claude Code** (`.claude-plugin/`) | Completo (5 skills) | Mediante `AGENTS.md` / `CLAUDE.md` | Delegación portable en solo lectura con contexto fresco | MCP propio o `gh` CLI | `/plugin update` |
-| **GitHub Copilot** (CLI / VS Code) | Completo (5 skills) | Mediante `AGENTS.md` / instrucciones del repo | Delegación portable en solo lectura con contexto fresco | MCP propio o `gh` CLI | `copilot plugin update` / `npx skills` |
-| **OpenAI Codex** (`skills/` / `npx skills`) | Completo (5 skills, sin symlinks) | Mediante `AGENTS.md` | Delegación portable en solo lectura con contexto fresco | MCP propio o `gh` CLI | `npx skills@latest add` |
-| **Antigravity** (bundle ensamblado) | Completo (5 skills + `actualizar-toolkit`) | Completo (`rules/*.md` activas) | Perfiles registrados (`agents/analista.md`, `agents/supervisor.md`) | Incluido (`mcp_config.json`) | Skill `actualizar-toolkit` / `update-plugin.ps1` |
-| **`npx skills` aislado** (`--skill=<nombre>`) | Skill individual autocontenida | Incluidas en `references/` locales | Contratos portables en `references/` locales | MCP propio o `gh` CLI | `npx skills@latest add` |
+| **Claude Code** (`.claude-plugin/`) | Completo (5 skills) | Completo (`agents/analista.md`, `supervisor.md` vía plugin) | `~/.claude/rules/` + `AGENTS.md` del repo | Incluido vía `.mcp.json` | `/plugin update` |
+| **GitHub Copilot** (CLI / VS Code) | Completo (5 skills) | Completo (`agents/` vía plugin) | `AGENTS.md` / instrucciones globales | Incluido vía `.mcp.json` (o MCP nativo de Copilot) | `copilot plugin update` / `npx skills` |
+| **OpenAI Codex** (`skills/` / `npx skills`) | Completo (5 skills, sin symlinks) | Delegación portable en solo lectura con contexto fresco | `~/.codex/AGENTS.md` + `AGENTS.md` del repo | `codex mcp add github` / `~/.codex/config.toml` | `npx skills@latest add` |
+| **Antigravity** (bundle ensamblado) | Completo (5 skills + `actualizar-toolkit`) | Completo (`agents/` ensamblados) | Completo (`rules/*.md` always-on ensambladas) | Incluido (`mcp_config.json` generado desde `.mcp.json`) | Skill `actualizar-toolkit` / `update-plugin.ps1` |
+| **`npx skills` aislado** (`--skill=<nombre>`) | Skill individual autocontenida | Contratos portables en `references/` locales | Incluidas en `references/` locales | MCP propio o `gh` CLI | `npx skills@latest add` |
 
 ---
 
-## Skills disponibles
+## Componentes del toolkit
 
-### Catálogo multiplataforma (`skills/`)
+### 1. Skills multiplataforma (`skills/`)
 
 | Skill | Descripción |
 | :--- | :--- |
@@ -155,7 +184,17 @@ Antigravity consume el bundle completo `skills-personales` desde `~/.gemini/conf
 | **[`cerrar-issue`](skills/cerrar-issue/SKILL.md)** | Verifica el merge real en `dev`, limpia de forma segura ramas `issue/<n>` ya integradas (`scripts/limpiar-ramas.sh` / `.ps1`), actualiza checkboxes cumplidos (`- [x]`), ofrece abrir issues `[Deuda]:` pendientes y verifica que `dev` venga limpio antes de proponer el PR hacia `master`. |
 | **[`configurar-repo`](skills/configurar-repo/SKILL.md)** | Audita y prepara un proyecto para trabajar con agentes de IA (genera un `AGENTS.md` portable, inicializa `docs/glosario.md` y `docs/decisiones/`, y verifica la presencia de MCP global o `gh` CLI autenticado antes de tocar cualquier configuración local de MCP). |
 
-### Skill exclusiva del bundle de Antigravity
+### 2. Subagentes de solo lectura (`agents/`)
+
+- **[`analista`](agents/analista.md)**: releva código real, glosario y decisiones (`docs/decisiones/`) en modo solo lectura con ventana de contexto fresca (`completo` o `delta`) antes de diseñar o abrir issues.
+- **[`supervisor`](agents/supervisor.md)**: audita el `git diff dev...HEAD` en modo solo lectura con ventana fresca (`estándar` o `profundo` con simplificación y guarda de alcance) antes del dry-run del PR.
+
+### 3. Reglas transversales (`rules/`) y MCP de GitHub (`.mcp.json`)
+
+- **`rules/`**: reglas de calidad y Git ([AGENTS.md](rules/AGENTS.md), [calidad-y-git.md](rules/calidad-y-git.md)), [orquestacion.md](rules/orquestacion.md), [rondas-de-preguntas.md](rules/rondas-de-preguntas.md), [diagramas-de-flujo.md](rules/diagramas-de-flujo.md), [glosario-y-decisiones.md](rules/glosario-y-decisiones.md), [instrucciones-de-prueba.md](rules/instrucciones-de-prueba.md), [leer-skills-completas.md](rules/leer-skills-completas.md) y [trabajo-sin-issue.md](rules/trabajo-sin-issue.md).
+- **[`.mcp.json`](.mcp.json)**: definición compartida del servidor `@modelcontextprotocol/server-github`.
+
+### 4. Skill exclusiva del bundle de Antigravity
 
 - **[`actualizar-toolkit`](plugins/skills-personales/skills/actualizar-toolkit/SKILL.md)**: consulta GitHub Releases y actualiza la copia local del bundle en `~/.gemini/config/plugins/skills-personales/` tras confirmación del usuario. No se expone en `skills/` ni en `.claude-plugin/` porque Claude Code, Codex, Copilot y `npx skills` ya proveen actualización nativa.
 
@@ -182,39 +221,38 @@ Antigravity consume el bundle completo `skills-personales` desde `~/.gemini/conf
 ```text
 AgentToolkit/
 ├── .claude-plugin/
-│   ├── plugin.json                        # Manifiesto estándar multiplataforma (v1.0.0)
+│   ├── plugin.json                        # Manifiesto estándar multiplataforma (skills + agents + mcpServers, v1.0.0)
 │   └── marketplace.json                   # Catálogo skills-personales@agent-toolkit
-├── skills/                                # Fuente única editable de las 5 skills multiplataforma
+├── .mcp.json                              # Fuente única del servidor MCP de GitHub
+├── skills/                                # Fuente única editable de las 5 skills multiplataforma autocontenidas
 │   ├── crear-issue/
-│   │   ├── SKILL.md
-│   │   └── references/
 │   ├── actualizar-issue/
-│   │   ├── SKILL.md
-│   │   └── references/
 │   ├── trabajar-issue/
-│   │   ├── SKILL.md
-│   │   └── references/
 │   ├── cerrar-issue/
-│   │   ├── SKILL.md
-│   │   └── scripts/
-│   │       ├── limpiar-ramas.sh
-│   │       └── limpiar-ramas.ps1
 │   └── configurar-repo/
-│       ├── SKILL.md
-│       └── references/
+├── agents/                                # Fuente única editable de los subagentes de solo lectura
+│   ├── analista.md
+│   └── supervisor.md
+├── rules/                                 # Fuente única editable de las reglas transversales del toolkit
+│   ├── AGENTS.md
+│   ├── calidad-y-git.md
+│   ├── diagramas-de-flujo.md
+│   ├── glosario-y-decisiones.md
+│   ├── instrucciones-de-prueba.md
+│   ├── leer-skills-completas.md
+│   ├── orquestacion.md
+│   ├── rondas-de-preguntas.md
+│   └── trabajo-sin-issue.md
 ├── plugins/
-│   └── skills-personales/                 # Capa complementaria para ensamblado de Antigravity
+│   └── skills-personales/                 # Adaptador mínimo exclusivo de Antigravity
 │       ├── plugin.json
 │       ├── installed_version.json
-│       ├── mcp_config.json
-│       ├── agents/                        # Perfiles de solo lectura (analista, supervisor)
-│       ├── rules/                         # Reglas always-on para Antigravity
 │       └── skills/
 │           └── actualizar-toolkit/        # Exclusiva del bundle de Antigravity
 ├── scripts/
-│   ├── check-frontmatter.mjs              # Validador de YAML, autocontención, enlaces y SemVer
+│   ├── check-frontmatter.mjs              # Validador de YAML, autocontención, enlaces, .mcp.json y SemVer
 │   ├── build-antigravity-plugin.mjs       # Ensamblador de bundle y .zip para Antigravity
-│   ├── link-skills.sh                     # Enlaces locales de desarrollo (Claude/Codex/Copilot)
+│   ├── link-skills.sh                     # Enlaces locales de desarrollo (skills + agents + rules)
 │   └── update-plugin.ps1                  # Actualizador Windows para bundle de Antigravity
 ├── .devcontainer/                         # Entorno reproducible Ubuntu 24 + Node 22 + linters
 ├── .github/workflows/release-plugin.yml   # Validación CI + empaquetado + GitHub Release
@@ -240,7 +278,7 @@ markdownlint "**/*.md" --ignore dist --ignore node_modules
 shellcheck .devcontainer/post-create.sh scripts/link-skills.sh skills/cerrar-issue/scripts/limpiar-ramas.sh
 ```
 
-Para enlazar las 5 skills en directorios locales de desarrollo (`~/.claude/skills`, `~/.agents/skills`, `~/.codex/skills`, `~/.copilot/skills`):
+Para enlazar el toolkit completo en directorios locales de desarrollo (`~/.claude/{skills,agents,rules}`, `~/.copilot/{skills,agents}`, `~/.codex/skills`, `~/.agents/skills`):
 
 ```bash
 bash scripts/link-skills.sh --dry-run

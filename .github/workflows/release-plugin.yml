@@ -6,6 +6,9 @@ on:
       - master
     paths:
       - 'skills/**'
+      - 'agents/**'
+      - 'rules/**'
+      - '.mcp.json'
       - '.claude-plugin/**'
       - 'plugins/skills-personales/**'
       - 'scripts/check-frontmatter.mjs'

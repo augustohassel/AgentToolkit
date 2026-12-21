@@ -12,8 +12,8 @@ Este documento define la jerga, entidades y conceptos fundamentales utilizados e
 - **Lo que NO es**: No es el modelo de lenguaje subyacente ni un repositorio de código fuente; es el runtime y la capa de integración donde el agente opera.
 
 ### Plugin
-- **Definición**: Paquete modular y versionado que agrupa skills (y, según el cliente que lo consuma, reglas, perfiles de subagentes y configuraciones de MCP) para instalarse y actualizarse como una unidad gestionada.
-- **Alcance / Propósito**: Permite distribuir y versionar el toolkit de forma coherente tanto mediante el formato estándar multiplataforma (`.claude-plugin/`) como mediante el bundle ensamblado para Antigravity (`skills-personales.zip`).
+- **Definición**: Paquete modular y versionado que agrupa los componentes del toolkit (skills, subagentes, reglas transversales y configuración MCP de GitHub) para instalarse y actualizarse como una unidad gestionada.
+- **Alcance / Propósito**: Permite distribuir y versionar el toolkit desde una única fuente editable en la raíz (`skills/`, `agents/`, `rules/`, `.mcp.json`) tanto mediante el formato estándar multiplataforma (`.claude-plugin/`) como mediante el bundle ensamblado para Antigravity (`skills-personales.zip`).
 - **Lo que NO es**: No es un servicio backend en ejecución ni una librería binaria del sistema operativo.
 
 ### Marketplace de Plugins

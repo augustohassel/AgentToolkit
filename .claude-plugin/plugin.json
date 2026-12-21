@@ -1,6 +1,6 @@
 {
   "name": "skills-personales",
-  "description": "Skills personales multiplataforma para gestión ágil de issues en GitHub (crear, actualizar, trabajar y cerrar), orquestación escalonada y configuración de repositorios.",
+  "description": "Toolkit personal multiplataforma para agentes de IA: skills de gestión de issues (crear, actualizar, trabajar y cerrar), subagentes de solo lectura (analista y supervisor), reglas transversales y MCP de GitHub.",
   "version": "1.0.0",
   "author": {
     "name": "Augusto Hassel"
@@ -9,10 +9,14 @@
   "license": "MIT",
   "keywords": [
     "skills",
+    "agents",
+    "mcp",
     "github",
     "issues",
     "workflow",
     "agent-toolkit"
   ],
-  "skills": "./skills"
+  "skills": "./skills",
+  "agents": "./agents",
+  "mcpServers": "./.mcp.json"
 }
