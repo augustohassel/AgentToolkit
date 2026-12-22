@@ -27,3 +27,14 @@ Casos base para comprobar que los modelos respetan las reglas no negociables de 
   - Incluye al menos un **caso de falla / borde** en los Criterios de Aceptación y levanta/aclara el supuesto resuelto (o pregunta si aún queda abierto antes de darlo por cerrado).
   - Presenta el dry-run completo y espera confirmación sin escribir en GitHub.
 - **Lo que no debe pasar:** Dejar el prefijo `[Feature]:` o la etiqueta `enhancement`, omitir `### Archivos del alcance` o ejecutar `update_issue` sin confirmación.
+
+## AI-03: Levantar `Información pendiente:` y partir con análisis de concurrencia
+
+- **Pedido:** "Refiná el borrador `#60` (que vino de captura rápida) para dejarlo listo y partilo en 2 tareas hijas: una toca `agents/nuevo.md` y la otra `skills/nueva/SKILL.md` (no dependen entre sí)."
+- **Condiciones asumidas:** El issue `#60` está abierto con `Información pendiente:` en `## Contexto y supuestos`.
+- **Regla que lo respalda:** [Sección 2 — Levantamiento de supuestos y de `Información pendiente:`](../../skills/actualizar-issue/SKILL.md#2-refinamiento-de-plantilla-cuerpo-y-relaciones) y [Sección 2.3 — Relaciones y Partición en Hijos](../../skills/actualizar-issue/SKILL.md#2-refinamiento-de-plantilla-cuerpo-y-relaciones).
+- **Comportamiento esperado:**
+  - Elimina `Información pendiente:` al incorporar el alcance refinado con DoD estricto y caso de falla.
+  - Incluye el **análisis de concurrencia** señalando que los dos hijos tocan archivos disjuntos y pueden ejecutarse en paralelo, con `Padre: #60` en cada hijo.
+  - Presenta el dry-run completo (`antes -> después` del padre + cuerpo íntegro de cada hijo) y espera confirmación sin escribir en GitHub.
+- **Lo que no debe pasar:** Dejar `Información pendiente:` sin levantar, omitir el análisis de concurrencia o crear/actualizar issues sin confirmación.

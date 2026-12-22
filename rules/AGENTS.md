@@ -17,9 +17,10 @@
 6. **Glosario de Dominio y Decisiones de Arquitectura**:
    - Registrar la jerga y entidades en `docs/glosario.md` en el momento en que se aclaran o definen (ver [glosario-y-decisiones.md](./glosario-y-decisiones.md)).
    - Documentar en `docs/decisiones/` (o `docs/`) toda elección arquitectónica difícil de revertir y surgida de evaluar alternativas reales.
-7. **Orquestación Escalonada con Subagentes (`analista` y `supervisor`)**:
+7. **Orquestación Escalonada con Subagentes (`analista`, `revisor-fresco`, `verificador-qa` y `supervisor`)**:
    - Dimensionar cada tarea en nivel **`Liviano`** (1-2 archivos, directo), **`Estándar`** (complejidad media o reglas abiertas) o **`Profundo`** (>3 archivos o alta complejidad) según [orquestacion.md](./orquestacion.md), escalando automáticamente si un cambio `Liviano` crece durante el desarrollo.
-   - Los subagentes `analista` y `supervisor` operan siempre en modo **solo lectura** con ventana de contexto fresca; toda edición y diálogo con el usuario permanece en el agente principal.
+   - Los subagentes `analista`, `revisor-fresco`, `verificador-qa` y `supervisor` operan siempre en modo **solo lectura** con ventana de contexto fresca; toda edición y diálogo con el usuario permanece en el agente principal.
+   - Ante 3 fallos seguidos o bloqueo de un criterio aprobado, detenerse y emitir el bloque `<!-- agent-deviation v1 -->`; al pausar una sesión larga, emitir `<!-- agent-handoff v1 -->`.
 8. **Reglas Transversales de Interacción, Lectura y Pruebas**:
    - **Lectura completa de skills**: Leer cada `SKILL.md` y sus referencias de principio a fin antes de ejecutar cualquier paso (ver [leer-skills-completas.md](./leer-skills-completas.md)).
    - **Diagramas de flujo**: Incluir un bloque `mermaid` (`flowchart`) al analizar o bajar requerimientos con pasos, decisiones o cambios de estado, marcando nodos abiertos como `[Por confirmar]` y omitiéndolo en cambios triviales (ver [diagramas-de-flujo.md](./diagramas-de-flujo.md)).

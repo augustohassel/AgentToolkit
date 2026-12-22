@@ -35,3 +35,9 @@ Esta referencia lista, por versión SemVer del plugin `skills-personales`, las n
 - **Normalización `.gitattributes`**: asegurar `* text=auto eol=lf` en la raíz y advertir si hay archivos commiteados con CRLF que requieran `git add --renormalize .` (ver [base-ia.md](base-ia.md)).
 - **Índice `docs/README.md` y formato de `docs/glosario.md`**: crear o verificar `docs/README.md` enlazado desde `README.md` y validar que `docs/glosario.md` no contenga detalles efímeros de implementación.
 - **Copias locales obsoletas de skills**: detectar y proponer borrar duplicados locales de skills del plugin que eclipsen al plugin global (ver rutas y guardas en [base-ia.md](base-ia.md#4-limpieza-de-copias-locales-obsoletas-de-skills-del-plugin)).
+
+### v1.2.0 — Directrices modulares (`.github/instructions/`) y orquestación ampliada
+
+- **Directrices de desarrollo modulares**: verificar si existen archivos `.github/instructions/*.instructions.md` con frontmatter `description` y `applyTo`; si no existen, recomendar ejecutar la skill `revisar-directrices` para relevar las 6 dimensiones y definir `Criterios de simplificación` consumibles por `supervisor`.
+- **Orquestación escalonada ampliada**: reflejar en `AGENTS.md` (cuando corresponda) el rol de los nuevos subagentes `revisor-fresco` y `verificador-qa` junto con `analista` y `supervisor`.
+- **Copias locales obsoletas**: incluir `revisar-directrices` en la detección de copias locales de skills del plugin ([base-ia.md](base-ia.md#4-limpieza-de-copias-locales-obsoletas-de-skills-del-plugin)).

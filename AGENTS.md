@@ -2,7 +2,7 @@
 
 ## Ficha del Repositorio
 
-- **Versión del plugin**: 1.2.0
+- **Versión del plugin**: 1.3.0
 - **Objetivo**: Toolkit personal multiplataforma de Augusto Hassel —**skills**, **subagentes**, **reglas transversales** y **MCP de GitHub**— compatible con **Claude Code**, **OpenAI Codex**, **GitHub Copilot (CLI y VS Code)**, **Antigravity** y `npx skills`.
 - **Stack**: Node.js (ESM), Markdown, Bash, PowerShell y GitHub Actions.
 - **Rama base de desarrollo**: `dev`
@@ -10,8 +10,8 @@
 
 ## Estructura y Fuente Única de Verdad
 
-- `skills/<nombre>/`: Fuente única editable de las 5 skills multiplataforma autocontenidas (`crear-issue`, `actualizar-issue`, `trabajar-issue`, `cerrar-issue`, `configurar-repo`), con sus `references/` y `scripts/` locales.
-- `agents/`: Fuente única editable de los subagentes de solo lectura (`analista.md`, `supervisor.md` y `evaluador.md`), expuestos en `.claude-plugin/plugin.json` y ensamblados en el bundle de Antigravity.
+- `skills/<nombre>/`: Fuente única editable de las 6 skills multiplataforma autocontenidas (`crear-issue`, `actualizar-issue`, `trabajar-issue`, `cerrar-issue`, `configurar-repo`, `revisar-directrices`), con sus `references/` y `scripts/` locales.
+- `agents/`: Fuente única editable de los subagentes de solo lectura (`analista.md`, `revisor-fresco.md`, `verificador-qa.md`, `supervisor.md` y `evaluador.md`), expuestos en `.claude-plugin/plugin.json` y ensamblados en el bundle de Antigravity.
 - `rules/`: Fuente única editable de las reglas transversales del toolkit (`AGENTS.md`, `orquestacion.md`, `rondas-de-preguntas.md`, `diagramas-de-flujo.md`, `glosario-y-decisiones.md`, `instrucciones-de-prueba.md`, `leer-skills-completas.md`, `trabajo-sin-issue.md`).
 - `.mcp.json`: Fuente única editable de la configuración del servidor MCP de GitHub (`@modelcontextprotocol/server-github`), referenciada por `.claude-plugin/plugin.json` y convertida a `mcp_config.json` en el build de Antigravity.
 - `.claude-plugin/`: Manifiestos estándar (`plugin.json` y `marketplace.json`) que exponen `./skills`, `./agents` y `./.mcp.json` para instalación gestionada (`skills-personales@agent-toolkit`).
@@ -55,6 +55,6 @@ shellcheck .devcontainer/post-create.sh scripts/link-skills.sh skills/cerrar-iss
    - Mantener actualizado [docs/glosario.md](docs/glosario.md) en el momento en que se aclaran o definen conceptos.
    - Documentar en [docs/decisiones/](docs/decisiones/README.md) toda elección arquitectónica difícil de revertir y surgida tras evaluar alternativas reales.
 5. **Orquestación Escalonada y Reglas Transversales**:
-   - Aplicar orquestación escalonada (`Liviano`, `Estándar`, `Profundo`) con subagentes de solo lectura y ventana de contexto fresca (`analista` y `supervisor`) según [orquestacion.md](rules/orquestacion.md).
+   - Aplicar orquestación escalonada (`Liviano`, `Estándar`, `Profundo`) con subagentes de solo lectura y ventana de contexto fresca (`analista`, `revisor-fresco`, `verificador-qa` y `supervisor`) según [orquestacion.md](rules/orquestacion.md).
    - Leer cada `SKILL.md` y sus referencias de principio a fin antes de ejecutar ([leer-skills-completas.md](rules/leer-skills-completas.md)).
    - Incluir diagramas `mermaid` (`flowchart`) al bajar requerimientos con flujo o decisiones ([diagramas-de-flujo.md](rules/diagramas-de-flujo.md)) y entregar instrucciones de prueba paso a paso ([instrucciones-de-prueba.md](rules/instrucciones-de-prueba.md)).
