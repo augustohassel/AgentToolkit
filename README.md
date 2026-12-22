@@ -1,6 +1,6 @@
 # AgentToolkit
 
-Toolkit completo y multiplataforma para agentes de IA —**skills**, **subagentes (`analista`, `supervisor` y `evaluador`)**, **reglas transversales** y **MCP de GitHub**— compatible con **Claude Code**, **OpenAI Codex**, **GitHub Copilot (CLI y VS Code)**, **Antigravity** y `npx skills`.
+Toolkit completo y multiplataforma para agentes de IA —**skills**, **subagentes (`analista`, `revisor-fresco`, `verificador-qa`, `supervisor` y `evaluador`)**, **reglas transversales** y **MCP de GitHub**— compatible con **Claude Code**, **OpenAI Codex**, **GitHub Copilot (CLI y VS Code)**, **Antigravity** y `npx skills`.
 
 ## ¿Por qué existe este toolkit?
 
@@ -9,7 +9,7 @@ Trabajar con agentes de IA en proyectos reales suele romperse en los mismos cuat
 **AgentToolkit** funciona como un **todo unificado** con fuente única editable en la raíz (`skills/`, `agents/`, `rules/` y `.mcp.json`):
 
 - **Cero suposiciones silenciosas**: antes de escribir código o abrir un issue, el agente investiga hechos reales del repo, despeja decisiones en rondas con respuesta recomendada y representa flujos en `mermaid`.
-- **Orquestación escalonada (`Liviano` / `Estándar` / `Profundo`)**: cero burocracia en ajustes chicos; subagentes en solo lectura con ventana de contexto fresca (`agents/analista.md` y `agents/supervisor.md`) cuando el cambio lo amerita.
+- **Orquestación escalonada (`Liviano` / `Estándar` / `Profundo`)**: cero burocracia en ajustes chicos; subagentes en solo lectura con ventana de contexto fresca (`agents/analista.md`, `agents/revisor-fresco.md`, `agents/verificador-qa.md` y `agents/supervisor.md`) cuando el cambio lo amerita.
 - **Control total sobre Git y GitHub**: MCP de GitHub incluido (`.mcp.json`), dry-run obligatorio antes de crear/editar issues, ramas `issue/<n>` siempre desde `dev`, prohibición estricta de `git push` automático y cierre seguro (`Closes #<n>` solo al 100%).
 - **Una única fuente de verdad multiplataforma**: skills autocontenidas (`skills/`), subagentes (`agents/`), reglas (`rules/`) y MCP (`.mcp.json`) sin duplicados editables ni symlinks internos.
 
@@ -61,7 +61,7 @@ Trabajar con agentes de IA en proyectos reales suele romperse en los mismos cuat
    copilot plugin install skills-personales@agent-toolkit
    ```
 
-   Esto instala las 5 skills, los perfiles de subagentes (`agents/`) y la definición de MCP (`.mcp.json`).
+   Esto instala las 6 skills, los perfiles de subagentes (`agents/`) y la definición de MCP (`.mcp.json`).
 
 2. Alternativa como copia editable (compatible con Copilot CLI y VS Code):
 
@@ -86,7 +86,7 @@ Trabajar con agentes de IA en proyectos reales suele romperse en los mismos cuat
 
 Codex consume skills abiertas con archivos reales (sin symlinks internos), lee instrucciones globales desde `~/.codex/AGENTS.md` y servidores MCP desde `~/.codex/config.toml`.
 
-1. **Instalar las 5 skills**:
+1. **Instalar las 6 skills**:
 
    ```bash
    npx skills@latest add augustohassel/AgentToolkit -a codex
@@ -143,7 +143,7 @@ Antigravity consume el bundle completo `skills-personales` desde `~/.gemini/conf
 <details>
 <summary><strong>Cualquier cliente compatible vía <code>npx skills</code> (copia editable / instalación aislada)</strong></summary>
 
-1. Instalar las 5 skills multiplataforma:
+1. Instalar las 6 skills multiplataforma:
 
    ```bash
    npx skills@latest add augustohassel/AgentToolkit
@@ -165,10 +165,10 @@ Antigravity consume el bundle completo `skills-personales` desde `~/.gemini/conf
 
 | Cliente / Canal | Skills (`skills/`) | Subagentes (`agents/`) | Reglas (`rules/`) | MCP GitHub (`.mcp.json`) | Actualización |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Claude Code** (`.claude-plugin/`) | Completo (5 skills) | Completo (`agents/` vía plugin) | `~/.claude/rules/` + `AGENTS.md` del repo | Incluido vía `.mcp.json` | `/plugin update` |
-| **GitHub Copilot** (CLI / VS Code) | Completo (5 skills) | Completo (`agents/` vía plugin) | `AGENTS.md` / instrucciones globales | Incluido vía `.mcp.json` (o MCP nativo de Copilot) | `copilot plugin update` / `npx skills` |
-| **OpenAI Codex** (`skills/` / `npx skills`) | Completo (5 skills, sin symlinks) | Delegación portable en solo lectura con contexto fresco | `~/.codex/AGENTS.md` + `AGENTS.md` del repo | `codex mcp add github` / `~/.codex/config.toml` | `npx skills@latest add` |
-| **Antigravity** (bundle ensamblado) | Completo (5 skills + `actualizar-toolkit`) | Completo (`agents/` ensamblados) | Completo (`rules/*.md` always-on ensambladas) | Incluido (`mcp_config.json` generado desde `.mcp.json`) | Skill `actualizar-toolkit` / `update-plugin.ps1` |
+| **Claude Code** (`.claude-plugin/`) | Completo (6 skills) | Completo (`agents/` vía plugin) | `~/.claude/rules/` + `AGENTS.md` del repo | Incluido vía `.mcp.json` | `/plugin update` |
+| **GitHub Copilot** (CLI / VS Code) | Completo (6 skills) | Completo (`agents/` vía plugin) | `AGENTS.md` / instrucciones globales | Incluido vía `.mcp.json` (o MCP nativo de Copilot) | `copilot plugin update` / `npx skills` |
+| **OpenAI Codex** (`skills/` / `npx skills`) | Completo (6 skills, sin symlinks) | Delegación portable en solo lectura con contexto fresco | `~/.codex/AGENTS.md` + `AGENTS.md` del repo | `codex mcp add github` / `~/.codex/config.toml` | `npx skills@latest add` |
+| **Antigravity** (bundle ensamblado) | Completo (6 skills + `actualizar-toolkit`) | Completo (`agents/` ensamblados) | Completo (`rules/*.md` always-on ensambladas) | Incluido (`mcp_config.json` generado desde `.mcp.json`) | Skill `actualizar-toolkit` / `update-plugin.ps1` |
 | **`npx skills` aislado** (`--skill=<nombre>`) | Skill individual autocontenida | Contratos portables en `references/` locales | Incluidas en `references/` locales | MCP propio o `gh` CLI | `npx skills@latest add` |
 
 ---
@@ -179,16 +179,19 @@ Antigravity consume el bundle completo `skills-personales` desde `~/.gemini/conf
 
 | Skill | Descripción |
 | :--- | :--- |
-| **[`crear-issue`](skills/crear-issue/SKILL.md)** | Crea un issue estructurado (`Bug`, `Feature`, `Tarea`, `Deuda`, `Docs`) con relevamiento escalonado (`analista`), diagrama de flujo, criterios de aceptación, caso de falla obligatorio, supuestos con nivel de confianza, verificación de duplicados y dry-run previo. También sirve para reportar mejoras sobre este mismo toolkit indicando `augustohassel/AgentToolkit`. |
-| **[`actualizar-issue`](skills/actualizar-issue/SKILL.md)** | Refina un issue existente (alcance, cambio de `[Feature]:` a `[Tarea]:`, levantamiento de supuestos o partición en hijos) conservando intactos los checkboxes ya cumplidos (`- [x]`) y la trazabilidad `version-alcance`, siempre con dry-run previo. |
-| **[`trabajar-issue`](skills/trabajar-issue/SKILL.md)** | Verifica el workspace, aplica orquestación escalonada (`Liviano`, `Estándar`, `Profundo`) con protocolo de reutilización en 3 vías (Fast-Path por Git / Delta / Completo), persiste el plan (`<!-- plan-trabajo issue=<n> -->`), crea la rama `issue/<n>` desde `dev`, audita con `supervisor` y prepara el PR distinguiendo `Closes #<n>` vs `Parte de #<n>`. |
-| **[`cerrar-issue`](skills/cerrar-issue/SKILL.md)** | Verifica el merge real en `dev`, limpia de forma segura ramas `issue/<n>` ya integradas (`scripts/limpiar-ramas.sh` / `.ps1`), actualiza checkboxes cumplidos (`- [x]`), ofrece abrir issues `[Deuda]:` pendientes y verifica que `dev` venga limpio antes de proponer el PR hacia `master`. |
-| **[`configurar-repo`](skills/configurar-repo/SKILL.md)** | Audita y prepara un proyecto para trabajar con agentes de IA (genera un `AGENTS.md` portable, inicializa `docs/glosario.md` y `docs/decisiones/`, y verifica la presencia de MCP global o `gh` CLI autenticado antes de tocar cualquier configuración local de MCP). |
+| **[`crear-issue`](skills/crear-issue/SKILL.md)** | Crea un issue estructurado (`Bug`, `Feature`, `Tarea`, `Deuda`, `Docs`) en modalidad **Captura rápida** (`Información pendiente:`) o **Refinamiento exhaustivo** (`analista` + `revisor-fresco`, DoD estricto, análisis de concurrencia, diagrama `mermaid`, caso de falla, verificación de duplicados y dry-run previo). |
+| **[`actualizar-issue`](skills/actualizar-issue/SKILL.md)** | Refina un issue existente (levanta `Información pendiente:` y supuestos, pasa `[Feature]:` a `[Tarea]:` o parte en hijos con análisis de concurrencia y `revisor-fresco`) conservando intactos los checkboxes ya cumplidos (`- [x]`) y `version-alcance`, siempre con dry-run previo. |
+| **[`trabajar-issue`](skills/trabajar-issue/SKILL.md)** | Verifica el workspace y guardas de borrador incompleto (`Información pendiente:`), aplica orquestación escalonada (`analista` en 3 vías + `revisor-fresco`), persiste plan y `### Decisiones acordadas`, gestiona límite de 3 loops (`<!-- agent-deviation v1 -->`) y `Session Handoff` (`<!-- agent-handoff v1 -->`), audita con `verificador-qa` + `supervisor` y prepara el PR (`Closes #<n>` vs `Parte de #<n>`). |
+| **[`cerrar-issue`](skills/cerrar-issue/SKILL.md)** | Verifica el merge real en `dev`, limpia de forma segura ramas `issue/<n>` ya integradas (`scripts/limpiar-ramas.sh` / `.ps1`), actualiza checkboxes cumplidos (`- [x]`), ofrece abrir `[Deuda]:` pendientes y verifica `dev` antes de proponer el PR hacia `master`. Soporta **Modo Expeditivo (`expeditivo` / `rapido`)** para cierre ágil en `dev`. |
+| **[`configurar-repo`](skills/configurar-repo/SKILL.md)** | Audita, inicializa o actualiza incrementalmente un proyecto (`AGENTS.md` con `Versión del plugin`, `.gitattributes`, `docs/README.md`, glosario, detección de `.github/instructions/` recomendando `revisar-directrices`, copias locales de skills y auditoría segura de MCP). |
+| **[`revisar-directrices`](skills/revisar-directrices/SKILL.md)** | Releva, audita y mantiene directrices de desarrollo modulares por stack en `.github/instructions/*.instructions.md` (`description` y `applyTo`) en 6 dimensiones (modo exhaustivo o incremental), alimentando los `Criterios de simplificación` de `supervisor`. |
 
 ### 2. Subagentes de solo lectura (`agents/`)
 
 - **[`analista`](agents/analista.md)**: releva código real, glosario y decisiones (`docs/decisiones/`) en modo solo lectura con ventana de contexto fresca (`completo` o `delta`) antes de diseñar o abrir issues.
-- **[`supervisor`](agents/supervisor.md)**: audita el `git diff dev...HEAD` en modo solo lectura con ventana fresca (`estándar` o `profundo` con simplificación y guarda de alcance) antes del dry-run del PR.
+- **[`revisor-fresco`](agents/revisor-fresco.md)**: implementa el patrón *Elefante y pescados* auditando borradores de issues y planes en frío con contexto cero (protegido contra *prompt injection*) antes del dry-run.
+- **[`verificador-qa`](agents/verificador-qa.md)**: comprueba empíricamente antes del PR cada criterio de aceptación, caso de falla y cobertura en `evals/` devolviendo una matriz ejecutable `Escenario -> Prueba -> PASS / GAP / FAIL`.
+- **[`supervisor`](agents/supervisor.md)**: audita el `git diff dev...HEAD` en modo solo lectura (`estándar` o `profundo`), validando directrices modulares (`.github/instructions/*.instructions.md`), `evals/` afectados y simplificación con guarda de alcance.
 - **[`evaluador`](agents/evaluador.md)**: ejecuta casos de prueba de [`evals/`](evals/README.md) en modo solo lectura hasta la primera interacción con el usuario para verificar no-regresión de reglas duras y comparar modelos.
 
 ### 3. Reglas transversales (`rules/`) y MCP de GitHub (`.mcp.json`)
@@ -205,16 +208,16 @@ Antigravity consume el bundle completo `skills-personales` desde `~/.gemini/conf
 ## Flujo de trabajo estándar y orquestación escalonada
 
 ```text
-   [dev] ────────────────────────────────────────────────────────► [dev] ────────► [master]
-     │                                                              ▲                 (PR de release)
-     │ (git checkout dev && git pull && git checkout -b issue/<n>)   │ (PR merge)
-     ▼                                                              │
-   [issue/<n>] ───► Desarrollo local + Auditoría supervisor ────────┘
+   [dev] ────────────────────────────────────────────────────────────────────────► [dev] ────────► [master]
+     │                                                                              ▲                 (PR de release)
+     │ (git checkout dev && git pull && git checkout -b issue/<n>)                  │ (PR merge)
+     ▼                                                                              │
+   [issue/<n>] ───► Desarrollo local + verificador-qa + supervisor ─────────────────┘
 ```
 
-1. **Creación y refinamiento (`crear-issue` / `actualizar-issue`)**: valida duplicados, releva código y dominio en solo lectura (`analista`) cuando el cambio es `Estándar` o `Profundo`, incluye diagrama `mermaid` y caso de falla, delimita `### Archivos del alcance` con `<!-- version-alcance: ... -->` y exige dry-run previo.
-2. **Implementación (`trabajar-issue <n>`)**: verifica que el workspace coincida con el repo del issue, aplica el protocolo en 3 vías (Fast-Path por Git / Delta / Completo), acuerda decisiones en rondas numeradas, crea `issue/<n>` desde `dev`, mantiene el plan persistido en vivo, valida localmente, pasa auditoría `supervisor` en solo lectura (`estándar` o `profundo`), entrega instrucciones de prueba paso a paso y presenta el dry-run de push + PR hacia `dev`.
-3. **Cierre y promoción (`cerrar-issue <n>`)**: confirma el merge en `dev`, ejecuta la limpieza segura de ramas integradas, actualiza checkboxes `- [x]` y comentario de resumen, ofrece registrar `[Deuda]:` pendiente y verifica `origin/master..origin/dev` antes de proponer el PR a `master`.
+1. **Creación y refinamiento (`crear-issue` / `actualizar-issue`)**: soporta **Captura rápida** (`Información pendiente:`) o **Refinamiento exhaustivo** (`analista` + `revisor-fresco` en contexto cero, DoD estricto, análisis de concurrencia, diagrama `mermaid`, caso de falla, `### Archivos del alcance` con `<!-- version-alcance: ... -->` y dry-run obligatorio).
+2. **Implementación (`trabajar-issue <n>`)**: verifica workspace y guarda `Información pendiente:`, aplica protocolo en 3 vías (Fast-Path / Delta / Completo), revisa el plan con `revisor-fresco`, persiste `<!-- plan-trabajo issue=<n> -->` con `### Decisiones acordadas`, crea `issue/<n>` desde `dev`, aplica límite de 3 loops (`<!-- agent-deviation v1 -->`) y `Session Handoff` (`<!-- agent-handoff v1 -->`), audita con `verificador-qa` + `supervisor` (`estándar` o `profundo`) y presenta dry-run de push + PR hacia `dev`.
+3. **Cierre y promoción (`cerrar-issue <n>`)**: confirma el merge en `dev`, ejecuta la limpieza segura de ramas integradas, actualiza checkboxes `- [x]` y comentario de resumen, ofrece registrar `[Deuda]:` pendiente y verifica `origin/master..origin/dev` antes de proponer el PR a `master` (o saltea SemVer/docs y PR a `master` en **Modo Expeditivo** `expeditivo` / `rapido`).
 
 ---
 
@@ -226,16 +229,19 @@ AgentToolkit/
 │   ├── plugin.json                        # Manifiesto estándar multiplataforma (skills + agents + mcpServers, v1.0.0)
 │   └── marketplace.json                   # Catálogo skills-personales@agent-toolkit
 ├── .mcp.json                              # Fuente única del servidor MCP de GitHub
-├── skills/                                # Fuente única editable de las 5 skills multiplataforma autocontenidas
+├── skills/                                # Fuente única editable de las 6 skills multiplataforma autocontenidas
 │   ├── crear-issue/
 │   ├── actualizar-issue/
 │   ├── trabajar-issue/
 │   ├── cerrar-issue/
-│   └── configurar-repo/
+│   ├── configurar-repo/
+│   └── revisar-directrices/
 ├── agents/                                # Fuente única editable de los subagentes de solo lectura
 │   ├── analista.md
 │   ├── evaluador.md
-│   └── supervisor.md
+│   ├── revisor-fresco.md
+│   ├── supervisor.md
+│   └── verificador-qa.md
 ├── rules/                                 # Fuente única editable de las reglas transversales del toolkit
 │   ├── AGENTS.md
 │   ├── diagramas-de-flujo.md

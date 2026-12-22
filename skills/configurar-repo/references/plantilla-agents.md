@@ -27,7 +27,7 @@ Al generar o actualizar `AGENTS.md` en un repositorio destino, adaptar estas sec
    - Pull Requests de tareas dirigidos hacia `dev`; promoción a producción mediante PR de `dev` hacia `master`.
    - Trabajo directo en `dev` sin issue solo bajo pedido explícito del usuario (manteniendo validación local y confirmación previa de push).
 5. **Orquestación escalonada y prácticas transversales**:
-   - Clasificar cada cambio en `Liviano` (1-2 archivos), `Estándar` (2-3 archivos o reglas abiertas) o `Profundo` (>3 archivos o alta complejidad), delegando análisis (`analista`) y auditoría pre-PR (`supervisor`) en modo solo lectura cuando corresponda.
+   - Clasificar cada cambio en `Liviano` (1-2 archivos), `Estándar` (2-3 archivos o reglas abiertas) o `Profundo` (>3 archivos o alta complejidad), delegando relevamiento (`analista`), revisión en frío (`revisor-fresco`), verificación empírica QA (`verificador-qa`) y auditoría pre-PR (`supervisor`) en modo solo lectura cuando corresponda.
    - Incluir diagramas `mermaid` (`flowchart`) al bajar requerimientos con pasos o decisiones.
    - Mantener actualizado `docs/glosario.md` en tiempo real y registrar decisiones difíciles de revertir en `docs/decisiones/`.
    - Entregar instrucciones de prueba paso a paso (dónde ejecutarlo, comando exacto, resultado esperado y dónde mirar si falla).

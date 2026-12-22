@@ -1,7 +1,7 @@
 ---
 name: cerrar-issue
-description: 'Asiste en el cierre y finalización de un issue una vez mergeado en dev: verifica el merge real, limpia ramas ya integradas de forma segura, actualiza checkboxes cumplidos (- [x]) y comentario de resumen en el issue, y verifica si dev contiene solo commits de ese issue antes de proponer el PR de promoción a master.'
-argument-hint: 'Número de issue o PR asociado (por defecto, el de la rama actual)'
+description: 'Asiste en el cierre y finalización de un issue una vez mergeado en dev: verifica el merge real, limpia ramas ya integradas de forma segura, actualiza checkboxes cumplidos (- [x]) y comentario de resumen en el issue, y verifica si dev contiene solo commits de ese issue antes de proponer el PR de promoción a master. Admite modo expeditivo ("expeditivo" o "rapido") para cierre ágil en dev.'
+argument-hint: 'Número de issue o PR asociado (por defecto, el de la rama actual), opcionalmente "expeditivo" o "rapido"'
 ---
 
 # Cerrar un Issue
@@ -9,6 +9,13 @@ argument-hint: 'Número de issue o PR asociado (por defecto, el de la rama actua
 Esta skill acompaña el cierre ordenado de un issue una vez que su Pull Request hacia `dev` fue mergeado.
 
 > **Regla de Oro**: El aviso del usuario dispara la verificación, no la reemplaza. Antes de borrar cualquier rama o proponer el PR hacia `master`, se verifica el estado real del repositorio y del PR. Si alguna guarda de seguridad falla (PR aún abierto/cerrado sin merge, commits locales sin pushear o cambios sin commitear), **se aborta el borrado de esa rama y la apertura del PR a `master` informando el motivo exacto**.
+
+## Modo Expeditivo (`expeditivo` / `rapido`)
+
+Si el usuario solicita un cierre ágil o pasa el argumento `expeditivo` o `rapido` (nivel **`Liviano`** por definición):
+
+- **Se ejecutan obligatoriamente sin relajar guardas**: Paso 1 (verificación real del merge en `dev`), Paso 2 (limpieza segura de ramas integradas con todas sus guardas de seguridad), Paso 3.2 (actualización de checkboxes `- [x]` cumplidos y comentario de resumen en el issue) y Paso 5 (informe final).
+- **Se saltean para agilizar el cierre de issues intermedios en `dev`**: Paso 3.1 (evaluación de versión SemVer y documentación externa) y Paso 4 (verificación y propuesta de PR de promoción `dev -> master`).
 
 ---
 
@@ -57,7 +64,7 @@ Esta skill acompaña el cierre ordenado de un issue una vez que su Pull Request 
 
 ### 3. Documentación, Versión y Actualización del Issue
 
-1. **Evaluar versión (SemVer) y documentación**:
+1. **Evaluar versión (SemVer) y documentación** *(en modo `expeditivo` / `rapido`, este subpaso se saltea)*:
    - Verificar si el cambio amerita incremento de versión (`patch`, `minor`, `major`) en los manifiestos del proyecto (`plugin.json`, `marketplace.json`, `package.json`, etc.) o actualización de `README.md` / `CHANGELOG.md`.
    - Si faltó actualizar documentación en el repositorio, advertirlo para resolverlo en su propio commit/PR hacia `dev` antes de pasar a `master`.
 2. **Actualizar checkboxes cumplidos (`- [x]`) y comentario de cierre en el Issue**:
@@ -80,6 +87,8 @@ Esta skill acompaña el cierre ordenado de un issue una vez que su Pull Request 
 ---
 
 ### 4. Verificación y Propuesta de Pull Request de `dev` hacia `master`
+
+> En modo **`expeditivo` / `rapido`**, este paso completo se saltea (la promoción `dev -> master` queda para un cierre normal posterior).
 
 Antes de proponer o abrir el Pull Request de promoción desde `dev` hacia `master`, ejecutar las siguientes verificaciones obligatorias:
 

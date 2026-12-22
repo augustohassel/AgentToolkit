@@ -46,8 +46,9 @@ Antes de proponer cambios, detectar el estado del repositorio leyendo `AGENTS.md
    - **Índice `docs/README.md` y `docs/glosario.md`**: comprobar que `docs/README.md` exista y esté enlazado desde `README.md`, y que `docs/glosario.md` respete el formato estándar ([references/glosario-y-decisiones.md](references/glosario-y-decisiones.md)) sin detalles efímeros de implementación.
    - **Copias locales obsoletas de skills del plugin**: detectar duplicados de skills de `skills-personales` en `.github/skills/`, `.agents/skills/`, `.claude/skills/`, `.gemini/skills/` o `.agent/skills/` que eclipsen al plugin global y proponer su borrado en el dry-run (sin tocar la carpeta raíz `skills/` si el repo es `AgentToolkit` ni skills propias del proyecto).
 
-3. **Convenciones de Código, Calidad y Entorno**:
+3. **Convenciones de Código, Directrices Modulares, Calidad y Entorno**:
    - Linters, formatters (Prettier, ESLint, Ruff, `markdownlint`, `shellcheck`, etc.) y estructura de carpetas.
+   - **Directrices de desarrollo modulares (`.github/instructions/*.instructions.md`)**: verificar si el repositorio cuenta con archivos de directrices por stack con frontmatter `description` y `applyTo`. Si no existen aún, informarlo en el dry-run y recomendar ejecutar la skill `revisar-directrices` para relevar las 6 dimensiones y alimentar los `Criterios de simplificación` del `supervisor`.
    - Detección de `.devcontainer/` si aplica, para asegurar que el agente conozca el entorno de ejecución oficial.
 
 4. **Auditoría Segura de MCP de GitHub (Multiplataforma)**:
@@ -70,7 +71,7 @@ Antes de proponer cambios, detectar el estado del repositorio leyendo `AGENTS.md
    - Leer `AGENTS.md` (si existe) para extraer `Versión del plugin` y compararla con la versión instalada según [references/actualizaciones.md](references/actualizaciones.md).
    - Si `registrada > instalada`, aplicar la guarda de **Caso de Falla** y detenerse sin proponer escrituras.
    - Si `registrada == instalada` y no se pidió revisión ni recorrido en frío, informar **Modo Al día** y finalizar sin modificar archivos.
-   - En **Modo Inicial** o **Modo Revisión**: auditar stack, scripts, `.gitattributes`, `docs/README.md`, `docs/glosario.md`, `docs/decisiones/`, copias locales obsoletas de skills y MCP global / `gh` CLI.
+   - En **Modo Inicial** o **Modo Revisión**: auditar stack, scripts, `.gitattributes`, `.github/instructions/*.instructions.md`, `docs/README.md`, `docs/glosario.md`, `docs/decisiones/`, copias locales obsoletas de skills y MCP global / `gh` CLI.
    - En **Modo Actualización**: revisar únicamente las entradas pendientes en [references/actualizaciones.md](references/actualizaciones.md) desde la versión registrada hasta la instalada.
    - Si el usuario pidió explícitamente **recorrido en frío**, ejecutarlo **una sola vez** y sumar las mejoras elegidas.
 2. **Dry-Run Previo (Obligatorio antes de escribir)**:

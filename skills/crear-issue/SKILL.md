@@ -13,9 +13,13 @@ Esta skill permite redactar y publicar un issue en GitHub de forma estandarizada
 1. **Dry-Run Previo**: Antes de crear el issue en GitHub, presentar el borrador completo (Repositorio, Título, Tipo, Etiquetas, Relaciones y Cuerpo Markdown íntegro) al usuario y solicitar confirmación expresa.
 2. **Uso de GitHub MCP, CLI `gh` o API**: Utilizar las herramientas de GitHub MCP disponibles (`create_issue`, `issue_write`, `search_issues`), o como alternativa `gh` CLI / API REST de GitHub.
 3. **No crear issues vacíos o genéricos**: Cada issue debe tener un propósito bien delimitado y nombrar los archivos o componentes involucrados cuando se conocen.
-4. **Hechos vs. Decisiones, Subagente `analista` y Rondas de Preguntas**:
+4. **Modalidad de Alta, Subagentes (`analista` y `revisor-fresco`) y Rondas de Preguntas**:
+   - **Modalidad de alta (Captura rápida vs. Refinamiento exhaustivo)**:
+     - **Captura rápida (Borrador / Idea preliminar)**: Si el usuario pide registrar rápido una idea o borrador para refinar después, opera siempre en nivel **`Liviano`** (sin `analista` ni `revisor-fresco`), no exige DoD estricto todavía y registra obligatoriamente la subsección `Información pendiente:` dentro de `## Contexto y supuestos` detallando qué falta definir antes de implementar.
+     - **Refinamiento exhaustivo (Por defecto / *Shovel-ready*)**: Aplica orquestación escalonada ([references/orquestacion.md](references/orquestacion.md)), DoD estricto, análisis de concurrencia si se parte en hijos y revisión en frío con `revisor-fresco`.
    - Los hechos del repositorio, código o entorno los investiga el agente autónomamente.
-   - **Orquestación escalonada ([references/orquestacion.md](references/orquestacion.md))**: Si el pedido es de nivel **Estándar** (con reglas de negocio abiertas o impacto en varios módulos) o **Profundo** (>3 archivos o alta complejidad), delegar el relevamiento inicial en un subagente `analista` en modo **solo lectura** con ventana de contexto fresca (o ejecutar ese mismo contrato de análisis sin editar archivos si el cliente actual no soporta subagentes) para cruzar el código, `docs/glosario.md` y `docs/decisiones/`, e identificar casos borde antes de preguntar o armar el borrador.
+   - **Orquestación escalonada ([references/orquestacion.md](references/orquestacion.md))**: En modalidad de Refinamiento exhaustivo de nivel **Estándar** (con reglas de negocio abiertas o impacto en varios módulos) o **Profundo** (>3 archivos o alta complejidad), delegar el relevamiento inicial en un subagente `analista` en modo **solo lectura** con ventana de contexto fresca (o ejecutar ese mismo contrato sin editar archivos si el cliente no soporta subagentes) para cruzar código, `docs/glosario.md` y `docs/decisiones/`.
+   - **Revisión en frío (`revisor-fresco` — patrón "Elefante y pescados")**: En niveles **Estándar** y **Profundo** (nunca en `Liviano` ni en Captura rápida), antes de cerrar las rondas o mostrar el dry-run, pasar el texto completo del borrador a `revisor-fresco` en **1 sola pasada** con contexto cero. Corregir hallazgos aclarables con hechos o sumar dudas de producto a la Ronda de Preguntas.
    - Si faltan definiciones de producto, alcance, relaciones o partición, consultar siguiendo la guía de [references/rondas-de-preguntas.md](references/rondas-de-preguntas.md) (preguntas numeradas, en árbol, con respuesta recomendada y redactadas para aceptar con un "sí").
    - No redactar el borrador definitivo ni crear el issue hasta que no haya consenso. Si el usuario decide avanzar dejando un punto abierto, documentarlo explícitamente bajo `## Contexto y supuestos` con su nivel de confianza (`alta`, `media` o `baja`).
 5. **Privacidad y Sanitización**: Verificar que el cuerpo no contenga tokens, credenciales, claves privadas ni datos confidenciales.
@@ -99,32 +103,40 @@ Detalle de la implementación propuesta...
 
 ### Prácticas Obligatorias en el Cuerpo
 
-1. **Caso borde o de falla obligatorio**:
-   - Todo conjunto de Criterios de Aceptación debe incluir **al menos un caso borde o de falla** (permisos faltantes, entradas vacías/inválidas, servicio externo caído, rama sucia, etc.), además del camino feliz.
+1. **Criterios de Aceptación Verificables (DoD estricto) y Caso de Falla**:
+   - En modalidad de **Refinamiento exhaustivo**, cada criterio debe ser comprobable empíricamente (indicando entrada/salida esperada, archivo o componente afectado y validación técnica concreta).
+   - Todo conjunto de Criterios de Aceptación debe incluir **al menos un caso borde o de falla explícito** (permisos faltantes, entradas vacías/inválidas, servicio externo caído, rama sucia, etc.), además del camino feliz.
 2. **Diagrama de flujo (`mermaid` — ver [references/diagramas-de-flujo.md](references/diagramas-de-flujo.md))**:
    - Si el requerimiento involucra una secuencia de pasos, bifurcaciones, cambios de estado o interacción entre componentes, incluir un bloque `mermaid` (`flowchart`) al bajar el requerimiento y dentro de la propuesta de solución, mostrándolo completo en el dry-run.
    - Si durante las rondas de preguntas existen nodos o decisiones aún abiertas, marcarlos como `[Por confirmar]` y actualizarlos antes del dry-run final. Omitir el diagrama en cambios triviales sin flujo.
-3. **Sección opcional `## Contexto y supuestos` (Cero suposiciones silenciosas)**:
-   - Se ubica al final del cuerpo únicamente cuando existen antecedentes, supuestos abiertos o relaciones con otros issues (si no hay ninguno, se omite la sección entera).
+3. **Sección opcional `## Contexto y supuestos` (Cero suposiciones silenciosas y Captura rápida)**:
+   - Se ubica al final del cuerpo únicamente cuando existen antecedentes, información pendiente, supuestos abiertos o relaciones con otros issues (si no hay ninguno, se omite la sección entera).
+   - En **Captura rápida (Borrador)**, incluir la subsección `Información pendiente:` con viñetas detallando qué debe definirse en `actualizar-issue` antes de poder iniciar `trabajar-issue`.
    - Si el usuario decide crear el issue dejando algún punto sin confirmar, registrarlo bajo `Supuestos:` indicando su nivel de confianza (`alta`, `media` o `baja`):
 
      ```markdown
      ## Contexto y supuestos
      Antecedentes o enlaces de referencia relevantes.
 
+     Información pendiente:
+     - Definir el formato exacto de salida cuando el archivo de configuración está vacío.
+
      Supuestos:
      - Se asume que el endpoint devuelve paginación estándar de 50 ítems (confianza: media).
 
+     Originado en el relevamiento #9
      Padre: #10
      Bloqueado por: #12
      Bloquea a: #15
      ```
 
-4. **Relaciones entre Issues (`Padre`, `Bloqueado por`, `Bloquea a`)**:
+4. **Relaciones entre Issues (`Padre`, `Bloqueado por`, `Bloquea a` y Relevamientos/Spikes)**:
    - Si el usuario menciona otros issues, verificar que existan en el repositorio antes del dry-run.
    - Documentar las relaciones al final de `## Contexto y supuestos` usando una línea por tipo: `Padre: #<n>`, `Bloqueado por: #<n>` y/o `Bloquea a: #<m>` (o `<owner>/<repo>#<n>` si pertenece a otro repositorio).
-5. **Partición de Issues Grandes**:
-   - Si el pedido abarca demasiados entregables independientes o una complejidad muy alta, proponer en la ronda de preguntas partirlo en un **issue padre** (que describe el objetivo general) e **issues hijos** (`[Tarea]:`, cada uno con sus propios criterios de aceptación, caso de falla y `Padre: #<padre>`).
+   - **Issues originados en un relevamiento o spike previo**: No reutilizar ni dejar el issue de relevamiento como `Padre:`. En su lugar, registrar `Originado en el relevamiento #<n>` (o `<owner>/<repo>#<n>`) en `## Contexto y supuestos` y aprovechar los diagramas y hallazgos ya relevados sin repetir análisis desde cero.
+5. **Partición de Issues Grandes (Presupuesto de Contexto y Análisis de Concurrencia)**:
+   - Si el pedido excede el presupuesto de contexto razonable de una sesión o abarca demasiados entregables independientes, proponer en la ronda de preguntas partirlo en un **issue padre** (objetivo general) e **issues hijos** (`[Tarea]:`, cada uno con sus propios criterios de aceptación, caso de falla y `Padre: #<padre>`).
+   - **Análisis de concurrencia obligatorio**: Al proponer hijos, identificar explícitamente cuáles tocan **archivos disjuntos** (paralelizables en simultáneo) y cuáles son **secuenciales** (indicando `Bloqueado por: #<hermano>`).
    - Mostrar el padre y todos los hijos propuestos en el dry-run antes de crearlos.
 6. **Subsección `### Archivos del alcance` y marca `version-alcance`**:
    - En toda propuesta de solución de tareas, features refinadas o refactors, delimitar las rutas afectadas bajo la subsección canónica `### Archivos del alcance` con viñetas Markdown y rutas exactas entre backticks (ejemplo: `- ruta/al/archivo` entre backticks). Si un archivo aún no existe en el repositorio y se creará durante el desarrollo, rotularlo explícitamente como `(nuevo)`.
