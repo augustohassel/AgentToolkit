@@ -29,11 +29,16 @@ Descripción del problema o valor que aporta el cambio.
 ### Flujo o detalle de implementación
 Detalle y diagrama `mermaid` (`flowchart`) si hay pasos o decisiones.
 
-## Criterios de Aceptación
-- [ ] Criterio funcional verificable.
+## Criterios de Aceptación (DoD Estricto)
+- [ ] Criterio funcional verificable (entrada/salida esperada, archivo o componente afectado y validación concreta).
 - [ ] **Caso de falla / borde**: Manejo seguro ante condición inválida o de error.
 - [ ] Validación local ejecutada en verde.
 
 ## Contexto y supuestos
-(Opcional: antecedentes, `Supuestos:` con confianza `alta`/`media`/`baja` y relaciones `Padre: #...`, `Bloqueado por: #...`, `Bloquea a: #...`).
+(Opcional: antecedentes, `Información pendiente:` solo si proviene de Captura rápida, `Supuestos:` con confianza `alta`/`media`/`baja` y relaciones `Originado en el relevamiento #...`, `Padre: #...`, `Bloqueado por: #...`, `Bloquea a: #...`).
 ```
+
+## Modalidades y Concurrencia
+
+- **Captura rápida (Borrador)**: Usa nivel `Liviano` (sin `analista` ni `revisor-fresco`) y registra `Información pendiente:` bajo `## Contexto y supuestos`. Debe refinarse con `actualizar-issue` antes de ejecutarse en `trabajar-issue`.
+- **Refinamiento exhaustivo (*Shovel-ready*)**: Aplica DoD estricto, delimitación bajo `### Archivos del alcance`, análisis de concurrencia al partir en hijos (archivos disjuntos paralelizables vs. `Bloqueado por: #<hermano>`) y 1 pasada de `revisor-fresco` en niveles `Estándar`/`Profundo`.
