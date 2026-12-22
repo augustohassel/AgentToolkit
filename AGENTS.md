@@ -2,7 +2,7 @@
 
 ## Ficha del Repositorio
 
-- **Versión del plugin**: 1.2.0
+- **Versión del plugin**: 1.3.0
 - **Objetivo**: Toolkit personal multiplataforma de Augusto Hassel —**skills**, **subagentes**, **reglas transversales** y **MCP de GitHub**— compatible con **Claude Code**, **OpenAI Codex**, **GitHub Copilot (CLI y VS Code)**, **Antigravity** y `npx skills`.
 - **Stack**: Node.js (ESM), Markdown, Bash, PowerShell y GitHub Actions.
 - **Rama base de desarrollo**: `dev`
