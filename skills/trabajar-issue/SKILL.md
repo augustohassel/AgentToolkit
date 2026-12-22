@@ -14,10 +14,11 @@ Esta skill guía el ciclo de desarrollo para resolver un issue de GitHub de form
 
 ### 1. Verificación del Workspace, Orquestación y Lectura del Issue
 
-1. **Verificar correspondencia con el Workspace**:
+1. **Verificar correspondencia con el Workspace y vigencia de configuración del repo**:
    - Determinar el repositorio del issue (el indicado por el usuario o el del workspace actual).
    - Ejecutar `git remote get-url origin` en el workspace actual y extraer `<owner>/<repo>`.
    - **Guarda de seguridad**: Si el repositorio del issue no coincide con ninguna carpeta del workspace abierto, **detenerse inmediatamente antes de crear ramas o editar archivos**. Informar al usuario que un issue de otro repositorio no se trabaja desde este workspace y sugerir abrir el repositorio correspondiente.
+   - **Aviso ligero de configuración desactualizada (multiplataforma)**: Si `AGENTS.md` incluye `- **Versión del plugin**: <semver>` y se conoce la versión instalada del plugin (sin acoplarse a un único cliente), comparar ambas versiones. Si la versión registrada en el repo es menor que la instalada, emitir un **aviso en una sola línea** (ej. *"Nota: este repo está configurado para `skills-personales` vX.Y.Z y tenés instalada vA.B.C; cuando quieras podés ponerlo al día con `configurar-repo`."*) y continuar normalmente sin bloquear el flujo del issue.
 2. **Lectura completa del Issue, Metadatos y Comentarios**:
    - Consultar el issue vía GitHub MCP (`issue_read` / `get_issue`) o fallback vía `gh issue view <n> --json number,title,state,body,labels,createdAt,updatedAt,comments` / API REST de GitHub (`/repos/<owner>/<repo>/issues/<n>`).
    - **Extracción de delimitación de alcance y timestamp de corte**:

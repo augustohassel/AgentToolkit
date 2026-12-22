@@ -5,9 +5,12 @@ Al generar o actualizar `AGENTS.md` en un repositorio destino, adaptar estas sec
 ```markdown
 # Guía del Agente AI (AGENTS.md) - <Nombre del Proyecto>
 
-## Propósito y Stack
+## Ficha del Repositorio
+- **Versión del plugin**: <semver>
 - **Objetivo**: <descripción breve del proyecto>
 - **Stack**: <lenguajes, frameworks y runtime verificados>
+- **Rama base de desarrollo**: `dev`
+- **Documentación**: [docs/README.md](docs/README.md) (glosario y decisiones de arquitectura)
 
 ## Comandos de Validación Local
 - **Tests**: `<comando exacto>`
