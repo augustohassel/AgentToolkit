@@ -440,6 +440,7 @@ function validateToolkitComponents() {
     "subagentes.md",
     "base-ia.md",
     "actualizaciones.md",
+    "directrices-y-dimensiones.md",
   ]);
   for (const refFile of allSkillFiles) {
     if (refFile.includes(`${path.sep}references${path.sep}`) && refFile.endsWith(".md")) {

@@ -49,7 +49,7 @@ Evitar diffs masivos o falsos positivos entre Windows (CRLF), Linux y Dev Contai
 
 Cuando un repositorio conserva copias manuales de skills que ya provee el plugin `skills-personales`, los clientes pueden cargar la copia local desactualizada y eclipsar silenciosamente la versión instalada del plugin.
 
-1. Inspeccionar si existen carpetas locales con nombres de skills del plugin (`crear-issue`, `actualizar-issue`, `trabajar-issue`, `cerrar-issue`, `configurar-repo`, `actualizar-toolkit`, `actualizar-skill`) dentro de:
+1. Inspeccionar si existen carpetas locales con nombres de skills del plugin (`crear-issue`, `actualizar-issue`, `trabajar-issue`, `cerrar-issue`, `configurar-repo`, `revisar-directrices`, `actualizar-toolkit`, `actualizar-skill`) dentro de:
    - `.github/skills/`
    - `.agents/skills/`
    - `.claude/skills/`
