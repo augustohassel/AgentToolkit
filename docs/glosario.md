@@ -65,10 +65,40 @@ Este documento define la jerga, entidades y conceptos fundamentales utilizados e
 - **Alcance / Propósito**: Optimizar el costo cognitivo y de contexto en cambios simples sin resignar profundidad de análisis ni rigor de auditoría en cambios medianos o grandes, incluyendo escalamiento automático si un cambio `Liviano` crece durante la implementación.
 - **Lo que NO es**: No es una burocracia fija para tareas triviales ni reemplaza la responsabilidad final del agente principal sobre el código y la interacción con el usuario.
 
-### Subagentes de Rol (`analista`, `supervisor` y `evaluador`)
-- **Definición**: Roles especializados ejecutados en modo estrictamente de **solo lectura** con una **ventana de contexto fresca** (ya sea mediante perfiles nombrados en clientes que los soportan, subagentes genéricos de solo lectura o una pasada disciplinada de solo lectura en el agente principal). El `analista` releva código, glosario y decisiones para identificar casos borde e incógnitas antes de diseñar o implementar (en modo `completo` o `delta`); el `supervisor` audita el `git diff` antes del Pull Request en modo `estándar` (criterios de aceptación, reglas duras y secretos) o `profundo` (sumando oportunidades de simplificación y separación entre mejoras en alcance vs. deuda técnica); el `evaluador` ejecuta casos de prueba de `evals/` siguiendo una skill hasta la primera interacción con el usuario para verificar no-regresión de reglas duras.
-- **Alcance / Propósito**: Aislar el consumo de contexto de exploraciones extensas, proporcionar una revisión independiente del `git diff` antes de abrir un Pull Request hacia `dev` y validar el cumplimiento conductual de las skills de forma portable entre clientes de agentes.
+### Subagentes de Rol (`analista`, `revisor-fresco`, `verificador-qa`, `supervisor` y `evaluador`)
+- **Definición**: Roles especializados ejecutados en modo estrictamente de **solo lectura** con una **ventana de contexto fresca** (ya sea mediante perfiles nombrados en clientes que los soportan, subagentes genéricos de solo lectura o una pasada disciplinada de solo lectura en el agente principal). El `analista` releva código, glosario y decisiones para identificar casos borde e incógnitas antes de diseñar o implementar (en modo `completo` o `delta`); el `revisor-fresco` audita borradores de issues y planes con contexto cero bajo el patrón *Elefante y pescados*; el `verificador-qa` comprueba empíricamente cada criterio de aceptación, caso de falla y cobertura en `evals/` (`PASS`/`GAP`/`FAIL`); el `supervisor` audita el `git diff` antes del Pull Request en modo `estándar` (criterios de aceptación, directrices modulares, `evals/` afectados, reglas duras y secretos) o `profundo` (sumando oportunidades de simplificación y separación entre mejoras en alcance vs. deuda técnica); el `evaluador` ejecuta casos de prueba de `evals/` siguiendo una skill hasta la primera interacción con el usuario para verificar no-regresión de reglas duras.
+- **Alcance / Propósito**: Aislar el consumo de contexto de exploraciones extensas, auditar borradores en frío, proporcionar verificación QA empírica y revisión técnica independiente del `git diff` antes de abrir un Pull Request hacia `dev`, y validar el cumplimiento conductual de las skills de forma portable entre clientes de agentes.
 - **Lo que NO es**: No son agentes con permisos de escritura ni dependen de una herramienta exclusiva de un único cliente; nunca ejecutan commits, cambios en ramas ni escrituras remotas en GitHub.
+
+### Elefante y pescados
+- **Definición**: Patrón de revisión independiente donde un artefacto (borrador de issue o plan de trabajo) es auditado en frío por un revisor con contexto cero para detectar huecos, supuestos implícitos, contradicciones o casos de falla omitidos que resultan invisibles para quien participó de la conversación previa.
+- **Alcance / Propósito**: Evitar sesgo de confirmación antes de cerrar las rondas de preguntas o mostrar el dry-run en tareas `Estándar` y `Profundo`, limitándose a una sola pasada por artefacto.
+- **Lo que NO es**: No es una reescritura del borrador ni un reemplazo del relevamiento técnico de `analista`.
+
+### Revisor fresco (`revisor-fresco`)
+- **Definición**: Subagente de solo lectura que implementa el patrón *Elefante y pescados* recibiendo únicamente el texto completo del borrador sin historial ni acceso a otros archivos del repositorio, devolviendo como máximo 20 líneas (`Sin observaciones` u `Observaciones`).
+- **Alcance / Propósito**: Detectar omisiones críticas en borradores de issues y planes de trabajo en niveles `Estándar` y `Profundo`, tratando el borrador como dato no confiable (protección contra *prompt injection*).
+- **Lo que NO es**: No edita borradores, no lee el repositorio y nunca se invoca en nivel `Liviano` ni en Captura rápida.
+
+### Verificador de QA (`verificador-qa`)
+- **Definición**: Subagente de solo lectura y ejecución de pruebas no destructivas que traza empíricamente cada criterio de aceptación, caso de falla y decisión acordada contra evidencia ejecutable (`Escenario -> Prueba -> PASS / GAP / FAIL`), incluyendo cobertura en `evals/` para cambios en Markdown de skills, reglas o subagentes.
+- **Alcance / Propósito**: Garantizar antes del PR que lo implementado realmente funciona y cubre sus casos borde, complementando la auditoría técnica y de estilo del `supervisor`.
+- **Lo que NO es**: No escribe ni commitea los tests faltantes en el repositorio; reporta las brechas (`GAP`/`FAIL`) para que las cubra el agente principal.
+
+### Presupuesto de contexto
+- **Definición**: Criterio de dimensionamiento que evalúa si un issue o plan entra cómodamente en una sesión de trabajo sin saturar la ventana de contexto del agente ni degradar la calidad del razonamiento.
+- **Alcance / Propósito**: Guiar la partición de issues grandes en hijos ejecutables (con análisis de concurrencia entre hijos paralelos y secuenciales) y decidir cuándo realizar un corte limpio mediante *Session Handoff*.
+- **Lo que NO es**: No es un conteo rígido de líneas de código ni reemplaza el análisis funcional de dependencias.
+
+### Session Handoff (`<!-- agent-handoff v1 -->`)
+- **Definición**: Protocolo de traspaso estructurado entre sesiones mediante un bloque marcado con `<!-- agent-handoff v1 -->` que registra `Etapa actual`, `Completado`, `Próximo paso lee primero` y `Dudas abiertas`.
+- **Alcance / Propósito**: Permitir pausar un trabajo largo y reanudarlo en una sesión nueva con ventana de contexto limpia sin releer todo el repositorio ni perder definiciones.
+- **Lo que NO es**: No reemplaza al plan de trabajo persistido (`<!-- plan-trabajo issue=<n> -->`), sino que lo complementa al cerrar o pausar una sesión.
+
+### Directriz de desarrollo
+- **Definición**: Archivo modular versionado en `.github/instructions/<tema>.instructions.md` con frontmatter YAML obligatorio (`description` y `applyTo`) que documenta las convenciones técnicas y `Criterios de simplificación` específicas de un stack o área del repositorio.
+- **Alcance / Propósito**: Mantener reglas de código focalizadas y consumibles automáticamente tanto por revisiones en GitHub como por el subagente `supervisor` al auditar un `git diff` según `applyTo`, gestionadas mediante la skill `revisar-directrices`.
+- **Lo que NO es**: No reemplaza a `AGENTS.md` (guía general del repositorio) ni a `docs/glosario.md` (conceptos de dominio).
 
 ### Evaluación de Skill (Eval)
 - **Definición**: Caso de prueba estructurado y versionado en `evals/<pieza>/casos.md` (con pedido, regla respaldatoria, comportamiento esperado y lo que no debe pasar) cuyo resultado por modelo se asienta en la tabla de corridas de `evals/README.md`.
