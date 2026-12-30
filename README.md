@@ -280,7 +280,45 @@ AgentToolkit/
 
 ## Desarrollo, validación local y Dev Container
 
-Este repositorio incluye un **Dev Container** (`.devcontainer/devcontainer.json`) con Ubuntu 24.04, Node.js 22, PowerShell Core, GitHub CLI, `markdownlint-cli` y `shellcheck`. Al iniciarse, `.devcontainer/post-create.sh` normaliza scripts Bash, instala los linters y ensambla el bundle local de Antigravity.
+Este repositorio incluye un **Dev Container** (`.devcontainer/devcontainer.json`) con Ubuntu 24.04, Node.js 22, PowerShell Core, GitHub CLI, `markdownlint-cli` y `shellcheck`. Al iniciarse, `.devcontainer/post-create.sh` normaliza scripts Bash, registra `git safe.directory` de forma idempotente, instala los linters y ensambla el bundle local de Antigravity.
+
+### Apertura directa en Antigravity IDE (Windows, sin VS Code)
+
+El lanzador `abrir-devcontainer.cmd` invoca `scripts/windows/Open-DevContainer.ps1` para levantar el contenedor mediante `@devcontainers/cli` (`0.92.0`) y abrir **Antigravity IDE** conectado por Container ID a `/workspaces/AgentToolkit`, resolviendo dinámicamente `remoteUser: "vscode"`, aplicando preferencias seguras de formato (`files.eol`, `files.insertFinalNewline`, `files.trimTrailingWhitespace`, `editor.formatOnSave` y `editor.defaultFormatter`) e instalando las extensiones faltantes de `customizations.vscode.extensions`.
+
+#### Prerrequisitos en Windows
+
+- **Docker Desktop** iniciado con soporte de contenedores Linux.
+- **PowerShell 7** (`pwsh.exe`) disponible en el `PATH`.
+- **Antigravity IDE** de escritorio instalado (`antigravity-ide.cmd` en `%LOCALAPPDATA%\Programs\Antigravity IDE\bin\` o en el `PATH`).
+- **CLI local `@devcontainers/cli` (`0.92.0`)** extraída en `local/devcontainers-0.92.0/package/devcontainer.js` (carpeta ignorada por Git). Para prepararla una sola vez desde la raíz del repo:
+
+  ```powershell
+  New-Item -ItemType Directory -Force -Path local\devcontainers-0.92.0 | Out-Null
+  npm pack @devcontainers/cli@0.92.0 --pack-destination local
+  tar -xzf local\devcontainers-cli-0.92.0.tgz -C local\devcontainers-0.92.0
+  Remove-Item local\devcontainers-cli-0.92.0.tgz
+  ```
+
+#### Uso y verificación dentro del contenedor
+
+1. Hacé doble clic en `abrir-devcontainer.cmd` en la raíz del repositorio (o ejecutalo desde PowerShell/CMD).
+   - Para reconstruir el contenedor ante cambios en `.devcontainer/devcontainer.json`, ejecutá `abrir-devcontainer.cmd -Rebuild` (o `-RebuildWithoutCache`). Ambos piden confirmación explícita escribiendo `REBUILD`.
+2. Una vez abierto Antigravity IDE conectado a `/workspaces/AgentToolkit`, verificá en una terminal Bash integrada:
+   - `git status` no debe reportar error de `dubious ownership` (`safe.directory` registrado).
+   - `node --version`, `pwsh --version`, `gh --version`, `shellcheck --version` y `markdownlint --version` responden correctamente.
+   - Si definiste `GITHUB_PERSONAL_ACCESS_TOKEN` en el host, queda propagado tanto en `containerEnv` como en `remoteEnv`.
+   - En ausencia de `GITHUB_PERSONAL_ACCESS_TOKEN` o sin red, `.devcontainer/post-create.sh` informa `[AVISO]`/`[WARN]` sin bloquear la creación del contenedor.
+   - **Dónde mirar si falla**: si `abrir-devcontainer.cmd` se detiene con error, verificá que Docker Desktop esté iniciado en modo Linux, que exista `local/devcontainers-0.92.0/package/devcontainer.js`, que `pwsh.exe` y `antigravity-ide.cmd` estén disponibles y, dentro del contenedor, revisá `~/.antigravity-ide-server/data/Machine/settings.json` si no se aplican los ajustes de formato.
+
+### Pruebas en desarrollo local vs. instalación externa del toolkit
+
+| Escenario | Origen del toolkit | Cómo se instala / actualiza | Cuándo usarlo |
+| :--- | :--- | :--- | :--- |
+| **Desarrollo local (en este repo)** | Árbol de trabajo local (`/workspaces/AgentToolkit`) | Re-ensamblar en el perfil local del contenedor con `node scripts/build-antigravity-plugin.mjs --out "$HOME/.gemini/config/plugins/skills-personales"` (o enlazar con `bash scripts/link-skills.sh` en Claude Code/Copilot/Codex) y ejecutar `Developer: Reload Window` en Antigravity IDE. | Al editar y probar cambios en `skills/`, `agents/`, `rules/` o `.mcp.json` antes de abrir un PR o release. No usa volumen compartido `antigravity-plugins` para evitar contaminación cruzada con otros repositorios ni conflictos de permisos `root`/`vscode`. |
+| **Instalación externa (otros repos / usuarios)** | Último release publicado en GitHub Releases (`skills-personales.zip`) o marketplace `.claude-plugin/` | En Antigravity: `scripts/update-plugin.ps1`, skill `actualizar-toolkit` o descarga de `skills-personales.zip` (en Dev Containers de otros repos puede compartirse vía volumen `antigravity-plugins`). En otros clientes: `/plugin update`, `copilot plugin update` o `npx skills@latest add`. | Al usar una versión estable y publicada del toolkit en proyectos consumidores sin mezclar cambios en progreso. |
+
+### Validaciones locales obligatorias
 
 Para validar cualquier cambio localmente:
 
