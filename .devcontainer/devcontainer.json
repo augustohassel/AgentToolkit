@@ -15,6 +15,9 @@
   "containerEnv": {
     "GITHUB_PERSONAL_ACCESS_TOKEN": "${localEnv:GITHUB_PERSONAL_ACCESS_TOKEN}"
   },
+  "remoteEnv": {
+    "GITHUB_PERSONAL_ACCESS_TOKEN": "${localEnv:GITHUB_PERSONAL_ACCESS_TOKEN}"
+  },
   "postCreateCommand": "bash .devcontainer/post-create.sh",
   "customizations": {
     "vscode": {
@@ -30,8 +33,7 @@
         "DavidAnson.vscode-markdownlint",
         "redhat.vscode-yaml",
         "bierner.markdown-mermaid",
-        "GitHub.vscode-pull-request-github",
-        "google.google-antigravity"
+        "GitHub.vscode-pull-request-github"
       ]
     }
   },
