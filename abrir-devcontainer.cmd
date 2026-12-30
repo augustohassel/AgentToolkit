@@ -2,7 +2,9 @@
 setlocal
 
 for %%I in ("%~dp0.") do set "REPO_DIR=%%~fI"
-set "SCRIPT_PATH=%REPO_DIR%\scripts\windows\Open-DevContainer.ps1"
+set "LOCAL_SCRIPT=%REPO_DIR%\scripts\windows\Open-DevContainer.ps1"
+set "CENTRAL_SCRIPT=%LOCALAPPDATA%\AgentToolkit\devcontainer\Open-DevContainer.ps1"
+set "SCRIPT_PATH="
 
 where pwsh.exe >nul 2>&1
 if errorlevel 1 (
@@ -12,8 +14,18 @@ if errorlevel 1 (
     goto :finish
 )
 
-if not exist "%SCRIPT_PATH%" (
-    echo No se encontro el lanzador: "%SCRIPT_PATH%"
+if exist "%LOCAL_SCRIPT%" (
+    set "SCRIPT_PATH=%LOCAL_SCRIPT%"
+) else if defined LOCALAPPDATA (
+    if exist "%CENTRAL_SCRIPT%" set "SCRIPT_PATH=%CENTRAL_SCRIPT%"
+)
+
+if not defined SCRIPT_PATH (
+    echo No se encontro el lanzador Open-DevContainer.ps1 en:
+    echo   - "%LOCAL_SCRIPT%"
+    if defined LOCALAPPDATA echo   - "%CENTRAL_SCRIPT%"
+    echo Instalalo una vez desde AgentToolkit con:
+    echo   pwsh -NoProfile -File scripts\windows\Install-DevContainerLauncher.ps1 -InstallCli
     set "EXIT_CODE=1"
     goto :finish
 )
