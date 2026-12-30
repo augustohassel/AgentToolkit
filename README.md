@@ -284,21 +284,40 @@ Este repositorio incluye un **Dev Container** (`.devcontainer/devcontainer.json`
 
 ### Apertura directa en Antigravity IDE (Windows, sin VS Code)
 
-El lanzador `abrir-devcontainer.cmd` invoca `scripts/windows/Open-DevContainer.ps1` para levantar el contenedor mediante `@devcontainers/cli` (`0.92.0`) y abrir **Antigravity IDE** conectado por Container ID a `/workspaces/AgentToolkit`, resolviendo dinámicamente `remoteUser: "vscode"`, aplicando preferencias seguras de formato (`files.eol`, `files.insertFinalNewline`, `files.trimTrailingWhitespace`, `editor.formatOnSave` y `editor.defaultFormatter`) e instalando las extensiones faltantes de `customizations.vscode.extensions`.
+El lanzador `abrir-devcontainer.cmd` ejecuta `Open-DevContainer.ps1` para levantar el contenedor mediante `@devcontainers/cli` (`0.92.0`) y abrir **Antigravity IDE** conectado por Container ID a `/workspaces/AgentToolkit`, resolviendo dinámicamente `remoteUser: "vscode"`, aplicando preferencias seguras de formato (`files.eol`, `files.insertFinalNewline`, `files.trimTrailingWhitespace`, `editor.formatOnSave` y `editor.defaultFormatter`) e instalando las extensiones faltantes de `customizations.vscode.extensions`.
 
 #### Prerrequisitos en Windows
 
 - **Docker Desktop** iniciado con soporte de contenedores Linux.
 - **PowerShell 7** (`pwsh.exe`) disponible en el `PATH`.
 - **Antigravity IDE** de escritorio instalado (`antigravity-ide.cmd` en `%LOCALAPPDATA%\Programs\Antigravity IDE\bin\` o en el `PATH`).
-- **CLI local `@devcontainers/cli` (`0.92.0`)** extraída en `local/devcontainers-0.92.0/package/devcontainer.js` (carpeta ignorada por Git). Para prepararla una sola vez desde la raíz del repo:
+- **Lanzador central y `@devcontainers/cli` (`0.92.0`)**:
+  - **Opción recomendada (centralizada, una sola vez por máquina)** desde la raíz de `AgentToolkit`:
 
-  ```powershell
-  New-Item -ItemType Directory -Force -Path local\devcontainers-0.92.0 | Out-Null
-  npm pack @devcontainers/cli@0.92.0 --pack-destination local
-  tar -xzf local\devcontainers-cli-0.92.0.tgz -C local\devcontainers-0.92.0
-  Remove-Item local\devcontainers-cli-0.92.0.tgz
-  ```
+    ```powershell
+    pwsh -NoProfile -File scripts\windows\Install-DevContainerLauncher.ps1 -InstallCli
+    ```
+
+    Esto instala `Open-DevContainer.ps1` y `@devcontainers/cli` `0.92.0` en `%LOCALAPPDATA%\AgentToolkit\devcontainer\`. Para actualizarlo tras un `git pull`, volvé a ejecutar el mismo comando (sumando `-Force` si querés reinstalar la CLI).
+  - **Opción local por repositorio** (alternativa autocontenida en `local/devcontainers-0.92.0/package/devcontainer.js`, ignorada por Git):
+
+    ```powershell
+    New-Item -ItemType Directory -Force -Path local\devcontainers-0.92.0 | Out-Null
+    npm pack @devcontainers/cli@0.92.0 --pack-destination local
+    tar -xzf local\devcontainers-cli-0.92.0.tgz -C local\devcontainers-0.92.0
+    Remove-Item local\devcontainers-cli-0.92.0.tgz
+    ```
+
+#### Orden de resolución y adopción en otros repositorios
+
+Los contenedores Docker, imágenes, extensiones y settings siguen siendo **100% independientes por repositorio**. Al ejecutar `abrir-devcontainer.cmd`:
+
+- **`Open-DevContainer.ps1`** se busca en orden:
+  1. `<repo>\scripts\windows\Open-DevContainer.ps1` (override local del repositorio).
+  2. `%LOCALAPPDATA%\AgentToolkit\devcontainer\Open-DevContainer.ps1` (lanzador central).
+- **`@devcontainers/cli` (`0.92.0`)** se busca en orden: `-DevContainersCliPath` -> `<repo>\local\devcontainers-0.92.0\package\devcontainer.js` -> `<carpeta-del-lanzador>\devcontainers-0.92.0\package\devcontainer.js` -> `AgentToolkit\local\...` -> `%LOCALAPPDATA%\AgentToolkit\devcontainer\devcontainers-0.92.0\package\devcontainer.js`.
+
+Para reutilizarlo en otros repositorios sin duplicar `Open-DevContainer.ps1` ni `local/devcontainers-0.92.0/`, basta con copiar únicamente `abrir-devcontainer.cmd` a la raíz de ese repositorio (y ejecutar una vez `Install-DevContainerLauncher.ps1 -InstallCli` en cada máquina Windows).
 
 #### Uso y verificación dentro del contenedor
 

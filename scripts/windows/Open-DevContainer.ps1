@@ -7,6 +7,7 @@ param(
     [Parameter(ParameterSetName = 'Project')][switch]$RebuildWithoutCache,
     [Parameter(ParameterSetName = 'Project')][switch]$InstallExtensions,
     [Parameter(ParameterSetName = 'Project')][switch]$ApplyEditorSettings,
+    [Parameter(ParameterSetName = 'Project')][string]$DevContainersCliPath,
     [Parameter(Mandatory, ParameterSetName = 'Existing')][ValidatePattern('^[a-f0-9]{64}$')][string]$ContainerId,
     [Parameter(Mandatory, ParameterSetName = 'Existing')][ValidatePattern('^/(?!/)[^\r\n]+$')][string]$Workspace,
     [string]$UserDataDir
@@ -107,12 +108,33 @@ if ($PSCmdlet.ParameterSetName -eq 'Project') {
     }
 
     $runtime = Join-Path $app 'Antigravity IDE.exe'
-    $cli = Join-Path $PSScriptRoot '..\..\local\devcontainers-0.92.0\package\devcontainer.js'
     if (!(Test-Path -LiteralPath $runtime -PathType Leaf)) {
         throw "No se encontro el runtime de Antigravity IDE en $runtime."
     }
-    if (!(Test-Path -LiteralPath $cli -PathType Leaf)) {
-        throw 'Falta la CLI local en local/devcontainers-0.92.0/package/devcontainer.js. Preparala siguiendo el README.'
+    $cli = $null
+    if ($DevContainersCliPath) {
+        if (!(Test-Path -LiteralPath $DevContainersCliPath -PathType Leaf)) {
+            throw "No se encontro la CLI indicada en -DevContainersCliPath: $DevContainersCliPath"
+        }
+        $cli = (Get-Item -LiteralPath $DevContainersCliPath).FullName
+    } else {
+        $cliCandidates = @(
+            (Join-Path $folder 'local\devcontainers-0.92.0\package\devcontainer.js'),
+            (Join-Path $PSScriptRoot 'devcontainers-0.92.0\package\devcontainer.js'),
+            (Join-Path $PSScriptRoot '..\..\local\devcontainers-0.92.0\package\devcontainer.js')
+        )
+        if ($env:LOCALAPPDATA) {
+            $cliCandidates += Join-Path $env:LOCALAPPDATA 'AgentToolkit\devcontainer\devcontainers-0.92.0\package\devcontainer.js'
+        }
+        foreach ($candidate in $cliCandidates) {
+            if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+                $cli = (Get-Item -LiteralPath $candidate).FullName
+                break
+            }
+        }
+        if (!$cli) {
+            throw "Falta la CLI local @devcontainers/cli 0.92.0. Rutas buscadas:`n - $($cliCandidates -join "`n - ")`nInstalala desde AgentToolkit con: pwsh -NoProfile -File scripts\windows\Install-DevContainerLauncher.ps1 -InstallCli"
+        }
     }
 
     $label = "devcontainer.local_folder=$folder"
